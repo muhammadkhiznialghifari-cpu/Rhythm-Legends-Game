@@ -1,0 +1,85 @@
+// Run with a localhost game server on port 8000 and Microsoft Edge installed.
+const fs = require('node:fs'), os = require('node:os'), path = require('node:path');
+const assert = require('node:assert/strict');
+const {spawn} = require('node:child_process');
+const delay = ms => new Promise(resolve => setTimeout(resolve, ms));
+async function run(){
+ const dir=fs.mkdtempSync(path.join(os.tmpdir(),'rhythm-qa-'));
+ const exe=path.join(process.env['ProgramFiles(x86)'],'Microsoft','Edge','Application','msedge.exe');
+ const child=spawn(exe,['--headless=new','--remote-debugging-port=0','--remote-debugging-address=127.0.0.1','--user-data-dir='+dir,'--no-first-run','--disable-background-networking','about:blank'],{windowsHide:true,stdio:'ignore'});
+ let ws;
+ try {
+ const portFile=path.join(dir,'DevToolsActivePort');
+ for(let n=0;n<100&&!fs.existsSync(portFile);n++) await delay(100);
+ const port=fs.readFileSync(portFile,'utf8').split(/\r?\n/)[0];
+ const tabs=await (await fetch('http://127.0.0.1:'+port+'/json/list')).json();
+ ws=new WebSocket(tabs.find(t=>t.type==='page').webSocketDebuggerUrl);
+ await new Promise((ok,fail)=>{ws.onopen=ok;ws.onerror=fail});
+ let seq=0;const pending=new Map(), errors=[];
+ ws.onmessage=e=>{const m=JSON.parse(e.data);if(m.id) {pending.get(m.id)?.(m);pending.delete(m.id)} if(m.method==='Runtime.exceptionThrown')errors.push(m.params.exceptionDetails.exception?.description || m.params.exceptionDetails.text)};
+ const send=(method,params={})=>new Promise((ok,fail)=>{const id=++seq;pending.set(id,m=>m.error?fail(Error(m.error.message)):ok(m.result));ws.send(JSON.stringify({id,method,params}))});
+ const ev=async expression=>{const r=await send('Runtime.evaluate',{expression,returnByValue:true,awaitPromise:true,userGesture:true});if(r.exceptionDetails)throw Error(r.exceptionDetails.exception?.description);return r.result.value};
+ async function wait(expr){for(let i=0;i<100;i++){if(await ev(expr))return;await delay(120)}throw Error('Timeout '+expr+' '+errors.join(' '))}
+ const click=sel=>ev('document.querySelector('+JSON.stringify(sel)+').click()');
+ const act=action=>click('[onclick="'+action+'"]');
+ const field=(id,value)=>ev('document.getElementById('+JSON.stringify(id)+').value='+JSON.stringify(value));
+ await send('Runtime.enable'); await send('Network.enable');await send('Network.setBlockedURLs',{urls:['*firebase*']});
+ await send('Page.navigate',{url:'http://127.0.0.1:8000/'}); await wait("typeof game === 'object' && !!document.querySelector('.mode-entry')");
+ await click('#wp-startbtn');await ev('document.querySelector("[onclick=\\"closeLDMWelcomePopup()\\"]")?.click()');
+ await act('showTutorial()'); await click('#tut-skip');await act('showLeaderboard()');await click('#lb-tab-survival'); await ev('goBack()');
+ for(const lang of ['en','ja','id']){await ev('setLanguage('+JSON.stringify(lang)+')');await wait("!!document.querySelector('.mode-entry')");}
+ for(const theme of ['cyberpunk','fantasy','nebula']){await ev('applyTheme('+JSON.stringify(theme)+')');await click('#ldm-toggle-btn');await wait("!_ldmActive && document.querySelector('.nebula-cloud')");await wait("!document.querySelector('#ldm-disable-loading-overlay')");await click('#ldm-toggle-btn');assert.equal(await ev("_ldmActive && !document.querySelector('.nebula-cloud')"),true);}
+ console.log('Tutorial, both boards, languages and LDM transitions across three themes passed');
+ for(const name of ['hit','miss','click','finish']){
+   const peak=await ev("(async()=>{const live=soundContext;const ctx=new OfflineAudioContext(1,22050,44100);try{soundContext=ctx;playSFX("+JSON.stringify(name)+");const rendered=await ctx.startRendering();return rendered.getChannelData(0).reduce((p,v)=>Math.max(p,Math.abs(v)),0)}finally{soundContext=live}})()");
+   assert.ok(peak>0.001&&peak<0.2,name+' audio peak '+peak);
+ }
+ console.log('Four sound effects rendered to non-silent audio buffers');
+ await send('Page.reload',{ignoreCache:true});await wait("typeof game==='object' && !!document.querySelector('.mode-entry')");
+ assert.equal(await ev("_ldmActive && document.getElementById('ldm-status-text').innerText==='NYALA'"),true);
+ await click('#wp-startbtn');await ev('document.querySelector("[onclick=\\"closeLDMWelcomePopup()\\"]")?.click()');
+ async function create(name){await click('#account-indicator');await click('#acc-tab-create');for(const [id,value] of [['acc-new-user',name],['acc-new-pass','qa123'],['acc-new-pass2','qa123']])await field(id,value);await click('#acc-create-btn');await wait('!!document.querySelector('+JSON.stringify('[data-username="'+name+'"]')+')');await click('[data-username="'+name+'"]');await field('acc-login-pass','qa123');await click('#acc-login-btn');await wait('_getCurrentUser()==='+JSON.stringify(name));await delay(650);await click('#tut-skip');}
+ await create('AlphaQA');await create('BetaQA');await click('#account-indicator');await click('[data-username="BetaQA"]');await click('#acc-edit-btn');await field('acc-edit-new-user','BetaRenamed');await field('acc-edit-user-pass','qa123');await click('#acc-edit-user-btn');await wait("_getCurrentUser()==='BetaRenamed'");await click('#acc-delete-btn');await field('acc-delete-pass','qa123');await click('#acc-delete-confirm-btn');assert.equal(await ev("_getCurrentUser()===null && !!_getAccounts().AlphaQA && !_getAccounts().BetaRenamed"),true);
+ await click('#account-indicator');await click('[data-username="AlphaQA"]');await field('acc-login-pass','qa123');await click('#acc-login-btn');await click('#account-indicator');await click('[data-username="AlphaQA"]');await click('#acc-logout-btn');assert.equal(await ev('_getCurrentUser()'),null);
+ console.log('Account creation, switch, rename, delete and logout passed in temporary Edge profile');
+ await act('showSpamMode()');await ev("document.dispatchEvent(new KeyboardEvent('keydown',{code:'Space'}))");
+ const guestScore=await ev("localStorage.getItem('spam_guest_score')");
+ await ev("setLanguage('id'); document.dispatchEvent(new KeyboardEvent('keydown',{code:'Enter'}))");
+ assert.equal(await ev("localStorage.getItem('spam_guest_score')"),guestScore);
+ assert.equal(await ev('spamActive'),false);
+ await click('#account-indicator');await click('[data-username="AlphaQA"]');await field('acc-login-pass','qa123');await click('#acc-login-btn');
+ // Seed prerequisites only in the isolated QA profile. Exercise each mode through its menu.
+ await ev("game.completedDiffs=['DEBUT','ELITE','EXPERT'];saveAccountData();initMainMenu()");
+ for(const [mode,actions] of Object.entries({classic:['pickDuration(2)','setDuration(30)',"startNow('DEBUT')",'setClassicMissLimit(25)'],multi:['setPlayerNames()', "pickDuration(2, 'DEBUT')",'setDuration(30)','setMaxMiss(20)'],rank:["pickRankedKeys('DEBUT')",'startRankedMatch(2)'],survival:['startSurvival(2)'],overclock:['startOverclock(300)']})){
+ if(mode==='classic'){await click('#ldm-toggle-btn');await wait("!_ldmActive && !document.querySelector('#ldm-disable-loading-overlay')");}
+ if(mode==='multi'){await click('#ldm-toggle-btn');await wait('_ldmActive');}
+ await act("pickMode('"+mode+"')");for(const a of actions)await act(a);await act('_runPendingConfirm()');await wait("game.state==='INGAME' && document.querySelector('.note')");await ev('togglePause()');assert.equal(await ev('game.isPaused'),true);await act('togglePause()');
+ if(mode==='classic'){
+   await ev('resetIngame()');await wait("!!document.querySelector('.note')");
+   const until=Date.now()+40000;
+   while(Date.now()<until && await ev("game.state==='INGAME'")){
+     const key=await ev("Array.from(document.querySelectorAll('.lane .note')).find(n=>Math.abs(n.laneTop-(innerHeight-120))<45)?.parentElement.id.slice(2)");
+     if(key){
+       await send('Input.dispatchKeyEvent',{type:'keyDown',key:key.toLowerCase(),code:'Key'+key});
+       await send('Input.dispatchKeyEvent',{type:'keyUp',key:key.toLowerCase(),code:'Key'+key});
+     }
+     await delay(35);
+   }
+   assert.ok(await ev("game.score1>0 && game.timeLeft===0 && game.state==='ENDSCREEN'"));
+ }else if(mode==='survival'||mode==='multi')await ev("for(let i=0;i<150 && game.state==='INGAME';i++) applyGhostHitPenalty('A')");
+ else await ev("game.clockStart -= game.duration * 1000");
+ await wait("game.state==='ENDSCREEN'");assert.ok(await ev("document.querySelector('#menu-container').innerText.includes('Max combo')"));
+ if(mode==='classic'){await act('playAgain()');await wait("game.state==='INGAME'");await ev('exitToMenu()')}else await ev('initMainMenu()');
+ console.log(mode+' gameplay, pause and result passed');
+ }
+ await send('Emulation.setDeviceMetricsOverride',{width:390,height:844,deviceScaleFactor:1,mobile:true});await ev("initMainMenu()");assert.ok(await ev("document.querySelector('#menu-container').getBoundingClientRect().width<=innerWidth"));assert.deepEqual(errors,[]);console.log('390px menu and runtime error check passed');
+ } finally {
+   if(ws?.readyState===WebSocket.OPEN) ws.send(JSON.stringify({id:99999,method:'Browser.close'}));
+   if(ws) ws.close();
+   for(let i=0;i<30&&child.exitCode===null;i++)await delay(100);
+   if(child.exitCode===null) child.kill();
+   if(path.dirname(dir)===os.tmpdir() && path.basename(dir).startsWith('rhythm-qa-'))
+     fs.rmSync(dir,{recursive:true,force:true,maxRetries:6,retryDelay:200});
+ }
+}
+run().catch(e=>{console.error(e);process.exitCode=1});

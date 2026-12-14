@@ -1,0 +1,18 @@
+.vscode/
+desktop.ini
+*.log
+Screenshot *.png
+
+# Local browser and server data
+.firebase/
+.cache/
+node_modules/
+
+# Keep unrelated workspace experiments out of the game repository
+HSR.html
+song.html
+KARTEL SIH.HTML
+CHEATSHEET.txt
+TEMPLATE_MONSTER_BARU.txt
+TUTORIAL_EDIT_MONSTER.md
+doomsday beast.webp
