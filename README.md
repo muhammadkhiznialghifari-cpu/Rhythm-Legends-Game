@@ -2,6 +2,16 @@
 
 Rhythm Legends is a browser rhythm game built with HTML, CSS and JavaScript.
 
+## Website
+
+The GitHub Pages entry point is `index.html`, which opens `RHYTHM LEGENDS.HTML`.
+The website address after Pages is enabled is:
+
+https://muhammadkhiznialghifari-cpu.github.io/Rhythm-Legends/
+
+GitHub Pages should publish from the `main` branch, folder `/ (root)`.
+The `.nojekyll` file lets Pages serve the files directly.
+
 ## Run locally
 
 Open `RHYTHM LEGENDS.HTML` in a browser, or use the included local server from PowerShell:
@@ -15,6 +25,7 @@ Then open http://127.0.0.1:8000/.
 ## Included files
 
 - `RHYTHM LEGENDS.HTML` contains the game.
+- `index.html` opens the game from the website root.
 - `local-server.js` serves the game locally.
 - `tests/` contains isolated regression checks and browser smoke checks.
 - `ANALISIS_RHYTHM_LEGENDS.md` contains the code audit.
@@ -23,3 +34,5 @@ Then open http://127.0.0.1:8000/.
 ## Notes
 
 The local account system stores data in the browser. The Firebase values in the HTML are placeholders until an actual project configuration and database rules are added.
+
+Profiles and progress saved on the localhost address are separate from profiles on the published website. Sign up on the website to start a profile there.
