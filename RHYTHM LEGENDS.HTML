@@ -15160,7 +15160,7 @@ body.ldm-on .note.note-cosmic {
                 <div class="menu-separator"></div>
 
                 <div class="main-menu-grid">
-                    ${renderModeButton('SONG MODE', 'Isolation · DEBUT · 4K', 'btn-blue', "showSongSetup()", 'MUSIC')}
+                    ${renderModeButton('SONG MODE', 'Isolation · 4K', 'btn-blue', "showSongSetup()", 'MUSIC')}
                     ${renderModeButton(t.classic,     t.classicSub,   'btn-blue',   "pickMode('classic')",    'ARCADE')}
                     ${renderModeButton(t.ranked,   t.rankedSub,   'btn-purple', "pickMode('rank')",     'LADDER',  !isRankedUnlocked(),   getUnlockProgressText('rank'))}
                     ${renderModeButton(t.survival, t.survivalSub, 'btn-gold',   "pickMode('survival')", 'ENDLESS', !isSurvivalUnlocked(), getUnlockProgressText('survival'))}
@@ -17205,7 +17205,7 @@ body.ldm-on .note.note-cosmic {
                 scoreDisplay = `
                     <p style="font-size:1.8rem; color:var(--neon-blue);">${t.finalScore}: ${game.score1}</p>
                     ${game.mode === 'rank' ? `<div style="margin:10px 0 16px;">${renderRankBadge(game.rank, game.stars, true)}</div>` : ''}
-                    <p style="color:var(--perfect-gold);">${rankProgressText}</p>
+                    <p style="color:var(--perfect-gold);">${game.mode === 'song' ? `Isolation · Miss ${game.miss1}/${game.maxMiss}` : rankProgressText}</p>
                     ${extraInfo}
                     ${renderPvpStats()}
                 `;
@@ -17308,7 +17308,7 @@ body.ldm-on .note.note-cosmic {
         }
 
         function calculateMaxMiss() {
-            if (game.mode === 'song') return 999999;
+            if (game.mode === 'song') return [10,25,40].includes(game.maxMiss) ? game.maxMiss : 25;
             if (game.mode === 'overclock') {
                 return 999999;
             }
@@ -18052,8 +18052,8 @@ body.ldm-on .note.note-cosmic {
             }
         }
     </script>
-    <link rel="stylesheet" href="song-mode.css?v=3">
-    <script src="song-mode.js?v=3"></script>
+    <link rel="stylesheet" href="song-mode.css?v=4">
+    <script src="song-mode.js?v=4"></script>
 </body>
 </html>
 

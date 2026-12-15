@@ -45,3 +45,4 @@ body.song-playing .lane:nth-child(2) { border-bottom: 8px solid #bb91ff; }
 body.song-playing .lane:nth-child(3) { border-bottom: 8px solid #ff80b5; }
 body.song-playing .lane:nth-child(4) { border-bottom: 8px solid #ffd76b; }
 body.song-playing .target-line { border-color: white; }
+body.song-playing #ingame-difficulty-indicator { display: none !important; }

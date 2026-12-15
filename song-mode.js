@@ -3,8 +3,7 @@ let songBuffer, songAudio, songSource, songGain, songFrame, songStart = 0, songO
 let songChart = [], songIndex = 0, songActive = [], songPreparing = false;
 const songLead = 2, songTravel = 1.65;
 const lastSongMiss = new Map();
-let songDelay = 0, songTrim = 0;
-try { songTrim = Math.min(300, Math.max(-300, Number(localStorage.getItem('rl_iso_trim')) || 0)); } catch {}
+let songDelay = 0;
 function songTime() { return songSource ? songOffset + songAudio.currentTime - songStart : songOffset; }
 const songLaneColors = {A:'#53e5ff',D:'#bb91ff',J:'#ff80b5',L:'#ffd76b'};
 function decorateSongChart(notes) {
@@ -35,13 +34,33 @@ function decorateSongChart(notes) {
 }
 function showSongSetup() {
     const id = currentLang === 'id', ja = currentLang === 'ja';
-    showMenu(`<h1>♫ Isolation</h1><p>DEBUT · A D J L · 3:19</p>
+    showMenu(`<h1>♫ Song Mode</h1><h2>Isolation</h2><p>A D J L · 3:19</p>
         <p>${ja?'ラインにノートの中心を合わせよう':id?'Tekan saat tengah note menyentuh garis.':'Hit when the note center meets the line.'}</p>
-        <label for="song-trim">${ja?'タイミング':id?'Geser waktu note':'Note timing'} · <output id="trim-value">${songTrim}</output> ms</label>
-        <input style="display:block;margin:12px auto;width:80%;accent-color:var(--neon-blue)" id="song-trim" type="range" min="-300" max="300" step="5" value="${songTrim}" oninput="document.getElementById('trim-value').value=this.value">
-        <p>${ja?'− 早く ／ ＋ 遅く':id?'− lebih awal ／ + lebih lambat':'− earlier ／ + later'}</p>
         <p>${ja?'色はレーンを示します。◆ は同時押し。':id?'Warna menunjukkan jalur. ◆ berarti dua tombol bersamaan.':'Colors show lanes. ◆ means press two keys together.'}</p>
-        <button class="btn btn-blue" onclick="prepareSong()">${ja?'曲を読み込む':id?'SIAPKAN LAGU':'PREPARE SONG'}</button><p id="song-status" role="status"></p>`);
+        <button class="btn btn-blue" onclick="prepareSong()">${ja?'Isolation を選択':id?'PILIH ISOLATION':'SELECT ISOLATION'}</button><p id="song-status" role="status"></p>`);
+}
+function randomizeSongLanes(chart) {
+    const usedAt = new Map(), result = [];
+    for (let index=0; index<chart.length;) {
+        const group=[];
+        const time=chart[index].time;
+        while (index<chart.length && chart[index].time===time) group.push(chart[index++]);
+        let keys=Object.keys(songLaneColors);
+        for (let i=keys.length-1;i>0;i--) {
+            const j=Math.floor(Math.random()*(i+1));[keys[i],keys[j]]=[keys[j],keys[i]];
+        }
+        keys.sort((a,b)=>Number(time-(usedAt.get(a)??-1)<0.299)-Number(time-(usedAt.get(b)??-1)<0.299));
+        group.forEach((entry,i)=>{
+            const key=keys[i];usedAt.set(key,time);
+            result.push({...entry,key,color:songLaneColors[key],pattern:group.length>1?'chord':'tap'});
+        });
+    }
+    return result;
+}
+function chooseSongMissLimit(value) {
+    if (![10,25,40].includes(value) || !songBuffer || songPreparing) return;
+    game.maxMiss = value;
+    startGameplaySession();
 }
 function makeSongChart() {
     // Each 4.8 s phrase has 16 eighth-note slots. Accents shift by a
@@ -82,8 +101,6 @@ function makeSongChart() {
 async function prepareSong() {
     if (songPreparing) return;
     songPreparing = true;
-    songTrim = Math.min(300, Math.max(-300, Number(document.getElementById('song-trim').value) || 0));
-    try { localStorage.setItem('rl_iso_trim', songTrim); } catch {}
     const status = document.getElementById('song-status');
     status.textContent = 'Loading audio…';
     try {
@@ -97,10 +114,12 @@ async function prepareSong() {
         }
         if (!songChart.length) throw Error('No chart notes detected');
         if (!status.isConnected) return;
-        game.mode = 'song'; game.lanes = 4; game.difficulty = 'DEBUT';
+        game.mode = 'song'; game.lanes = 4; game.difficulty = '';
         game.duration = Math.ceil(songBuffer.duration + songLead); game.timeLeft = game.duration;
-        game.isEndless = false; game.dynamicDifficulty = false; game.maxMiss = 999999;
-        showMenu(`<h1>♫ Isolation</h1><p>SONG MIX 3 · DEBUT · 4K</p><p>${songChart.length} notes · ${Math.round(songBuffer.duration)}s</p><p>A · D · J · L<br>◆ = ${currentLang==='id'?'tekan dua tombol bersamaan':'press two keys together'}</p><button class="btn btn-blue" onclick="startGameplaySession()">PLAY</button>`);
+        game.isEndless = false; game.dynamicDifficulty = false; game.maxMiss = 25;
+        showMenu(`<h1>♫ Isolation</h1><p>${currentLang==='id'?'PILIH BATAS MISS':'CHOOSE MISS LIMIT'}</p>
+            <p>${currentLang==='id'?'Ronde selesai saat batas miss tercapai. Jalur note diacak setiap main.':'The round ends at the miss limit. Note lanes shuffle each round.'}</p>
+            ${[10,25,40].map(n=>`<button class="btn btn-blue" onclick="chooseSongMissLimit(${n})">${n} MISS</button>`).join('')}`);
     } catch (error) { if (status.isConnected) status.textContent = 'Audio gagal dimuat: ' + error.message; }
     finally { songPreparing = false; }
 }
@@ -124,7 +143,8 @@ function startSongSource() {
 }
 function startSongPlayback() {
     stopSongPlayback();
-    songDelay = Math.min(0.4, (songAudio.baseLatency || 0) + (songAudio.outputLatency || 0)) + songTrim/1000;
+    songChart = randomizeSongLanes(makeSongChart());
+    songDelay = Math.min(0.4, (songAudio.baseLatency || 0) + (songAudio.outputLatency || 0));
     const line = document.querySelector('#game-screen .target-line');
     const lanes = document.getElementById('p1-lanes');
     document.body.classList.add('song-playing');
@@ -138,7 +158,7 @@ function startSongPlayback() {
             const now = songTime();
             const position=Math.max(0,now-songLead-songDelay);
             const stage=position<19.2?'INTRO':position<28.8?'BUILD':position<134.4?'PULSE':position<144?'BREAK':position<190.5?'FINALE':'OUTRO';
-            badge.textContent=now<songLead?`♫ ISOLATION · ${Math.ceil(songLead-now)}`:`♫ ISOLATION · ${stage} · ${formatClock(Math.floor(position))} / 3:19`;
+            badge.textContent=now<songLead?`♫ ISOLATION · ${Math.ceil(songLead-now)}`:`♫ ISOLATION · ${stage} · ${formatClock(Math.floor(position))} / 3:19 · MISS ${game.miss1}/${game.maxMiss}`;
             const target = line.offsetTop + line.offsetHeight/2 - lanes.offsetTop;
             game.timeLeft = Math.max(0, Math.ceil(songLead + songBuffer.duration - now));
             game.elapsedTime = Math.floor(now);
@@ -155,6 +175,7 @@ function startSongPlayback() {
             }
             songActive = songActive.filter(entry => {
                 if (!entry.node.isConnected) return false;
+                if (game.miss1 >= game.maxMiss) return true;
                 const delta = entry.time - now;
                 entry.node.laneTop = target - delta / songTravel * (target + 50);
                 entry.node.style.transform = `translateY(${entry.node.laneTop}px) translateY(-50%)`;
@@ -168,6 +189,8 @@ function startSongPlayback() {
                 }
                 return true;
             });
+            checkGameOver();
+            if (game.state !== 'INGAME') return;
             updateIngameTimerBar();
             if (now >= songLead + songBuffer.duration && !songActive.length) { endGame('finished'); return; }
         }

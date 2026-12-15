@@ -29,11 +29,14 @@ async function run(){
  await wait("!!document.querySelector('[onclick*=closeLDMWelcomePopup]')");
  await act('closeLDMWelcomePopup()');
  await act('showSongSetup()'); await act('prepareSong()');
- await wait("!!document.querySelector('[onclick*=startGameplaySession]')");
+ await wait("!!document.querySelector('[onclick*=chooseSongMissLimit]')");
+ assert.equal(await ev("document.querySelector('#song-trim')===null && !document.getElementById('menu-container').textContent.includes('DEBUT')"),true);
  assert.ok(await ev('songChart.length > 50 && songBuffer.duration > 190'));
  assert.equal(await ev('new Set(songChart.map(n=>n.color)).size'),4);
  assert.ok(await ev("songChart.some(n=>n.pattern==='chord') && songChart.every(n=>n.color && n.pattern)"));
- await act('startGameplaySession()'); await wait("game.state==='INGAME' && songSource && document.querySelector('.note')");
+ await act('chooseSongMissLimit(25)'); await wait("game.state==='INGAME' && songSource && document.querySelector('.note')");
+ const firstLanes=await ev('songChart.map(n=>n.key).join(\"\")');
+ const firstTimes=await ev('songChart.map(n=>n.time).join(\"\")');
  console.log('Isolation notes',await ev('songChart.length'));
  const hit = await ev(`new Promise(resolve=>{
    const first=songActive[0];
@@ -52,9 +55,13 @@ async function run(){
  assert.equal(await ev('songTime()'), pausedSongTime);
  await ev('togglePause()'); await delay(100); assert.ok(await ev('songTime()') > pausedSongTime);
  await ev('resetIngame()'); await wait('songSource && songTime()<1');
- assert.equal(await ev('game.maxMiss'),999999);
+ assert.equal(await ev('game.maxMiss'),25);
+ assert.notEqual(await ev('songChart.map(n=>n.key).join(\"\")'),firstLanes);
+ assert.equal(await ev('songChart.map(n=>n.time).join(\"\")'),firstTimes);
  const chordHit=await ev(`new Promise(resolve=>{
    const chord=songChart.find(n=>n.pattern==='chord');
+   for(const n of songActive)n.node.remove();songActive=[];
+   songIndex=songChart.findIndex(n=>n===chord);
    songOffset=chord.time+songLead+songDelay-0.1;
    const before=game.stats1.perfect;
    function check(){
@@ -67,9 +74,22 @@ async function run(){
  assert.equal(chordHit,2);
  await ev('songIndex=songChart.length; songOffset=songLead+songBuffer.duration;'); await wait("game.state==='ENDSCREEN'");
  await ev('playAgain()'); await wait("game.state==='INGAME' && songSource");
+ assert.equal(await ev('game.maxMiss'),25);
  await ev('exitToMenu()'); assert.equal(await ev('songSource'), null);
+ for(const limit of [10,25,40]) {
+   await ev('showSongSetup()');await ev('prepareSong()');await act('chooseSongMissLimit('+limit+')');
+   await wait("game.state==='INGAME' && songSource");
+   if(limit===10) await ev('game.miss1=9;songOffset=songChart[0].time+songLead+songDelay+0.15');
+   else await ev('game.miss1='+limit+'-1;applyGhostHitPenalty(\"A\")');
+   await wait("game.state==='ENDSCREEN'");
+   assert.equal(await ev('songSource'),null);
+   await ev('playAgain()');await wait("game.state==='INGAME' && songSource");
+   assert.equal(await ev('game.maxMiss'),limit);
+   await ev('exitToMenu()');
+ }
  assert.equal(await ev("!!document.getElementById('song-now-playing') || document.body.classList.contains('song-playing')"),false);
  console.log('Song decode, chart, playback, pause, resume, restart and exit passed');
+ if(process.env.RHYTHM_SONG_ONLY==='1') { assert.deepEqual(errors,[]); return; }
  await act('showTutorial()'); await click('#tut-skip');await act('showLeaderboard()');await click('#lb-tab-survival'); await ev('goBack()');
  for(const lang of ['en','ja','id']){await ev('setLanguage('+JSON.stringify(lang)+')');await wait("!!document.querySelector('.mode-entry')");}
  for(const theme of ['cyberpunk','fantasy','nebula']){await ev('applyTheme('+JSON.stringify(theme)+')');await click('#ldm-toggle-btn');await wait("!_ldmActive && document.querySelector('.nebula-cloud')");await wait("!document.querySelector('#ldm-disable-loading-overlay')");await click('#ldm-toggle-btn');assert.equal(await ev("_ldmActive && !document.querySelector('.nebula-cloud')"),true);}

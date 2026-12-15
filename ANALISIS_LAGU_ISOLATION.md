@@ -1,4 +1,8 @@
-# Isolation · DEBUT
+# Isolation · Song Mode
+
+## Song Mode versi 4
+
+Label difficulty dan slider waktu dihapus dari alur Song Mode. Pilih Isolation lalu batas miss 10/25/40. Pilihan dipertahankan saat restart/replay. Note terlewat sekarang memeriksa akhir pertandingan. Jalur diacak setiap ronde dengan waktu hit dan pasangan yang tetap sama. Chart waktu lama masih digunakan sambil menunggu penilaian manual pada `PANDUAN_PENILAIAN_ISOLATION.md`. Kecepatan perjalanan masih 1,65 detik. Catatan versi sebelumnya di bawah merupakan riwayat.
 
 Versi SONG MIX 3 mempertahankan waktu hit versi kedua dan menambah sembilan pasangan dua tombol, menjadi 417 note. Pola menyapu, bergantian, dan lompat memakai urutan lane tetap per frasa. Warna menunjukkan lane, simbol ◆ menunjukkan pasangan. Kecepatan perjalanan tetap 1,65 detik. Strip lagu menunjukkan bagian dan posisi audio, dengan hitungan mundur dua detik sebelum musik mulai. Penilaian tidak memberi bonus acak untuk warna. Volume musik dari 0,65 menjadi 0,9. Jalur SFX memakai feedback yang sudah ada agar setiap hit hanya memutar satu efek.
 
