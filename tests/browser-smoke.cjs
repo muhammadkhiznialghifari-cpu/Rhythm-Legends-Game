@@ -28,6 +28,7 @@ async function run(){
  await click('#wp-startbtn');await ev('document.querySelector("[onclick=\\"closeLDMWelcomePopup()\\"]")?.click()');
  await wait("!!document.querySelector('[onclick*=closeLDMWelcomePopup]')");
  await act('closeLDMWelcomePopup()');
+ if(process.env.RHYTHM_LAYOUT_ONLY!=='1') {
  await act('showSongSetup()'); await act('prepareSong()');
  await wait("!!document.querySelector('[onclick*=chooseSongMissLimit]')");
  assert.equal(await ev("document.querySelector('#song-trim')===null && !document.getElementById('menu-container').textContent.includes('DEBUT')"),true);
@@ -58,20 +59,25 @@ async function run(){
  assert.equal(await ev('game.maxMiss'),25);
  assert.notEqual(await ev('songChart.map(n=>n.key).join(\"\")'),firstLanes);
  assert.equal(await ev('songChart.map(n=>n.time).join(\"\")'),firstTimes);
- const chordHit=await ev(`new Promise(resolve=>{
+ await send('Emulation.setTouchEmulationEnabled',{enabled:true,maxTouchPoints:5});
+ await send('Emulation.setDeviceMetricsOverride',{width:390,height:844,deviceScaleFactor:1,mobile:true});
+ const beforeTouch=await ev('game.stats1.perfect');
+ const chordPoints=await ev(`new Promise(resolve=>{
    const chord=songChart.find(n=>n.pattern==='chord');
    for(const n of songActive)n.node.remove();songActive=[];
    songIndex=songChart.findIndex(n=>n===chord);
    songOffset=chord.time+songLead+songDelay-0.1;
-   const before=game.stats1.perfect;
    function check(){
      const pair=songActive.filter(n=>n.pattern==='chord' && Math.abs(n.time-songTime())<0.02);
      if(pair.length<2){requestAnimationFrame(check);return}
-     for(const n of pair)for(const type of ['keydown','keyup'])window.dispatchEvent(new KeyboardEvent(type,{key:n.key}));
-     resolve(game.stats1.perfect-before);
+     resolve(pair.map((n,i)=>{const r=n.node.getBoundingClientRect();return {id:i+1,x:r.x+r.width/2,y:r.y+r.height/2}}));
    } check();
  })`);
- assert.equal(chordHit,2);
+ await send('Input.dispatchTouchEvent',{type:'touchStart',touchPoints:chordPoints});
+ await send('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]});
+ assert.equal(await ev('game.stats1.perfect')-beforeTouch,2);
+ await send('Emulation.setTouchEmulationEnabled',{enabled:false});
+ await send('Emulation.clearDeviceMetricsOverride');
  await ev('songIndex=songChart.length; songOffset=songLead+songBuffer.duration;'); await wait("game.state==='ENDSCREEN'");
  await ev('playAgain()'); await wait("game.state==='INGAME' && songSource");
  assert.equal(await ev('game.maxMiss'),25);
@@ -89,6 +95,22 @@ async function run(){
  }
  assert.equal(await ev("!!document.getElementById('song-now-playing') || document.body.classList.contains('song-playing')"),false);
  console.log('Song decode, chart, playback, pause, resume, restart and exit passed');
+ }
+ for(const lang of ['id','en','ja']) {
+   await ev('setLanguage('+JSON.stringify(lang)+');showRules()');
+   assert.ok(await ev("document.getElementById('song-rules').innerText.includes('140') && document.getElementById('song-rules').innerText.includes('40')"));
+ }
+ for(const [width,height] of [[320,568],[390,844],[768,1024],[844,390],[1366,768]]) {
+   await send('Emulation.setDeviceMetricsOverride',{width,height,deviceScaleFactor:1,mobile:width<500});
+   for(const mode of ['classic','rank','survival','overclock','song','multi']) {
+     await ev("game.mode="+JSON.stringify(mode)+";game.lanes=4;setupLanes();document.getElementById('game-screen').style.display='flex';document.getElementById('hud').style.display='flex'");
+     const fit=await ev("Array.from(document.querySelectorAll('.lane')).every(n=>{const r=n.getBoundingClientRect();return r.width>=44 && r.left>=-1 && r.right<=innerWidth+1}) && Array.from(document.querySelector('#hud').children).filter(n=>getComputedStyle(n).display!=='none').every(n=>{const r=n.getBoundingClientRect();return r.left>=-1 && r.right<=innerWidth+1})");
+     if(!fit)console.log(await ev("Array.from(document.querySelectorAll('.lane,#hud > *')).map(n=>({id:n.id,cls:n.className,x:n.getBoundingClientRect().x,width:n.getBoundingClientRect().width,display:getComputedStyle(n).display}))"));
+     assert.ok(fit,mode+' lanes/HUD fit '+width+'x'+height);
+   }
+ }
+ await send('Emulation.clearDeviceMetricsOverride');await ev("setLanguage('id');initMainMenu()");
+ console.log('Song rules in three languages and lanes/HUD across five screen sizes passed');
  if(process.env.RHYTHM_SONG_ONLY==='1') { assert.deepEqual(errors,[]); return; }
  await act('showTutorial()'); await click('#tut-skip');await act('showLeaderboard()');await click('#lb-tab-survival'); await ev('goBack()');
  for(const lang of ['en','ja','id']){await ev('setLanguage('+JSON.stringify(lang)+')');await wait("!!document.querySelector('.mode-entry')");}

@@ -15531,6 +15531,7 @@ body.ldm-on .note.note-cosmic {
                 <div style="text-align:left; font-size:0.9rem; line-height:1.6; padding:20px; color:#ccc;">
                     ${t.rulesText}
                 </div>
+                ${typeof renderSongRules === 'function' ? renderSongRules() : ''}
                 <div style="display:flex;align-items:center;gap:10px;padding:12px 16px;margin:0 0 14px;background:rgba(0,242,255,0.06);border:1px solid rgba(0,242,255,0.18);border-radius:12px;font-size:0.68rem;letter-spacing:2px;color:rgba(255,255,255,0.65);">
                     <span style="font-size:1.1rem;">💨</span>
                     <span>${escHintText}</span>
@@ -16248,6 +16249,7 @@ body.ldm-on .note.note-cosmic {
         }
 
         function setupLanes() {
+            document.body.classList.toggle('pvp-playing', game.mode === 'multi');
             const p1Container = document.getElementById('p1-lanes');
             p1Container.innerHTML = '';
             const keys1 = game.mode === 'multi' ? ['A', 'D'] : (game.lanes === 2 ? ['A', 'L'] : (game.lanes === 3 ? ['A', 'D', 'L'] : ['A', 'D', 'J', 'L']));
@@ -18052,8 +18054,9 @@ body.ldm-on .note.note-cosmic {
             }
         }
     </script>
-    <link rel="stylesheet" href="song-mode.css?v=4">
-    <script src="song-mode.js?v=4"></script>
+    <link rel="stylesheet" href="song-mode.css?v=5">
+    <link rel="stylesheet" href="responsive-game.css?v=1">
+    <script src="song-mode.js?v=5"></script>
 </body>
 </html>
 

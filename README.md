@@ -27,6 +27,8 @@ Then open http://127.0.0.1:8000/.
 - `RHYTHM LEGENDS.HTML` contains the game.
 - `song-mode.js` plays Isolation with 417 chart events (A/D/J/L), including nine two-key accents. Hit times follow the chart and lanes are randomized every start, restart and replay. Choose a miss limit of 10, 25 or 40 after selecting the song. Song Mode has no difficulty selector or timing slider. Use the local server or GitHub Pages to load audio.
 - `PANDUAN_PENILAIAN_ISOLATION.md` provides a timestamp worksheet for manual speed, density and musical timing feedback.
+- `HANDOFF_AI_SONG_MODE.md` is the Indonesian handoff for another AI working on musical timing. Send it together with the audio and source code, or use the public repository links inside it.
+- `responsive-game.css` adapts rhythm lanes and the HUD to narrow screens. Song Mode rules are included in the Rules menu in all three languages.
 - `Isolation - Game.opus` is the web audio asset. The local source is `Isolation - Copy.mp3`.
 - `index.html` opens the game from the website root.
 - `local-server.js` serves the game locally.

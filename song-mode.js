@@ -6,6 +6,31 @@ const lastSongMiss = new Map();
 let songDelay = 0;
 function songTime() { return songSource ? songOffset + songAudio.currentTime - songStart : songOffset; }
 const songLaneColors = {A:'#53e5ff',D:'#bb91ff',J:'#ff80b5',L:'#ffd76b'};
+function renderSongRules() {
+    const rows = currentLang === 'id' ? [
+        'Pilih Isolation, lalu batas miss 10, 25, atau 40. Ronde berakhir saat batas tercapai atau lagu selesai.',
+        'Tekan A/D/J/L di keyboard, atau sentuh jalur di layar. Note ◆ pada dua jalur harus ditekan bersamaan.',
+        'Tekan saat pusat note menyentuh garis. Perfect sampai 60 ms, Good sampai 140 ms. Note terlewat menambah 1 miss. Menekan tanpa note yang bisa dinilai menambah 2 miss.',
+        'Jalur note diacak setiap mulai, restart, dan replay. Waktu ketukan pada chart tetap mengikuti lagu.',
+        'Pause lewat tombol ⏸ atau ESC. Pindah tab atau jendela menjeda permainan. Restart mengulang lagu dan mempertahankan batas miss.',
+        'Song Mode belum memiliki pilihan difficulty. Untuk memberi catatan beat, gunakan waktu lagu pada indikator ISOLATION setelah hitungan mundur.'
+    ] : currentLang === 'ja' ? [
+        'Isolation を選び、ミス上限を 10・25・40 から選択。上限到達または曲の終了でラウンド終了。',
+        'A/D/J/L キー、または画面のレーンをタッチ。2 レーンの ◆ は同時押し。',
+        'ノート中心がラインに来たら入力。Perfect は60ms以内、Good は140ms以内。見逃しはミス+1、空打ちは+2。',
+        '開始・リスタート・リプレイごとにレーンをランダム化。チャートの時刻は維持。',
+        '⏸ または ESC で一時停止。別タブやウィンドウへの移動でも停止。リスタートでは曲を最初から再生しミス上限は維持。',
+        '難易度選択はありません。タイミングの報告にはカウントダウン後の ISOLATION 曲時間を使用。'
+    ] : [
+        'Select Isolation and a miss limit of 10, 25 or 40. The round ends at the limit or when the song finishes.',
+        'Use A/D/J/L or touch the screen lanes. Two ◆ notes must be hit together.',
+        'Hit when the note center meets the line. Perfect is within 60 ms, Good within 140 ms. A missed note adds 1 miss. An empty hit adds 2 misses.',
+        'Lanes shuffle on every start, restart and replay. Chart hit times stay aligned to the song timeline.',
+        'Pause with ⏸ or ESC. Switching tabs or windows pauses play. Restart begins the song again and keeps the miss limit.',
+        'There is no difficulty selector. Use the ISOLATION song clock after the countdown when reporting musical timing.'
+    ];
+    return `<section id="song-rules" style="text-align:left;line-height:1.6;padding:12px;overflow-wrap:anywhere"><h3>Song Mode · Isolation</h3><ul>${rows.map(row=>`<li>${row}</li>`).join('')}</ul></section>`;
+}
 function decorateSongChart(notes) {
     const orders = ['ADJL', 'LJDA', 'ALDJ', 'DAJL', 'AJDL', 'JALD'];
     const result = [];

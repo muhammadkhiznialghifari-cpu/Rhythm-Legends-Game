@@ -22,9 +22,15 @@ http.createServer((req, res) => {
       res.end('Not found');
       return;
     }
-    const type = filePath.toLowerCase().endsWith('.html')
-      ? 'text/html; charset=utf-8'
-      : 'application/octet-stream';
+    const type = {
+      '.html': 'text/html; charset=utf-8',
+      '.css': 'text/css; charset=utf-8',
+      '.js': 'text/javascript; charset=utf-8',
+      '.json': 'application/json; charset=utf-8',
+      '.opus': 'audio/ogg',
+      '.mp3': 'audio/mpeg',
+      '.md': 'text/markdown; charset=utf-8'
+    }[path.extname(filePath).toLowerCase()] || 'application/octet-stream';
     res.writeHead(200, { 'Content-Type': type });
     res.end(data);
   });

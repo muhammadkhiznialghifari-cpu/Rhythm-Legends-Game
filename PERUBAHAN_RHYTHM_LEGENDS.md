@@ -119,6 +119,12 @@ Cakupan: kompilasi kedua script; Classic menang/kalah/tanpa skor/tanpa akun; had
 - Aturan hadiah, sisa bintang saat promosi, pola acak, desain tema dan struktur satu file tetap mengikuti versi awal.
 # Song Mode Isolation (beta)
 
+## Rules, layar kecil, dan handoff AI
+
+Rules menampilkan aturan Song Mode dalam tiga bahasa, termasuk batas miss 10/25/40, pasangan note, waktu hit, penalti, pengacakan lane, pause dan restart. `responsive-game.css` membuat lane dan HUD menyesuaikan lebar layar. Server lokal kini mengirim MIME CSS/JS/audio yang sesuai agar stylesheet benar-benar diterapkan browser.
+
+Pemeriksaan lane dan HUD lolos pada 320×568, 390×844, 768×1024, 844×390 dan 1366×768 untuk semua mode ritme. Pasangan note lolos melalui emulasi sentuh dua titik di browser. Ini belum pengujian seluruh perangkat fisik. `HANDOFF_AI_SONG_MODE.md` memuat keputusan pengguna, kode terkait, rumus waktu, batas analisis musik, dan pekerjaan sinkronisasi berikutnya. Catatan versi lama di bawah tidak menggantikan perilaku terbaru.
+
 Menu Song Mode memuat aset Opus dan membuat chart deterministik dari kenaikan energi audio. Chart ini mengikuti onset, belum dikurasi musikal secara manual. Lane A/D/J/L tetap, Perfect 60 ms, Good 140 ms, lead-in 2 detik, tanpa kegagalan karena batas miss. Pemutaran dan posisi note memakai clock Web Audio; pause menyimpan offset, restart memulai dari nol, cleanup menghentikan audio. Mode arcade tetap memakai jalur lamanya. Pemuatan audio menampilkan pesan kegagalan dan dapat dicoba ulang.
 
 61 pemeriksaan unit lulus. Browser memverifikasi decode, chart, play, pause/resume, restart, akhir lagu dipercepat, replay dan exit. Tes akhir dipercepat memverifikasi lifecycle, bukan ketepatan musikal seluruh lagu. Pemeriksaan perangkat fisik dan kalibrasi dengar masih diperlukan; chart otomatis ditandai beta pada menu.
