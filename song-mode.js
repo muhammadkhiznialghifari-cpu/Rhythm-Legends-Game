@@ -37,6 +37,7 @@ function songScrollAt(time) {
 }
 const lastSongMiss = new Map();
 let songDelay = 0;
+let songResuming = false, songResumeId = 0;
 function songTime() { return songSource ? songOffset + songAudio.currentTime - songStart : songOffset; }
 const songLaneColors = {A:'#53e5ff',D:'#bb91ff',J:'#ff80b5',L:'#ffd76b'};
 function renderSongRules() {
@@ -45,21 +46,21 @@ function renderSongRules() {
         'Tekan A/D/J/L di keyboard, atau sentuh jalur di layar. Note ◆ pada dua jalur harus ditekan bersamaan.',
         'Tekan saat pusat note menyentuh garis. Perfect sampai 60 ms, Good sampai 140 ms. Note terlewat menambah 1 miss. Menekan tanpa note yang bisa dinilai menambah 2 miss.',
         'Jalur note diacak setiap mulai, restart, dan replay. Kecepatan jatuh, kepadatan dan jeda mengikuti bagian lagu. Tidak ada note pada 03:17 sampai lagu selesai.',
-        'Pause lewat tombol ⏸ atau ESC. Pindah tab atau jendela menjeda permainan. Restart mengulang lagu dan mempertahankan batas miss.',
+        'Pause lewat tombol ⏸ atau ESC. Pindah tab atau jendela, atau mesin audio yang terhenti, menjeda permainan. Tekan Lanjut untuk mengaktifkan audio lagi. Restart mempertahankan batas miss.',
         'Song Mode belum memiliki pilihan difficulty. Untuk memberi catatan beat, gunakan waktu lagu pada indikator ISOLATION setelah hitungan mundur.'
     ] : currentLang === 'ja' ? [
         'Isolation を選び、ミス上限を 10・25・40 から選択。上限到達または曲の終了でラウンド終了。',
         'A/D/J/L キー、または画面のレーンをタッチ。2 レーンの ◆ は同時押し。',
         'ノート中心がラインに来たら入力。Perfect は60ms以内、Good は140ms以内。見逃しはミス+1、空打ちは+2。',
         '開始・リスタート・リプレイごとにレーンをランダム化。落下速度・密度・休符は曲の区間に合わせて変化。03:17以降はノートなし。',
-        '⏸ または ESC で一時停止。別タブやウィンドウへの移動でも停止。リスタートでは曲を最初から再生しミス上限は維持。',
+        '⏸ または ESC で一時停止。別タブへの移動や音声エンジンの停止でも一時停止。再開で音声を有効にします。リスタート時もミス上限は維持。',
         '難易度選択はありません。タイミングの報告にはカウントダウン後の ISOLATION 曲時間を使用。'
     ] : [
         'Select Isolation and a miss limit of 10, 25 or 40. The round ends at the limit or when the song finishes.',
         'Use A/D/J/L or touch the screen lanes. Two ◆ notes must be hit together.',
         'Hit when the note center meets the line. Perfect is within 60 ms, Good within 140 ms. A missed note adds 1 miss. An empty hit adds 2 misses.',
         'Lanes shuffle on every start, restart and replay. Scroll speed, density and breaks follow song sections. There are no notes from 03:17 to the end.',
-        'Pause with ⏸ or ESC. Switching tabs or windows pauses play. Restart begins the song again and keeps the miss limit.',
+        'Pause with ⏸ or ESC. Switching tabs or windows, or an interrupted audio engine, pauses play. Press Resume to enable sound again. Restart keeps the miss limit.',
         'There is no difficulty selector. Use the ISOLATION song clock after the countdown when reporting musical timing.'
     ];
     return `<section id="song-rules" style="text-align:left;line-height:1.6;padding:12px;overflow-wrap:anywhere"><h3>Song Mode · Isolation</h3><ul>${rows.map(row=>`<li>${row}</li>`).join('')}</ul></section>`;
@@ -112,11 +113,15 @@ function makeSongChart() {
         const local=time-section.start;
         if(section.gaps==='short' && local%4.8>=3.6) continue;
         if(section.gaps==='bursts' && local%3.6>=2.4) continue;
-        const minimum=section===lastSection ? section.spacing : 0.3;
+        const tick=Math.floor(time/0.3);
+        // Medium sections retain the main pulse with one extra pickup per
+        // eight slots. Fast sections keep their existing beat times and rests.
+        if(section.speed==='medium' && tick%2!==0 && tick%8!==1) continue;
+        const minimum=section===lastSection && section.speed!=='medium' ? section.spacing : 0.3;
         if(time-last<minimum-0.025) continue;
         const note={time,scroll:songScrollAt(time),key:'A',color:songLaneColors.A,pattern:'tap'};
         result.push(note);
-        if(section.speed==='fast' && time-lastChord>=9.6 && Math.round(time/0.3)%8===0) {
+        if(section.speed==='fast' && time-lastChord>=0.85 && tick%3===0) {
             note.pattern='chord';
             result.push({...note,key:'J',color:songLaneColors.J});
             lastChord=time;
@@ -151,6 +156,7 @@ async function prepareSong() {
     finally { songPreparing = false; }
 }
 function stopSongPlayback() {
+    ++songResumeId;songResuming=false;
     cancelAnimationFrame(songFrame);
     songFrame = null;
     lastSongMiss.clear();
@@ -181,7 +187,10 @@ function startSongPlayback() {
     const session = game.sessionId;
     function frame() {
         if (game.mode !== 'song' || game.state !== 'INGAME' || session !== game.sessionId) return;
-        if (!game.isPaused) {
+        if (!game.isPaused && !songResuming && songAudio.state && songAudio.state !== 'running') {
+            reportSongAudioPause();
+        }
+        if (!game.isPaused && !songResuming) {
             const now = songTime();
             const position=Math.max(0,now-songLead-songDelay);
             const section=songSegmentAt(position);
@@ -232,11 +241,35 @@ function startSongPlayback() {
 }
 function pauseSongPlayback(pause) {
     if (!songFrame) return;
-    if (pause && songSource) { songOffset = songTime(); songSource.stop(); songSource.disconnect(); songSource = null; songGain.disconnect(); songGain = null; }
-    else if (!pause && !songSource) { songAudio.resume().catch(() => {}); startSongSource(); }
+    if (pause) {
+        ++songResumeId;songResuming=false;
+        if(songSource) { songOffset = songTime(); songSource.stop(); songSource.disconnect(); songSource = null; songGain.disconnect(); songGain = null; }
+    } else if (!songSource && !songResuming) {
+        const session=game.sessionId;
+        const request=++songResumeId;
+        songResuming=true;
+        const current=()=>request===songResumeId && session===game.sessionId && game.mode==='song' && game.state==='INGAME' && !game.isPaused;
+        songAudio.resume().then(()=>{
+            if(!current())return;
+            if(songAudio.state!=='running')throw new Error('Audio unavailable');
+            startSongSource();
+        }).catch(() => {
+            if(current()) reportSongAudioPause();
+        }).finally(()=>{
+            if(request===songResumeId)songResuming=false;
+        });
+    }
+}
+function reportSongAudioPause() {
+    if(!game.isPaused) togglePause();
+    if(document.getElementById('song-audio-status')) return;
+    const text=document.createElement('p');text.id='song-audio-status';text.setAttribute('role','alert');
+    text.textContent=currentLang==='id'?'Audio terhenti. Tekan Lanjut untuk mengaktifkan suara kembali.':currentLang==='ja'?'音声が停止しました。再開を押して音声を有効にしてください。':'Audio stopped. Press Resume to enable sound again.';
+    document.getElementById('menu-container').appendChild(text);
 }
 function hitSongNote(key) {
-    if (!songSource) return;
+    if (!songSource || game.isPaused || game.state !== 'INGAME') return;
+    if(songAudio.state && songAudio.state!=='running') { reportSongAudioPause();return; }
     const now = songTime();
     const closest = songActive.filter(x => x.key === key && x.node.isConnected).sort((a,b) => Math.abs(a.time-now)-Math.abs(b.time-now))[0];
     const delta = closest ? Math.abs(closest.time - now) : Infinity;

@@ -119,6 +119,14 @@ Cakupan: kompilasi kedua script; Classic menang/kalah/tanpa skor/tanpa akun; had
 - Aturan hadiah, sisa bintang saat promosi, pola acak, desain tema dan struktur satu file tetap mengikuti versi awal.
 # Song Mode Isolation (beta)
 
+## Penambahan kepadatan dan interupsi audio
+
+Jumlah event naik dari 440 menjadi 559 (sekitar 27%). Bagian sedang mendapat ketukan selingan dan bagian cepat mendapat lebih banyak pasangan. Bagian lambat, kecepatan jatuh, batas 14 bagian, jeda, dan penutup kosong dipertahankan. `PETA_ISOLATION.md` mencatat jumlah baru per bagian.
+
+Saat audio engine terhenti, frame dan input Song Mode sekarang memulihkan keadaan pause. Penolakan resume ditangani dan callback memeriksa sesi sebelum memengaruhi ronde. Rules diperbarui. Analisis ikon dan usulan tiga lagu disimpan di `RENCANA_LAGU_DAN_IKON.md`, tanpa menerapkan perubahan ikon/menu.
+
+Resume kini menunggu promise audio berhasil sebelum membuat source dan menjalankan gerak/input kembali. Token permintaan membatalkan callback lama setelah pause/restart/exit. Ini mengatasi kondisi ketika frame sempat menjeda ulang sebelum proses resume selesai. Sebanyak 68 pemeriksaan unit lulus. Tes browser Song Mode meliputi interupsi audio nyata melalui suspend, penolakan resume yang disimulasikan, percobaan ulang, sentuh dua jari, dan lifecycle ronde.
+
 ## Penerapan 14 bagian pilihan pengguna
 
 Profil aktif mengikuti tabel pengguna dari 00:00 hingga penutup sekitar 03:19,24. Chart menjadi 440 event dengan travel ekuivalen 2,4/1,8/1,2 detik untuk lambat/sedang/cepat. Rapat-jeda dan rangkaian-jeda memakai siklus yang tercatat pada `PETA_ISOLATION.md`. Kecepatan diintegrasikan sepanjang waktu sehingga posisi note tidak meloncat di batas bagian. Jarak dasar 1,2/0,6/0,3 detik. Tidak ada note dari 03:17 sampai audio berakhir. Indikator menunjukkan kecepatan aktif. Rules diperbarui dalam tiga bahasa.

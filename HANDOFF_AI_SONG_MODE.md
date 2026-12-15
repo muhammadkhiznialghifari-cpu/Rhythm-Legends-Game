@@ -1,5 +1,7 @@
 # Handoff AI untuk beat dan gameplay Rhythm Legends
 
+Pembaruan kepadatan terbaru memakai 559 event. Ketukan selingan ditambah di bagian sedang dan pasangan diperbanyak di bagian cepat. Lihat `PETA_ISOLATION.md` untuk jumlah per bagian. Nilai 440/417 di catatan lama adalah riwayat. Interupsi audio kini memulihkan pause dan menampilkan petunjuk resume. Analisis ikon ada di `RENCANA_LAGU_DAN_IKON.md` dan belum diterapkan ke UI.
+
 ## Pembaruan peta manual
 
 Pengguna sudah memberikan 14 rentang waktu. Profil tersebut kini diterapkan dengan 440 event dan jeda penutup mulai 03:17. Baca `PETA_ISOLATION.md` sebagai sumber perilaku terbaru. `ISOLATION_SEGMENTS`, `SONG_TRAVEL`, dan `songScrollAt()` pada `song-mode.js` menggantikan gerak travel tetap dan profil lama 417 event di catatan handoff sebelumnya. Nilai travel ekuivalen adalah lambat 2,4 detik, sedang 1,8 dan cepat 1,2. Gerak memakai integral kecepatan yang kontinu. Tampilan indikator menunjukkan kategori kecepatan aktif. Pembagian waktu ini sudah dipilih pengguna, sementara panjang siklus jeda dan nilai detik kecepatan dipilih saat implementasi.

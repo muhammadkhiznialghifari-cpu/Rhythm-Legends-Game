@@ -1,5 +1,7 @@
 # Isolation · Song Mode
 
+Pembaruan kepadatan terbaru berisi 559 event, sekitar 27% di atas 440. Batas bagian dan kecepatan tetap sama. Hit tambahan berupa pickup di bagian sedang serta pasangan lebih sering di bagian cepat. Gunakan `PETA_ISOLATION.md` untuk data aktif.
+
 ## Peta manual terbaru
 
 Tabel pengguna dengan 14 bagian kini diterapkan. Total chart 440 event, dengan kecepatan lambat/sedang/cepat, jeda pendek, rangkaian lalu jeda, dan penutup kosong mulai 03:17. Lihat `PETA_ISOLATION.md` untuk tabel lengkap dan parameter pilihan implementasi. Gerak memakai integral kecepatan agar tidak meloncat saat transisi. Catatan versi 4 dan sebelumnya di bawah merupakan riwayat, bukan profil aktif.

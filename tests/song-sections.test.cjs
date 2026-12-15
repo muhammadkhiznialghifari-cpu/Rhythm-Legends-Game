@@ -21,7 +21,7 @@ test('Chart follows section spacing and rests, with no playable notes in the clo
     assert.equal(run(`chart.every(n=>{const s=songSegmentAt(n.time),t=n.time-s.start;return !(s.gaps==='short' && t%4.8>=3.6) && !(s.gaps==='bursts' && t%3.6>=2.4)})`),true);
     assert.equal(run(`ISOLATION_SEGMENTS.slice(0,-1).every(s=>{
         const times=[...new Set(chart.filter(n=>songSegmentAt(n.time)===s).map(n=>n.time))];
-        return times.length>0 && times.slice(1).every((t,i)=>t-times[i]>=s.spacing-0.025);
+        return times.length>0 && times.slice(1).every((t,i)=>t-times[i]>=(s.speed==='medium'?0.3:s.spacing)-0.025);
     })`),true);
     assert.equal(run(`ISOLATION_SEGMENTS.filter(s=>s.speed==='fast').every(s=>
         chart.filter(n=>n.time>=s.start && n.time<s.end).length/(s.end-s.start)>1.8)`),true);
@@ -35,6 +35,20 @@ test('Scroll is continuous and increasing across every speed change',()=>{
     assert.equal(run(`(()=>{const c=makeSongChart();for(let t=-2;t<200;t+=0.017){
         const visible=c.filter(n=>n.time>=t && n.scroll-songScrollAt(t)<=1);
         if(visible.some(n=>n.scroll<songScrollAt(t)))return false;
+    }return true})()`),true);
+});
+test('Density increases in medium and fast sections while preserving slow parts and rests',()=>{
+    const run=engine();
+    const counts=Array.from(run('ISOLATION_SEGMENTS.map(s=>makeSongChart().filter(n=>n.time>=s.start && n.time<s.end).length)'));
+    const old=[6,22,63,4,23,69,67,61,9,44,15,52,5,0];
+    const speeds=Array.from(run('ISOLATION_SEGMENTS.map(s=>s.speed)'));
+    counts.forEach((count,i)=>{
+        if(speeds[i]==='slow')assert.equal(count,old[i]);
+        else assert.ok(count>=old[i]*1.2,'more notes in section '+i);
+    });
+    assert.ok(counts.reduce((a,b)=>a+b,0)>=440*1.25);
+    assert.equal(run(`(()=>{const c=randomizeSongLanes(makeSongChart()),last=new Map();for(const n of c){
+        if(n.time-(last.get(n.key)??-1)<0.299)return false;last.set(n.key,n.time);
     }return true})()`),true);
 });
 test('Random lanes preserve timestamps, spacing metadata, and distinct chord lanes',()=>{
@@ -77,4 +91,32 @@ test('Every chart event can score Perfect through a full simulated song with all
     })()`);
     assert.equal(result.perfect,result.count);
     assert.equal(result.miss,0);assert.equal(result.ghost,0);assert.equal(result.ended,true);
+});
+test('Pending audio resume cannot restart playback after a pause or exit',async()=>{
+    const run=engine();
+    const result=await run(`(async()=>{
+        const resolves=[];let starts=0;
+        globalThis.game={state:'INGAME',mode:'song',sessionId:1,isPaused:false};
+        globalThis.cancelAnimationFrame=()=>{};
+        globalThis.document={getElementById:()=>null,body:{classList:{remove(){}}}};
+        songBuffer={};songFrame=1;
+        songAudio={state:'running',currentTime:0,resume:()=>new Promise(r=>resolves.push(r)),
+            createBufferSource:()=>({connect(){},start(){starts++},stop(){},disconnect(){}}),
+            createGain:()=>({gain:{},connect(){},disconnect(){}})};
+        pauseSongPlayback(false);
+        const waiting=songResuming && songSource===undefined;
+        game.isPaused=true;pauseSongPlayback(true);
+        game.isPaused=false;pauseSongPlayback(false);
+        resolves[0]();for(let i=0;i<5;i++)await Promise.resolve();
+        const ignored=starts===0;
+        resolves[1]();for(let i=0;i<5;i++)await Promise.resolve();
+        const restored=starts===1 && !songResuming;
+        game.isPaused=true;pauseSongPlayback(true);
+        game.isPaused=false;pauseSongPlayback(false);
+        stopSongPlayback();game.state='MENU';
+        resolves[2]();for(let i=0;i<5;i++)await Promise.resolve();
+        return {waiting,ignored,restored,exited:starts===1 && songSource===null};
+    })()`);
+    assert.equal(result.waiting,true);assert.equal(result.ignored,true);
+    assert.equal(result.restored,true);assert.equal(result.exited,true);
 });
