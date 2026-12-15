@@ -31,6 +31,8 @@ async function run(){
  await act('showSongSetup()'); await act('prepareSong()');
  await wait("!!document.querySelector('[onclick*=startGameplaySession]')");
  assert.ok(await ev('songChart.length > 50 && songBuffer.duration > 190'));
+ assert.equal(await ev('new Set(songChart.map(n=>n.color)).size'),4);
+ assert.ok(await ev("songChart.some(n=>n.pattern==='chord') && songChart.every(n=>n.color && n.pattern)"));
  await act('startGameplaySession()'); await wait("game.state==='INGAME' && songSource && document.querySelector('.note')");
  console.log('Isolation notes',await ev('songChart.length'));
  const hit = await ev(`new Promise(resolve=>{
@@ -45,14 +47,28 @@ async function run(){
  })`);
  console.log('Alignment px, perfect, ghost',hit);
  assert.ok(Math.abs(hit[0])<18 && hit[1]===1 && !hit[2]);
+ assert.equal(await ev("document.body.classList.contains('song-playing') && document.getElementById('song-now-playing').textContent.includes('ISOLATION')"),true);
  await ev('togglePause()'); const pausedSongTime = await ev('songTime()'); await delay(250);
  assert.equal(await ev('songTime()'), pausedSongTime);
  await ev('togglePause()'); await delay(100); assert.ok(await ev('songTime()') > pausedSongTime);
  await ev('resetIngame()'); await wait('songSource && songTime()<1');
  assert.equal(await ev('game.maxMiss'),999999);
+ const chordHit=await ev(`new Promise(resolve=>{
+   const chord=songChart.find(n=>n.pattern==='chord');
+   songOffset=chord.time+songLead+songDelay-0.1;
+   const before=game.stats1.perfect;
+   function check(){
+     const pair=songActive.filter(n=>n.pattern==='chord' && Math.abs(n.time-songTime())<0.02);
+     if(pair.length<2){requestAnimationFrame(check);return}
+     for(const n of pair)for(const type of ['keydown','keyup'])window.dispatchEvent(new KeyboardEvent(type,{key:n.key}));
+     resolve(game.stats1.perfect-before);
+   } check();
+ })`);
+ assert.equal(chordHit,2);
  await ev('songIndex=songChart.length; songOffset=songLead+songBuffer.duration;'); await wait("game.state==='ENDSCREEN'");
  await ev('playAgain()'); await wait("game.state==='INGAME' && songSource");
  await ev('exitToMenu()'); assert.equal(await ev('songSource'), null);
+ assert.equal(await ev("!!document.getElementById('song-now-playing') || document.body.classList.contains('song-playing')"),false);
  console.log('Song decode, chart, playback, pause, resume, restart and exit passed');
  await act('showTutorial()'); await click('#tut-skip');await act('showLeaderboard()');await click('#lb-tab-survival'); await ev('goBack()');
  for(const lang of ['en','ja','id']){await ev('setLanguage('+JSON.stringify(lang)+')');await wait("!!document.querySelector('.mode-entry')");}

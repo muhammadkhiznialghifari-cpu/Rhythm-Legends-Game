@@ -1,5 +1,9 @@
 # Isolation · DEBUT
 
+Versi SONG MIX 3 mempertahankan waktu hit versi kedua dan menambah sembilan pasangan dua tombol, menjadi 417 note. Pola menyapu, bergantian, dan lompat memakai urutan lane tetap per frasa. Warna menunjukkan lane, simbol ◆ menunjukkan pasangan. Kecepatan perjalanan tetap 1,65 detik. Strip lagu menunjukkan bagian dan posisi audio, dengan hitungan mundur dua detik sebelum musik mulai. Penilaian tidak memberi bonus acak untuk warna. Volume musik dari 0,65 menjadi 0,9. Jalur SFX memakai feedback yang sudah ada agar setiap hit hanya memutar satu efek.
+
+Perubahan ini memperjelas variasi pola dan tampilan. Waktu ketukan musikal masih mengikuti chart analisis sebelumnya. Belum ada penilaian pendengaran penuh sepanjang lagu pada perangkat fisik.
+
 Chart kedua memakai aset Opus web. Pemeriksaan kenaikan energi pada sinyal mono 12 kHz dalam jendela 5 ms menemukan aksen berulang dekat kelipatan 300 ms + 5 ms atau + 155 ms. Fase pada analisis lama dihitung relatif terhadap awal tiap cuplikan. Angka itu tidak bisa langsung dibandingkan tanpa menyamakan titik nol.
 
 Chart tetap berisi 408 note dari 2,165 hingga 190,205 detik. Intro memakai titik individual, lalu pola 4,8 detik dengan kepadatan berbeda. Jarak minimum 300 ms. Sisa akhir lagu dibiarkan meluruh. Penilaian memakai jam audio, pusat note dan garis bertemu pada target. Perkiraan latensi perangkat bisa dikoreksi lewat slider ±300 ms.
