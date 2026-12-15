@@ -28,6 +28,20 @@ async function run(){
  await click('#wp-startbtn');await ev('document.querySelector("[onclick=\\"closeLDMWelcomePopup()\\"]")?.click()');
  await wait("!!document.querySelector('[onclick*=closeLDMWelcomePopup]')");
  await act('closeLDMWelcomePopup()');
+ for(const [width,height] of [[320,568],[390,844],[844,390],[1280,720],[1366,768],[1920,1080],[2560,1440]]) {
+   await send('Emulation.setDeviceMetricsOverride',{width,height,deviceScaleFactor:1,mobile:width<500});
+   const menu=await ev("(()=>{const n=document.getElementById('menu-container');const r=n.getBoundingClientRect();return {width:r.width,left:r.left,right:r.right,scroll:n.scrollWidth,client:n.clientWidth,parent:n.parentElement.clientWidth}})()");
+   assert.ok(menu.width<=760.1 && menu.left>=-1 && menu.right<=width+1,'menu cap '+width+' '+JSON.stringify(menu));
+   assert.ok(Math.abs(menu.left-(menu.parent-menu.width)/2)<2,'menu centered '+width+' '+JSON.stringify(menu));
+   assert.ok(menu.scroll<=menu.client+1,'menu no horizontal scroll '+width+' '+JSON.stringify(menu));
+   console.log('Menu layout',width+'x'+height,Math.round(menu.width)+'px');
+   if(width===1366 && process.env.RHYTHM_MENU_SHOT) {
+     const capture=await send('Page.captureScreenshot',{format:'png'});
+     fs.writeFileSync(process.env.RHYTHM_MENU_SHOT,Buffer.from(capture.data,'base64'));
+   }
+ }
+ await send('Emulation.clearDeviceMetricsOverride');
+ if(process.env.RHYTHM_MENU_ONLY==='1'){assert.deepEqual(errors,[]);return;}
  if(process.env.RHYTHM_LAYOUT_ONLY!=='1') {
  await act('showSongSetup()'); await act('prepareSong()');
  await wait("!!document.querySelector('[onclick*=chooseSongMissLimit]')");

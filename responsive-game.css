@@ -4,7 +4,7 @@
 #game-screen .lane { flex: 1 1 0; width: auto; min-width: 0; box-sizing: border-box; }
 #game-screen #m-divider { flex: 0 0 clamp(4px, 2vw, 20px); }
 .lane { touch-action: none; user-select: none; }
-#menu-container { max-width: calc(100vw - 16px); box-sizing: border-box; overflow-wrap: anywhere; }
+#menu-container { max-width: min(760px, calc(100vw - 16px)); box-sizing: border-box; overflow-wrap: anywhere; }
 #menu-container .btn { max-width: 100%; white-space: normal; }
 #song-now-playing { box-sizing: border-box; white-space: normal; text-align: center; }
 @media (max-width: 700px), (max-height: 500px) {
