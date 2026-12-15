@@ -1,5 +1,7 @@
 # Catatan manual Isolation
 
+Tabel pengguna sudah diterima dan diterapkan. Lihat `PETA_ISOLATION.md` untuk peta aktif. Formulir dan usulan awal di bawah disimpan sebagai riwayat pengumpulan masukan.
+
 Gunakan waktu lagu pada indikator ISOLATION. Hitungan mundur sebelum musik tidak termasuk. Total durasi sekitar 03:19. Tabel ini untuk menuliskan keinginan pemain. Batas bagiannya boleh digeser mengikuti suara yang terdengar.
 
 ## Aspek yang bisa ditentukan

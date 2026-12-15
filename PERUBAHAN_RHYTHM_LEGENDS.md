@@ -119,6 +119,12 @@ Cakupan: kompilasi kedua script; Classic menang/kalah/tanpa skor/tanpa akun; had
 - Aturan hadiah, sisa bintang saat promosi, pola acak, desain tema dan struktur satu file tetap mengikuti versi awal.
 # Song Mode Isolation (beta)
 
+## Penerapan 14 bagian pilihan pengguna
+
+Profil aktif mengikuti tabel pengguna dari 00:00 hingga penutup sekitar 03:19,24. Chart menjadi 440 event dengan travel ekuivalen 2,4/1,8/1,2 detik untuk lambat/sedang/cepat. Rapat-jeda dan rangkaian-jeda memakai siklus yang tercatat pada `PETA_ISOLATION.md`. Kecepatan diintegrasikan sepanjang waktu sehingga posisi note tidak meloncat di batas bagian. Jarak dasar 1,2/0,6/0,3 detik. Tidak ada note dari 03:17 sampai audio berakhir. Indikator menunjukkan kecepatan aktif. Rules diperbarui dalam tiga bahasa.
+
+66 pemeriksaan unit lulus, termasuk batas 14 bagian, jarak dan jeda, pengacakan lane serta simulasi seluruh 440 event tepat waktu. Pemeriksaan browser Song Mode juga lulus untuk keyboard, emulasi sentuh dua titik, pause/restart/replay, pilihan miss dan ukuran layar. Nilai detik kecepatan serta panjang rangkaian/jeda dipilih saat implementasi, sementara rentang dan kategori berasal dari pengguna. Ketepatan musikal penuh melalui pendengaran perangkat fisik belum dinyatakan terverifikasi.
+
 ## Rules, layar kecil, dan handoff AI
 
 Rules menampilkan aturan Song Mode dalam tiga bahasa, termasuk batas miss 10/25/40, pasangan note, waktu hit, penalti, pengacakan lane, pause dan restart. `responsive-game.css` membuat lane dan HUD menyesuaikan lebar layar. Server lokal kini mengirim MIME CSS/JS/audio yang sesuai agar stylesheet benar-benar diterapkan browser.

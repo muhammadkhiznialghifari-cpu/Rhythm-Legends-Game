@@ -1,5 +1,9 @@
 # Isolation · Song Mode
 
+## Peta manual terbaru
+
+Tabel pengguna dengan 14 bagian kini diterapkan. Total chart 440 event, dengan kecepatan lambat/sedang/cepat, jeda pendek, rangkaian lalu jeda, dan penutup kosong mulai 03:17. Lihat `PETA_ISOLATION.md` untuk tabel lengkap dan parameter pilihan implementasi. Gerak memakai integral kecepatan agar tidak meloncat saat transisi. Catatan versi 4 dan sebelumnya di bawah merupakan riwayat, bukan profil aktif.
+
 ## Song Mode versi 4
 
 Label difficulty dan slider waktu dihapus dari alur Song Mode. Pilih Isolation lalu batas miss 10/25/40. Pilihan dipertahankan saat restart/replay. Note terlewat sekarang memeriksa akhir pertandingan. Jalur diacak setiap ronde dengan waktu hit dan pasangan yang tetap sama. Chart waktu lama masih digunakan sambil menunggu penilaian manual pada `PANDUAN_PENILAIAN_ISOLATION.md`. Kecepatan perjalanan masih 1,65 detik. Catatan versi sebelumnya di bawah merupakan riwayat.

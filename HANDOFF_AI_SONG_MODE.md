@@ -1,5 +1,11 @@
 # Handoff AI untuk beat dan gameplay Rhythm Legends
 
+## Pembaruan peta manual
+
+Pengguna sudah memberikan 14 rentang waktu. Profil tersebut kini diterapkan dengan 440 event dan jeda penutup mulai 03:17. Baca `PETA_ISOLATION.md` sebagai sumber perilaku terbaru. `ISOLATION_SEGMENTS`, `SONG_TRAVEL`, dan `songScrollAt()` pada `song-mode.js` menggantikan gerak travel tetap dan profil lama 417 event di catatan handoff sebelumnya. Nilai travel ekuivalen adalah lambat 2,4 detik, sedang 1,8 dan cepat 1,2. Gerak memakai integral kecepatan yang kontinu. Tampilan indikator menunjukkan kategori kecepatan aktif. Pembagian waktu ini sudah dipilih pengguna, sementara panjang siklus jeda dan nilai detik kecepatan dipilih saat implementasi.
+
+Uji `node --test tests/song-sections.test.cjs` memeriksa profil tersebut serta simulasi input seluruh lagu. Bagian handoff lama di bawah mencatat pendekatan awal dan harus dibaca dengan pembaruan ini.
+
 Dokumen ini disiapkan atas permintaan pemilik game untuk diberikan ke AI lain. Gunakan bersama kode dan file audio. Dokumen ini sendiri tidak memuat seluruh kode atau audionya.
 
 ## Tujuan pekerjaan berikutnya

@@ -47,9 +47,9 @@ async function run(){
  await wait("!!document.querySelector('[onclick*=chooseSongMissLimit]')");
  assert.equal(await ev("document.querySelector('#song-trim')===null && !document.getElementById('menu-container').textContent.includes('DEBUT')"),true);
  assert.ok(await ev('songChart.length > 50 && songBuffer.duration > 190'));
- assert.equal(await ev('new Set(songChart.map(n=>n.color)).size'),4);
  assert.ok(await ev("songChart.some(n=>n.pattern==='chord') && songChart.every(n=>n.color && n.pattern)"));
  await act('chooseSongMissLimit(25)'); await wait("game.state==='INGAME' && songSource && document.querySelector('.note')");
+ assert.equal(await ev('new Set(songChart.map(n=>n.color)).size'),4);
  const firstLanes=await ev('songChart.map(n=>n.key).join(\"\")');
  const firstTimes=await ev('songChart.map(n=>n.time).join(\"\")');
  console.log('Isolation notes',await ev('songChart.length'));

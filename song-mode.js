@@ -1,7 +1,40 @@
 // Isolation (web Opus). Times are measured from sample zero, independent of device rate.
 let songBuffer, songAudio, songSource, songGain, songFrame, songStart = 0, songOffset = 0;
 let songChart = [], songIndex = 0, songActive = [], songPreparing = false;
-const songLead = 2, songTravel = 1.65;
+const songLead = 2;
+// Segment boundaries are song seconds, excluding the pre-song countdown.
+const ISOLATION_SEGMENTS = [
+    {start:0, end:10, speed:'slow', density:'few', spacing:1.2},
+    {start:10, end:23, speed:'medium', density:'medium', spacing:0.6},
+    {start:23, end:47, speed:'fast', density:'many', spacing:0.3, gaps:'short'},
+    {start:47, end:52, speed:'slow', density:'few', spacing:1.2},
+    {start:52, end:66, speed:'medium', density:'medium', spacing:0.6},
+    {start:66, end:86, speed:'fast', density:'many', spacing:0.3},
+    {start:86, end:115, speed:'fast', density:'many', spacing:0.3, gaps:'bursts'},
+    {start:115, end:133, speed:'fast', density:'many', spacing:0.3},
+    {start:133, end:143, speed:'slow', density:'few', spacing:1.2},
+    {start:143, end:162, speed:'fast', density:'many', spacing:0.3, gaps:'bursts'},
+    {start:162, end:171, speed:'medium', density:'medium', spacing:0.6},
+    {start:171, end:191, speed:'fast', density:'many', spacing:0.3, gaps:'short'},
+    {start:191, end:197, speed:'slow', density:'few', spacing:1.2},
+    {start:197, end:199.24, speed:'slow', density:'none', spacing:Infinity}
+];
+const SONG_TRAVEL = {slow:2.4, medium:1.8, fast:1.2};
+function songSegmentAt(time) {
+    return ISOLATION_SEGMENTS.find(s=>time>=s.start && time<s.end) ||
+        (time<0 ? ISOLATION_SEGMENTS[0] : ISOLATION_SEGMENTS.at(-1));
+}
+// Integral of scroll speed. Every note shares this coordinate, so changing
+// section changes velocity without jumping position or reordering notes.
+function songScrollAt(time) {
+    if (time<0) return time / SONG_TRAVEL.slow;
+    let distance=0;
+    for(const s of ISOLATION_SEGMENTS) {
+        if(time<=s.start) break;
+        distance+=(Math.min(time,s.end)-s.start)/SONG_TRAVEL[s.speed];
+    }
+    return distance+Math.max(0,time-ISOLATION_SEGMENTS.at(-1).end)/SONG_TRAVEL.slow;
+}
 const lastSongMiss = new Map();
 let songDelay = 0;
 function songTime() { return songSource ? songOffset + songAudio.currentTime - songStart : songOffset; }
@@ -11,51 +44,25 @@ function renderSongRules() {
         'Pilih Isolation, lalu batas miss 10, 25, atau 40. Ronde berakhir saat batas tercapai atau lagu selesai.',
         'Tekan A/D/J/L di keyboard, atau sentuh jalur di layar. Note ◆ pada dua jalur harus ditekan bersamaan.',
         'Tekan saat pusat note menyentuh garis. Perfect sampai 60 ms, Good sampai 140 ms. Note terlewat menambah 1 miss. Menekan tanpa note yang bisa dinilai menambah 2 miss.',
-        'Jalur note diacak setiap mulai, restart, dan replay. Waktu ketukan pada chart tetap mengikuti lagu.',
+        'Jalur note diacak setiap mulai, restart, dan replay. Kecepatan jatuh, kepadatan dan jeda mengikuti bagian lagu. Tidak ada note pada 03:17 sampai lagu selesai.',
         'Pause lewat tombol ⏸ atau ESC. Pindah tab atau jendela menjeda permainan. Restart mengulang lagu dan mempertahankan batas miss.',
         'Song Mode belum memiliki pilihan difficulty. Untuk memberi catatan beat, gunakan waktu lagu pada indikator ISOLATION setelah hitungan mundur.'
     ] : currentLang === 'ja' ? [
         'Isolation を選び、ミス上限を 10・25・40 から選択。上限到達または曲の終了でラウンド終了。',
         'A/D/J/L キー、または画面のレーンをタッチ。2 レーンの ◆ は同時押し。',
         'ノート中心がラインに来たら入力。Perfect は60ms以内、Good は140ms以内。見逃しはミス+1、空打ちは+2。',
-        '開始・リスタート・リプレイごとにレーンをランダム化。チャートの時刻は維持。',
+        '開始・リスタート・リプレイごとにレーンをランダム化。落下速度・密度・休符は曲の区間に合わせて変化。03:17以降はノートなし。',
         '⏸ または ESC で一時停止。別タブやウィンドウへの移動でも停止。リスタートでは曲を最初から再生しミス上限は維持。',
         '難易度選択はありません。タイミングの報告にはカウントダウン後の ISOLATION 曲時間を使用。'
     ] : [
         'Select Isolation and a miss limit of 10, 25 or 40. The round ends at the limit or when the song finishes.',
         'Use A/D/J/L or touch the screen lanes. Two ◆ notes must be hit together.',
         'Hit when the note center meets the line. Perfect is within 60 ms, Good within 140 ms. A missed note adds 1 miss. An empty hit adds 2 misses.',
-        'Lanes shuffle on every start, restart and replay. Chart hit times stay aligned to the song timeline.',
+        'Lanes shuffle on every start, restart and replay. Scroll speed, density and breaks follow song sections. There are no notes from 03:17 to the end.',
         'Pause with ⏸ or ESC. Switching tabs or windows pauses play. Restart begins the song again and keeps the miss limit.',
         'There is no difficulty selector. Use the ISOLATION song clock after the countdown when reporting musical timing.'
     ];
     return `<section id="song-rules" style="text-align:left;line-height:1.6;padding:12px;overflow-wrap:anywhere"><h3>Song Mode · Isolation</h3><ul>${rows.map(row=>`<li>${row}</li>`).join('')}</ul></section>`;
-}
-function decorateSongChart(notes) {
-    const orders = ['ADJL', 'LJDA', 'ALDJ', 'DAJL', 'AJDL', 'JALD'];
-    const result = [];
-    let lastTime = -1, lastKey = '';
-    notes.forEach((entry, i) => {
-        const phrase = Math.floor(entry.time / 4.8);
-        const order = orders[phrase % orders.length];
-        let key = order[i % 4];
-        if (key === lastKey && entry.time-lastTime<0.65) key=order[(i+1)%4];
-        const pattern = phrase%3===0 ? 'sweep' : phrase%3===1 ? 'alternate' : 'jump';
-        const note = {...entry,key,pattern,color:songLaneColors[key]};
-        result.push(note);
-        // Sparse two-hand accents, at most one pair per 19.2-second phrase.
-        if (entry.time>24 && entry.time<188 && phrase%4===1 && !result.some(n=>n.pattern==='chord' && Math.floor(n.time/4.8)===phrase)) {
-            const partner = {A:'J',D:'L',J:'A',L:'D'}[key];
-            const previous = result.slice(0,-1).findLast(n=>n.key===partner);
-            const next = notes[i+1];
-            if ((!previous || entry.time-previous.time>0.45) && (!next || next.time-entry.time>0.45)) {
-                note.pattern='chord';
-                result.push({...note,key:partner,color:songLaneColors[partner]});
-            }
-        }
-        lastKey=key;lastTime=entry.time;
-    });
-    return result;
 }
 function showSongSetup() {
     const id = currentLang === 'id', ja = currentLang === 'ja';
@@ -88,40 +95,35 @@ function chooseSongMissLimit(value) {
     startGameplaySession();
 }
 function makeSongChart() {
-    // Each 4.8 s phrase has 16 eighth-note slots. Accents shift by a
-    // sixteenth in the syncopated sections. Rest through the final decay.
-    const patterns = {
-        intro: [0,4,8,12],
-        verse: [0,2,4,6,8,10,12,14],
-        lift: [0,2,3,4,6,8,10,11,12,14],
-        drive: [0,1,2,3,4,6,7,8,9,10,11,12,14,15],
-        end: [0,2,4,6,8,10]
-    };
-    // First phrase index, pattern, delay in ms.
-    const sections = [
-        [2,'verse',0],[4,'lift',150],[6,'drive',150],
-        [8,'verse',150],[10,'lift',150],[11,'drive',0],[12,'lift',150],
-        [14,'drive',150],[18,'verse',150],[20,'drive',0],[22,'lift',150],
-        [24,'drive',150],[26,'verse',150],[28,'intro',150],[30,'verse',0],
-        [32,'drive',0],[34,'lift',150],[36,'drive',0],[38,'verse',0],[39,'end',0]
-    ];
-    const lanes = ['AJDLJALD','DLJADJLA','JDLALDJA','LDAJDLJA'];
-    // Sparse pickup before the repeating pulse, plus three softer attacks.
-    const notes = [2.165,3.495,4.8,6.155,7.26,8.38].map((time,i)=>({time,key:'ADJLJD'[i]}));
-    const corrections = new Map([[14405,14425],[16805,16795],[18605,18680]]);
-    for (let phrase=2; phrase<40; phrase++) {
-        const [,pattern,shift] = sections.filter(row => row[0] <= phrase).pop();
-        const order = lanes[phrase % lanes.length];
-        for (const slot of patterns[pattern]) {
-            const grid = phrase*4800 + slot*300 + shift + 5;
-            const ms = corrections.get(grid) ?? grid;
-            if (ms - notes.at(-1).time*1000 < 290) continue;
-            let key = order[notes.length % order.length];
-            if (notes.at(-1)?.key === key) key = order[(notes.length+2)%order.length];
-            notes.push({time:ms/1000, key});
-        }
+    // Retain the previously measured accent phase in each musical phrase.
+    // User sections control speed, selection density and rests independently.
+    const phases = [[0,0],[4,150],[11,0],[12,150],[20,0],[22,150],[30,0],[34,150],[36,0]];
+    const candidates=[2.165,3.495,4.8,6.155,7.26,8.38];
+    for(let base=9600;base<197000;base+=300) {
+        const phrase=Math.floor(base/4800);
+        const shift=phases.filter(p=>p[0]<=phrase).at(-1)[1];
+        candidates.push((base+shift+5)/1000);
     }
-    return decorateSongChart(notes);
+    const result=[];
+    let last=-Infinity, lastSection=null, lastChord=-Infinity;
+    for(const time of candidates) {
+        const section=songSegmentAt(time);
+        if(section.density==='none' || time+0.14>=197) continue;
+        const local=time-section.start;
+        if(section.gaps==='short' && local%4.8>=3.6) continue;
+        if(section.gaps==='bursts' && local%3.6>=2.4) continue;
+        const minimum=section===lastSection ? section.spacing : 0.3;
+        if(time-last<minimum-0.025) continue;
+        const note={time,scroll:songScrollAt(time),key:'A',color:songLaneColors.A,pattern:'tap'};
+        result.push(note);
+        if(section.speed==='fast' && time-lastChord>=9.6 && Math.round(time/0.3)%8===0) {
+            note.pattern='chord';
+            result.push({...note,key:'J',color:songLaneColors.J});
+            lastChord=time;
+        }
+        last=time;lastSection=section;
+    }
+    return result;
 }
 async function prepareSong() {
     if (songPreparing) return;
@@ -182,13 +184,18 @@ function startSongPlayback() {
         if (!game.isPaused) {
             const now = songTime();
             const position=Math.max(0,now-songLead-songDelay);
-            const stage=position<19.2?'INTRO':position<28.8?'BUILD':position<134.4?'PULSE':position<144?'BREAK':position<190.5?'FINALE':'OUTRO';
+            const section=songSegmentAt(position);
+            const words=currentLang==='id'?{slow:'LAMBAT',medium:'SEDANG',fast:'CEPAT',none:'JEDA PENUTUP'}:currentLang==='ja'?{slow:'低速',medium:'中速',fast:'高速',none:'アウトロ'}:{slow:'SLOW',medium:'MEDIUM',fast:'FAST',none:'OUTRO'};
+            const stage=words[section.density==='none'?'none':section.speed];
+            badge.dataset.speed=section.speed;
+            badge.dataset.section=String(section.start);
+            const scrollNow=songScrollAt(now-songLead-songDelay);
             badge.textContent=now<songLead?`♫ ISOLATION · ${Math.ceil(songLead-now)}`:`♫ ISOLATION · ${stage} · ${formatClock(Math.floor(position))} / 3:19 · MISS ${game.miss1}/${game.maxMiss}`;
             const target = line.offsetTop + line.offsetHeight/2 - lanes.offsetTop;
             game.timeLeft = Math.max(0, Math.ceil(songLead + songBuffer.duration - now));
             game.elapsedTime = Math.floor(now);
             document.getElementById('timer-display').textContent = formatClock(game.timeLeft);
-            while (songIndex < songChart.length && songChart[songIndex].time + songLead + songDelay <= now + songTravel) {
+            while (songIndex < songChart.length && songChart[songIndex].scroll <= scrollNow+1) {
                 const entry = songChart[songIndex++], node = document.createElement('div');
                 node.className = `note song-note song-note-${entry.pattern}`;
                 node.dataset.pattern = entry.pattern;
@@ -202,7 +209,7 @@ function startSongPlayback() {
                 if (!entry.node.isConnected) return false;
                 if (game.miss1 >= game.maxMiss) return true;
                 const delta = entry.time - now;
-                entry.node.laneTop = target - delta / songTravel * (target + 50);
+                entry.node.laneTop = target - (entry.scroll-scrollNow) * (target + 50);
                 entry.node.style.transform = `translateY(${entry.node.laneTop}px) translateY(-50%)`;
                 if (delta < -0.140000001) {
                     lastSongMiss.set(entry.key, entry.time);
