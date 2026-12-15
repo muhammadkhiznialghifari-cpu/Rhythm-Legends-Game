@@ -10932,6 +10932,7 @@ body.ldm-on .note.note-cosmic {
             const t = _t();
             return {
                 classic: t.classic,
+                song: 'Song Mode · Isolation',
                 rank: t.ranked,
                 survival: t.survival,
                 overclock: t.overclock,
@@ -15159,6 +15160,7 @@ body.ldm-on .note.note-cosmic {
                 <div class="menu-separator"></div>
 
                 <div class="main-menu-grid">
+                    ${renderModeButton('SONG MODE', 'Isolation · chart beta', 'btn-blue', "showSongSetup()", 'MUSIC')}
                     ${renderModeButton(t.classic,     t.classicSub,   'btn-blue',   "pickMode('classic')",    'ARCADE')}
                     ${renderModeButton(t.ranked,   t.rankedSub,   'btn-purple', "pickMode('rank')",     'LADDER',  !isRankedUnlocked(),   getUnlockProgressText('rank'))}
                     ${renderModeButton(t.survival, t.survivalSub, 'btn-gold',   "pickMode('survival')", 'ENDLESS', !isSurvivalUnlocked(), getUnlockProgressText('survival'))}
@@ -18046,6 +18048,7 @@ body.ldm-on .note.note-cosmic {
             }
         }
     </script>
+    <script src="song-mode.js"></script>
 </body>
 </html>
 

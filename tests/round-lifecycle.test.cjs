@@ -103,7 +103,7 @@ function fixture() {
 }
 
 test('Both inline scripts compile', () => {
-    const scripts = [...html.matchAll(/<script\b[^>]*>([\s\S]*?)<\/script>/gi)];
+    const scripts = [...html.matchAll(/<script\b(?![^>]*\bsrc=)[^>]*>([\s\S]*?)<\/script>/gi)];
     assert.equal(scripts.length, 2);
     scripts.forEach(m => new vm.Script(m[1]));
 });

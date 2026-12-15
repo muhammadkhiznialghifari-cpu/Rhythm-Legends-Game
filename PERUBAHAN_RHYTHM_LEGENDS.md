@@ -117,3 +117,9 @@ Cakupan: kompilasi kedua script; Classic menang/kalah/tanpa skor/tanpa akun; had
 - Kelulusan lama yang dahulu tercatat akibat kalah tetap dipertahankan karena data tidak menyimpan bukti hasil tiap pertandingan untuk membedakannya.
 - Perbaikan akun, rename/delete lintas papan, combo PvP, input saat kehilangan fokus, konflik indikator LDM, audio, leaderboard online dan tambahan menu/statistik masih mengikuti daftar audit. Paket ini tidak menyatakan seluruh 35 temuan selesai.
 - Aturan hadiah, sisa bintang saat promosi, pola acak, desain tema dan struktur satu file tetap mengikuti versi awal.
+# Song Mode Isolation (beta)
+
+Menu Song Mode memuat aset Opus dan membuat chart deterministik dari kenaikan energi audio. Chart ini mengikuti onset, belum dikurasi musikal secara manual. Lane A/D/J/L tetap, Perfect 60 ms, Good 140 ms, lead-in 2 detik, tanpa kegagalan karena batas miss. Pemutaran dan posisi note memakai clock Web Audio; pause menyimpan offset, restart memulai dari nol, cleanup menghentikan audio. Mode arcade tetap memakai jalur lamanya. Pemuatan audio menampilkan pesan kegagalan dan dapat dicoba ulang.
+
+61 pemeriksaan unit lulus. Browser memverifikasi decode, chart, play, pause/resume, restart, akhir lagu dipercepat, replay dan exit. Tes akhir dipercepat memverifikasi lifecycle, bukan ketepatan musikal seluruh lagu. Pemeriksaan perangkat fisik dan kalibrasi dengar masih diperlukan; chart otomatis ditandai beta pada menu.
+

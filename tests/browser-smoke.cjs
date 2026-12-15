@@ -26,6 +26,17 @@ async function run(){
  await send('Runtime.enable'); await send('Network.enable');await send('Network.setBlockedURLs',{urls:['*firebase*']});
  await send('Page.navigate',{url:'http://127.0.0.1:8000/'}); await wait("typeof game === 'object' && !!document.querySelector('.mode-entry')");
  await click('#wp-startbtn');await ev('document.querySelector("[onclick=\\"closeLDMWelcomePopup()\\"]")?.click()');
+ await delay(1000); await ev('showSongSetup()'); await ev('prepareSong()');
+ assert.ok(await ev('songChart.length > 50 && songBuffer.duration > 190'));
+ await act('startGameplaySession()'); await wait("game.state==='INGAME' && songSource && document.querySelector('.note')");
+ await ev('togglePause()'); const pausedSongTime = await ev('songTime()'); await delay(250);
+ assert.equal(await ev('songTime()'), pausedSongTime);
+ await ev('togglePause()'); await delay(100); assert.ok(await ev('songTime()') > pausedSongTime);
+ await ev('resetIngame()'); await wait('songSource && songTime()<1');
+ await ev('songIndex=songChart.length; songOffset=songLead+songBuffer.duration;'); await wait("game.state==='ENDSCREEN'");
+ await ev('playAgain()'); await wait("game.state==='INGAME' && songSource");
+ await ev('exitToMenu()'); assert.equal(await ev('songSource'), null);
+ console.log('Song decode, chart, playback, pause, resume, restart and exit passed');
  await act('showTutorial()'); await click('#tut-skip');await act('showLeaderboard()');await click('#lb-tab-survival'); await ev('goBack()');
  for(const lang of ['en','ja','id']){await ev('setLanguage('+JSON.stringify(lang)+')');await wait("!!document.querySelector('.mode-entry')");}
  for(const theme of ['cyberpunk','fantasy','nebula']){await ev('applyTheme('+JSON.stringify(theme)+')');await click('#ldm-toggle-btn');await wait("!_ldmActive && document.querySelector('.nebula-cloud')");await wait("!document.querySelector('#ldm-disable-loading-overlay')");await click('#ldm-toggle-btn');assert.equal(await ev("_ldmActive && !document.querySelector('.nebula-cloud')"),true);}
