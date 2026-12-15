@@ -25,8 +25,8 @@ Then open http://127.0.0.1:8000/.
 ## Included files
 
 - `RHYTHM LEGENDS.HTML` contains the game.
-- `song-mode.js` adds the experimental Isolation Song Mode: audio onset chart, four lanes, audio-clock timing, pause and replay. Run through the local server or GitHub Pages so the audio fetch works.
-- `Isolation - Game.opus` is the first web-sized song asset for the planned Song Mode. The local source is `Isolation - Copy.mp3`.
+- `song-mode.js` plays Isolation on a fixed 408-note DEBUT chart (A/D/J/L). The timing slider shifts both visuals and scoring, with positive values delaying notes. Use the local server or GitHub Pages to load audio.
+- `Isolation - Game.opus` is the web audio asset. The local source is `Isolation - Copy.mp3`.
 - `index.html` opens the game from the website root.
 - `local-server.js` serves the game locally.
 - `tests/` contains isolated regression checks and browser smoke checks.

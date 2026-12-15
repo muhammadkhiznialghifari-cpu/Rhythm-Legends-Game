@@ -26,13 +26,30 @@ async function run(){
  await send('Runtime.enable'); await send('Network.enable');await send('Network.setBlockedURLs',{urls:['*firebase*']});
  await send('Page.navigate',{url:'http://127.0.0.1:8000/'}); await wait("typeof game === 'object' && !!document.querySelector('.mode-entry')");
  await click('#wp-startbtn');await ev('document.querySelector("[onclick=\\"closeLDMWelcomePopup()\\"]")?.click()');
- await delay(1000); await ev('showSongSetup()'); await ev('prepareSong()');
+ await wait("!!document.querySelector('[onclick*=closeLDMWelcomePopup]')");
+ await act('closeLDMWelcomePopup()');
+ await act('showSongSetup()'); await act('prepareSong()');
+ await wait("!!document.querySelector('[onclick*=startGameplaySession]')");
  assert.ok(await ev('songChart.length > 50 && songBuffer.duration > 190'));
  await act('startGameplaySession()'); await wait("game.state==='INGAME' && songSource && document.querySelector('.note')");
+ console.log('Isolation notes',await ev('songChart.length'));
+ const hit = await ev(`new Promise(resolve=>{
+   const first=songActive[0];
+   function check(){
+     if(songTime()<first.time){requestAnimationFrame(check);return}
+     const center=n=>{const r=n.getBoundingClientRect();return r.y+r.height/2};
+     const px=center(first.node)-center(document.querySelector('.target-line'));
+     for(const type of ['keydown','keyup'])window.dispatchEvent(new KeyboardEvent(type,{key:first.key}));
+     resolve([px,game.stats1.perfect,game.stats1.ghost]);
+   } check();
+ })`);
+ console.log('Alignment px, perfect, ghost',hit);
+ assert.ok(Math.abs(hit[0])<18 && hit[1]===1 && !hit[2]);
  await ev('togglePause()'); const pausedSongTime = await ev('songTime()'); await delay(250);
  assert.equal(await ev('songTime()'), pausedSongTime);
  await ev('togglePause()'); await delay(100); assert.ok(await ev('songTime()') > pausedSongTime);
  await ev('resetIngame()'); await wait('songSource && songTime()<1');
+ assert.equal(await ev('game.maxMiss'),999999);
  await ev('songIndex=songChart.length; songOffset=songLead+songBuffer.duration;'); await wait("game.state==='ENDSCREEN'");
  await ev('playAgain()'); await wait("game.state==='INGAME' && songSource");
  await ev('exitToMenu()'); assert.equal(await ev('songSource'), null);

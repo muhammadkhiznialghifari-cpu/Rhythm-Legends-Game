@@ -1,4 +1,12 @@
-# Analisis awal Isolation untuk Song Mode
+# Isolation · DEBUT
+
+Chart kedua memakai aset Opus web. Pemeriksaan kenaikan energi pada sinyal mono 12 kHz dalam jendela 5 ms menemukan aksen berulang dekat kelipatan 300 ms + 5 ms atau + 155 ms. Fase pada analisis lama dihitung relatif terhadap awal tiap cuplikan. Angka itu tidak bisa langsung dibandingkan tanpa menyamakan titik nol.
+
+Chart tetap berisi 408 note dari 2,165 hingga 190,205 detik. Intro memakai titik individual, lalu pola 4,8 detik dengan kepadatan berbeda. Jarak minimum 300 ms. Sisa akhir lagu dibiarkan meluruh. Penilaian memakai jam audio, pusat note dan garis bertemu pada target. Perkiraan latensi perangkat bisa dikoreksi lewat slider ±300 ms.
+
+Saat restart, batas miss sebelumnya kembali ke nilai bawaan. Sekarang Song Mode konsisten tanpa batas miss. Input keyboard dan sentuh melalui handler yang sama. Tes browser memeriksa hit pertama serta akhir dipercepat. Kesesuaian musikal seluruh lagu masih perlu dinilai dengan mendengarkan.
+
+## Catatan eksplorasi awal sebelum chart tetap
 
 Sumber lokal: `Isolation - Copy.mp3`; aset web: `Isolation - Game.opus`.
 

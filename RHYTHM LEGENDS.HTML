@@ -12628,8 +12628,8 @@ body.ldm-on .note.note-cosmic {
                 document.getElementById('ingame-timer-bar').style.display = 'flex';
                 updateIngameTimerBar();
                 updateHUD();
-                startTimer();
-                spawnNotes();
+                if (game.mode === 'song') startSongPlayback();
+                else { startTimer(); spawnNotes(); }
                 applyTempoProfile();
             }, _ldmActive ? 200 : 500); // LDM: loading lebih cepat
         }
@@ -15160,7 +15160,7 @@ body.ldm-on .note.note-cosmic {
                 <div class="menu-separator"></div>
 
                 <div class="main-menu-grid">
-                    ${renderModeButton('SONG MODE', 'Isolation · chart beta', 'btn-blue', "showSongSetup()", 'MUSIC')}
+                    ${renderModeButton('SONG MODE', 'Isolation · DEBUT · 4K', 'btn-blue', "showSongSetup()", 'MUSIC')}
                     ${renderModeButton(t.classic,     t.classicSub,   'btn-blue',   "pickMode('classic')",    'ARCADE')}
                     ${renderModeButton(t.ranked,   t.rankedSub,   'btn-purple', "pickMode('rank')",     'LADDER',  !isRankedUnlocked(),   getUnlockProgressText('rank'))}
                     ${renderModeButton(t.survival, t.survivalSub, 'btn-gold',   "pickMode('survival')", 'ENDLESS', !isSurvivalUnlocked(), getUnlockProgressText('survival'))}
@@ -17013,6 +17013,7 @@ body.ldm-on .note.note-cosmic {
             clearGameplayInput();
             if (game.isPaused && game.pauseStarted != null) game.clockStart += performance.now() - game.pauseStarted;
             game.isPaused = !game.isPaused;
+            if (game.mode === 'song') pauseSongPlayback(game.isPaused);
             game.pauseStarted = game.isPaused ? performance.now() : null;
             const ui = document.getElementById('ui-layer');
             const t = _t();
@@ -17307,6 +17308,7 @@ body.ldm-on .note.note-cosmic {
         }
 
         function calculateMaxMiss() {
+            if (game.mode === 'song') return 999999;
             if (game.mode === 'overclock') {
                 return 999999;
             }
@@ -17431,8 +17433,8 @@ body.ldm-on .note.note-cosmic {
             document.getElementById('ingame-timer-bar').style.display = 'flex';
             updateIngameTimerBar();
             updateHUD();
-            startTimer();
-            spawnNotes();
+            if (game.mode === 'song') startSongPlayback();
+            else { startTimer(); spawnNotes(); }
             if (!_ldmActive) spawnIngameParticles();
         }
 
@@ -17536,6 +17538,7 @@ body.ldm-on .note.note-cosmic {
                 // Prevent repeat events (key held down fires multiple keydown)
                 if (e.repeat || game.pressedKeys.has(actualKey)) return;
                 game.pressedKeys.add(actualKey);
+                if (game.mode === 'song') return hitSongNote(actualKey);
                 const player = actualKey.startsWith('Arrow') ? 'p2' : 'p1';
 
                 const notes = lane.getElementsByClassName('note');
@@ -17679,6 +17682,7 @@ body.ldm-on .note.note-cosmic {
 
         // ═══ CLEANUP ALL NOTES ═══
         function stopGameplayActivity() {
+            if (game.mode === 'song') stopSongPlayback();
             clearInterval(game.timerId);
             clearTimeout(game.spawnTimer);
             clearTimeout(game.startTimerId);
@@ -18048,7 +18052,7 @@ body.ldm-on .note.note-cosmic {
             }
         }
     </script>
-    <script src="song-mode.js"></script>
+    <script src="song-mode.js?v=2"></script>
 </body>
 </html>
 
