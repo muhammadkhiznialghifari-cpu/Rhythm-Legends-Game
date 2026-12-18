@@ -21,6 +21,8 @@ const ISOLATION_SEGMENTS = [
     {start:197, end:199.24, speed:'slow', density:'none', spacing:Infinity}
 ];
 const SONG_TRAVEL = {slow:2.4, medium:1.8, fast:1.2};
+// One extra lane on evenly spaced existing hits in each playable section.
+const ISOLATION_EXTRA_ACCENTS = [2,3,6,2,3,6,6,5,2,5,3,5,3,0];
 function songSegmentAt(time) {
     return ISOLATION_SEGMENTS.find(s=>time>=s.start && time<s.end) ||
         (time<0 ? ISOLATION_SEGMENTS[0] : ISOLATION_SEGMENTS.at(-1));
@@ -140,6 +142,16 @@ function makeSongChart() {
         }
         last=time;lastSection=section;
     }
+    ISOLATION_SEGMENTS.forEach((section, index) => {
+        const solo = result.filter(note => note.time >= section.start && note.time < section.end && note.pattern === 'tap');
+        const extra = ISOLATION_EXTRA_ACCENTS[index];
+        for (let accent = 1; accent <= extra; accent++) {
+            const note = solo[Math.floor(accent * solo.length / (extra + 1))];
+            note.pattern = 'chord';
+            result.push({...note, key:'J', color:songLaneColors.J});
+        }
+    });
+    result.sort((a,b) => a.time - b.time);
     return result;
 }
 async function prepareSong() {

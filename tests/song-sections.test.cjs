@@ -37,16 +37,13 @@ test('Scroll is continuous and increasing across every speed change',()=>{
         if(visible.some(n=>n.scroll<songScrollAt(t)))return false;
     }return true})()`),true);
 });
-test('Slow sections have more notes without changing the other sections or the outro',()=>{
+test('Each playable section has more notes while the outro stays empty',()=>{
     const run=engine();
     const counts=Array.from(run('ISOLATION_SEGMENTS.map(s=>makeSongChart().filter(n=>n.time>=s.start && n.time<s.end).length)'));
-    const old=[6,27,80,4,29,89,88,80,9,57,19,66,5,0];
-    const speeds=Array.from(run('ISOLATION_SEGMENTS.map(s=>s.speed)'));
+    const old=[11,32,80,8,35,89,88,80,17,57,23,66,13,0];
     counts.forEach((count,i)=>{
-        if(speeds[i]==='slow' && old[i]>0)assert.ok(count>=old[i]*1.5,'more notes in section '+i);
-        else if(speeds[i]==='medium')assert.ok(count>old[i]);
-        else if(i===12)assert.ok(count>old[i]);
-        else assert.equal(count,old[i]);
+        if(i===13)assert.equal(count,0);
+        else assert.ok(count>old[i],'more notes in section '+i);
     });
     assert.equal(run(`(()=>{const c=randomizeSongLanes(makeSongChart()),last=new Map();for(const n of c){
         if(n.time-(last.get(n.key)??-1)<0.299)return false;last.set(n.key,n.time);
@@ -62,6 +59,12 @@ test('Random lanes preserve timestamps, spacing metadata, and distinct chord lan
 test('The final accent uses all four lanes before the silent outro',()=>{
     const run=engine();
     assert.deepEqual(Array.from(run(`randomizeSongLanes(makeSongChart()).filter(n=>n.time===196.505).map(n=>n.key).sort()`)),['A','D','J','L']);
+});
+test('Exactly 650 notes are spread across every playable section',()=>{
+    const run=engine();
+    const counts=Array.from(run('ISOLATION_SEGMENTS.map(s=>makeSongChart().filter(n=>n.time>=s.start&&n.time<s.end).length)'));
+    assert.deepEqual(counts,[13,35,86,10,38,95,94,85,19,62,26,71,16,0]);
+    assert.equal(counts.reduce((sum,count)=>sum+count,0),650);
 });
 test('Every chart event can score Perfect through a full simulated song with all speed changes',()=>{
     const run=engine();
