@@ -103,19 +103,26 @@ async function run(){
  await send('Emulation.setTouchEmulationEnabled',{enabled:true,maxTouchPoints:5});
  await send('Emulation.setDeviceMetricsOverride',{width:390,height:844,deviceScaleFactor:1,mobile:true});
  const beforeTouch=await ev('game.stats1.perfect');
- const chordPoints=await ev(`new Promise(resolve=>{
-   const chord=songChart.find(n=>n.pattern==='chord');
-   for(const n of songActive)n.node.remove();songActive=[];
-   songIndex=songChart.findIndex(n=>n===chord);
-   songOffset=chord.time+songLead+songDelay-0.1;
-   function check(){
-     const pair=songActive.filter(n=>n.pattern==='chord' && Math.abs(n.time-songTime())<0.02);
-     if(pair.length<2){requestAnimationFrame(check);return}
-     resolve(pair.map((n,i)=>{const r=n.node.getBoundingClientRect();return {id:i+1,x:r.x+r.width/2,y:r.y+r.height/2}}));
-   } check();
- })`);
- await send('Input.dispatchTouchEvent',{type:'touchStart',touchPoints:chordPoints});
- await send('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]});
+ try {
+   await ev(`(()=>{
+     const chord=songChart.find(n=>n.pattern==='chord');
+     for(const n of songActive)n.node.remove();songActive=[];
+     songIndex=songChart.indexOf(chord);
+     const target=chord.time+songLead+songDelay;
+     // Keep input transport and runner scheduling out of the judgement window.
+     window.qaRestoreSongTime=songTime;
+     songTime=()=>target;
+   })()`);
+   await wait("songActive.filter(n=>n.pattern==='chord' && n.node.isConnected && Math.abs(n.time-songTime())<0.001).length===2");
+   const chordPoints=await ev(`songActive.filter(n=>n.node.isConnected && Math.abs(n.time-songTime())<0.001).map((n,i)=>{
+     const r=n.node.parentElement.getBoundingClientRect();
+     return {id:i+1,x:r.x+r.width/2,y:r.y+r.height/2};
+   })`);
+   await send('Input.dispatchTouchEvent',{type:'touchStart',touchPoints:chordPoints});
+   await send('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]});
+ } finally {
+   await ev("if(window.qaRestoreSongTime){songTime=window.qaRestoreSongTime;delete window.qaRestoreSongTime}");
+ }
  assert.equal(await ev('game.stats1.perfect')-beforeTouch,2);
  await send('Emulation.setTouchEmulationEnabled',{enabled:false});
  await send('Emulation.clearDeviceMetricsOverride');
