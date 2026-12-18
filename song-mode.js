@@ -53,7 +53,7 @@ function renderSongRules() {
     ] : currentLang === 'ja' ? [
         `Isolation を選び、ミス上限を ${SONG_MISS_LIMITS.join('・')} から選択。上限到達または曲の終了でラウンド終了。`,
         'A/D/J/L キー、または画面のレーンをタッチ。2 レーンの ◆ は同時押し。',
-        'ノート中心がラインに来たら入力。Perfect は60ms以内、Good は140ms以内。見逃しはミス+1、空打ちは+2。',
+        'ノート中心がラインに来たら入力。パーフェクトは60 ms以内、グッドは140 ms以内。見逃しはミス+1、空打ちは+2。',
         '開始・リスタート・リプレイごとにレーンをランダム化。落下速度・密度・休符は曲の区間に合わせて変化。03:17以降はノートなし。',
         '⏸ または ESC で一時停止。別タブへの移動や音声エンジンの停止でも一時停止。再開で音声を有効にします。リスタート時もミス上限は維持。',
         '難易度選択はありません。タイミングの報告にはカウントダウン後の ISOLATION 曲時間を使用。'
@@ -65,11 +65,11 @@ function renderSongRules() {
         'Pause with ⏸ or ESC. Switching tabs or windows, or an interrupted audio engine, pauses play. Press Resume to enable sound again. Restart keeps the miss limit.',
         'There is no difficulty selector. Use the ISOLATION song clock after the countdown when reporting musical timing.'
     ];
-    return `<section id="song-rules" style="text-align:left;line-height:1.6;padding:12px;overflow-wrap:anywhere"><h3>Song Mode · Isolation</h3><ul>${rows.map(row=>`<li>${row}</li>`).join('')}</ul></section>`;
+    return `<section id="song-rules" style="text-align:left;line-height:1.6;padding:12px;overflow-wrap:anywhere"><h3>${songModeTitle()} · Isolation</h3><ul>${rows.map(row=>`<li>${row}</li>`).join('')}</ul></section>`;
 }
 function showSongSetup() {
     const id = currentLang === 'id', ja = currentLang === 'ja';
-    showMenu(`<h1>♫ Song Mode</h1><h2>Isolation</h2><p>A D J L · 3:19</p>
+    showMenu(`<h1>♫ ${songModeTitle()}</h1><h2>Isolation</h2><p>A D J L · 3:19</p>
         <p>${ja?'ラインにノートの中心を合わせよう':id?'Tekan saat tengah note menyentuh garis.':'Hit when the note center meets the line.'}</p>
         <p>${ja?'色はレーンを示します。◆ は同時押し。':id?'Warna menunjukkan jalur. ◆ berarti dua tombol bersamaan.':'Colors show lanes. ◆ means press two keys together.'}</p>
         <button class="btn btn-blue" onclick="prepareSong()">${ja?'Isolation を選択':id?'PILIH ISOLATION':'SELECT ISOLATION'}</button><p id="song-status" role="status"></p>`);
@@ -137,7 +137,7 @@ async function prepareSong() {
     if (songPreparing) return;
     songPreparing = true;
     const status = document.getElementById('song-status');
-    status.textContent = 'Loading audio…';
+    status.textContent = currentLang === 'ja' ? '音声を読み込み中…' : currentLang === 'id' ? 'Memuat audio…' : 'Loading audio…';
     try {
         songAudio ??= new (window.AudioContext || window.webkitAudioContext)();
         await songAudio.resume();
@@ -152,10 +152,14 @@ async function prepareSong() {
         game.mode = 'song'; game.lanes = 4; game.difficulty = '';
         game.duration = Math.ceil(songBuffer.duration + songLead); game.timeLeft = game.duration;
         game.isEndless = false; game.dynamicDifficulty = false; game.maxMiss = SONG_MISS_LIMITS[0];
-        showMenu(`<h1>♫ Isolation</h1><p>${currentLang==='id'?'PILIH BATAS MISS':'CHOOSE MISS LIMIT'}</p>
-            <p>${currentLang==='id'?'Ronde selesai saat batas miss tercapai. Jalur note diacak setiap main.':'The round ends at the miss limit. Note lanes shuffle each round.'}</p>
-            ${SONG_MISS_LIMITS.map(n=>`<button class="btn btn-blue" onclick="chooseSongMissLimit(${n})">${n} MISS</button>`).join('')}`);
-    } catch (error) { if (status.isConnected) status.textContent = 'Audio gagal dimuat: ' + error.message; }
+        const ja = currentLang === 'ja', id = currentLang === 'id';
+        showMenu(`<h1>♫ Isolation</h1><p>${ja?'ミス上限を選択':id?'PILIH BATAS MISS':'CHOOSE MISS LIMIT'}</p>
+            <p>${ja?'ミスが上限に達するとラウンド終了。レーン配置は毎回変わります。':id?'Ronde selesai saat batas miss tercapai. Jalur note diacak setiap main.':'The round ends at the miss limit. Note lanes shuffle each round.'}</p>
+            ${SONG_MISS_LIMITS.map(n=>`<button class="btn btn-blue" onclick="chooseSongMissLimit(${n})">${ja?`${n}ミス`:`${n} MISS`}</button>`).join('')}`);
+    } catch (error) {
+        console.error('Song audio load failed', error);
+        if (status.isConnected) status.textContent = currentLang === 'ja' ? '音声を読み込めませんでした。もう一度お試しください。' : currentLang === 'id' ? 'Audio gagal dimuat. Coba lagi.' : 'Could not load audio. Try again.';
+    }
     finally { songPreparing = false; }
 }
 function stopSongPlayback() {
@@ -202,7 +206,8 @@ function startSongPlayback() {
             badge.dataset.speed=section.speed;
             badge.dataset.section=String(section.start);
             const scrollNow=songScrollAt(now-songLead-songDelay);
-            badge.textContent=now<songLead?`♫ ISOLATION · ${Math.ceil(songLead-now)}`:`♫ ISOLATION · ${stage} · ${formatClock(Math.floor(position))} / 3:19 · MISS ${game.miss1}/${game.maxMiss}`;
+            const missLabel = currentLang === 'ja' ? 'ミス' : 'MISS';
+            badge.textContent=now<songLead?`♫ ISOLATION · ${Math.ceil(songLead-now)}`:`♫ ISOLATION · ${stage} · ${formatClock(Math.floor(position))} / 3:19 · ${missLabel} ${game.miss1}/${game.maxMiss}`;
             const target = line.offsetTop + line.offsetHeight/2 - lanes.offsetTop;
             game.timeLeft = Math.max(0, Math.ceil(songLead + songBuffer.duration - now));
             game.elapsedTime = Math.floor(now);

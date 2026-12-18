@@ -10932,7 +10932,7 @@ body.ldm-on .note.note-cosmic {
             const t = _t();
             return {
                 classic: t.classic,
-                song: 'Song Mode · Isolation',
+                song: `${songModeTitle()} · Isolation`,
                 rank: t.ranked,
                 survival: t.survival,
                 overclock: t.overclock,
@@ -11070,12 +11070,17 @@ body.ldm-on .note.note-cosmic {
             'BOARD':   { icon: '🏅', cls: 'mode-ranked',        accentColor: 'var(--perfect-gold)', accentGrad: 'linear-gradient(90deg, transparent, var(--perfect-gold), transparent)' },
         };
 
+        function songModeTitle() {
+            return currentLang === 'ja' ? '楽曲モード' : currentLang === 'id' ? 'Mode Lagu' : 'Song Mode';
+        }
+
         function renderModeButton(label, subtext, btnClass, onClick, chip, locked, lockMsg) {
             const t    = _t();
             const meta = MODE_META[chip] || { icon: '▶', cls: '', accentColor: 'var(--neon-blue)', accentGrad: 'linear-gradient(90deg, transparent, var(--neon-blue), transparent)' };
             const chipLabels = {
                 ARCADE: t.chipArcade, LADDER: t.chipLadder, ENDLESS: t.chipEndless,
                 RUSH: t.chipRush, PVP: t.chipPvp, INFO: t.chipInfo, BOARD: t.chipBoard,
+                MUSIC: currentLang === 'ja' ? '楽曲' : currentLang === 'id' ? 'MUSIK' : 'MUSIC',
             };
             const chipLabel = chipLabels[chip] || chip;
 
@@ -15160,7 +15165,7 @@ body.ldm-on .note.note-cosmic {
                 <div class="menu-separator"></div>
 
                 <div class="main-menu-grid">
-                    ${renderModeButton('SONG MODE', 'Isolation · 4K', 'btn-blue', "showSongSetup()", 'MUSIC')}
+                    ${renderModeButton(songModeTitle(), 'Isolation · 4K', 'btn-blue', "showSongSetup()", 'MUSIC')}
                     ${renderModeButton(t.classic,     t.classicSub,   'btn-blue',   "pickMode('classic')",    'ARCADE')}
                     ${renderModeButton(t.ranked,   t.rankedSub,   'btn-purple', "pickMode('rank')",     'LADDER',  !isRankedUnlocked(),   getUnlockProgressText('rank'))}
                     ${renderModeButton(t.survival, t.survivalSub, 'btn-gold',   "pickMode('survival')", 'ENDLESS', !isSurvivalUnlocked(), getUnlockProgressText('survival'))}
@@ -16855,14 +16860,15 @@ body.ldm-on .note.note-cosmic {
         }
 
         function updateHUD() {
+            const missLabel = _t().miss;
             // Use cached DOM refs to avoid repeated getElementById lookups
             _dom('p1-name-display').innerText = game.player1Name || (currentLang === 'id' ? 'Pemain 1' : 'Player 1');
             _dom('p2-name-display').innerText = game.player2Name || (currentLang === 'id' ? 'Pemain 2' : 'Player 2');
             _dom('p1-stars-txt').innerText = game.rank === 'IMMORTAL' ? `💎 ${game.immortalPoin} POIN` : `STAR ${game.stars}`;
             _dom('p1-score-txt').innerText = game.score1.toString().padStart(6, '0');
             _dom('p2-score-txt').innerText = game.score2.toString().padStart(6, '0');
-            _dom('p1-miss-txt').innerText = `MISS: ${game.miss1}/${getMissCapText()}`;
-            _dom('p2-miss-txt').innerText = `MISS: ${game.miss2}/${getMissCapText()}`;
+            _dom('p1-miss-txt').innerText = `${missLabel}: ${game.miss1}/${getMissCapText()}`;
+            _dom('p2-miss-txt').innerText = `${missLabel}: ${game.miss2}/${getMissCapText()}`;
             const pvpCombo = _dom('pvp-combos');
             pvpCombo.style.display = game.mode === 'multi' ? 'block' : 'none';
             if (game.mode === 'multi') {
@@ -17207,7 +17213,7 @@ body.ldm-on .note.note-cosmic {
                 scoreDisplay = `
                     <p style="font-size:1.8rem; color:var(--neon-blue);">${t.finalScore}: ${game.score1}</p>
                     ${game.mode === 'rank' ? `<div style="margin:10px 0 16px;">${renderRankBadge(game.rank, game.stars, true)}</div>` : ''}
-                    <p style="color:var(--perfect-gold);">${game.mode === 'song' ? `Isolation · Miss ${game.miss1}/${game.maxMiss}` : rankProgressText}</p>
+                    <p style="color:var(--perfect-gold);">${game.mode === 'song' ? `Isolation · ${t.miss} ${game.miss1}/${game.maxMiss}` : rankProgressText}</p>
                     ${extraInfo}
                     ${renderPvpStats()}
                 `;
@@ -17310,7 +17316,7 @@ body.ldm-on .note.note-cosmic {
         }
 
         function calculateMaxMiss() {
-            if (game.mode === 'song') return [10,25,40].includes(game.maxMiss) ? game.maxMiss : 25;
+            if (game.mode === 'song') return SONG_MISS_LIMITS.includes(game.maxMiss) ? game.maxMiss : SONG_MISS_LIMITS[0];
             if (game.mode === 'overclock') {
                 return 999999;
             }
@@ -18056,7 +18062,7 @@ body.ldm-on .note.note-cosmic {
     </script>
     <link rel="stylesheet" href="song-mode.css?v=5">
     <link rel="stylesheet" href="responsive-game.css?v=2">
-    <script src="song-mode.js?v=8"></script>
+    <script src="song-mode.js?v=9"></script>
 </body>
 </html>
 

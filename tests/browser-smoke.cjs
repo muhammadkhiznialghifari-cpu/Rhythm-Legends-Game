@@ -112,9 +112,20 @@ async function run(){
  assert.equal(await ev('game.maxMiss'),25);
  await ev('exitToMenu()'); assert.equal(await ev('songSource'), null);
  for(const limit of [25,40,65]) {
-   await ev('showSongSetup()');await ev('prepareSong()');await act('chooseSongMissLimit('+limit+')');
+   const japanese=limit===65;
+   if(japanese) await ev("setLanguage('ja')");
+   await ev('showSongSetup()');
+   if(japanese) assert.equal(await ev("document.querySelector('#menu-container h1').textContent"),'♫ 楽曲モード');
+   await ev('prepareSong()');
+   if(japanese) assert.deepEqual(await ev(`Array.from(document.querySelectorAll('[onclick*=chooseSongMissLimit]'), b=>b.textContent.trim())`),['25ミス','40ミス','65ミス']);
+   await act('chooseSongMissLimit('+limit+')');
    await wait("game.state==='INGAME' && songSource");
    assert.equal(await ev('game.maxMiss'),limit);
+   assert.equal(await ev('calculateMaxMiss()'),limit);
+   if(japanese) {
+     await wait("document.getElementById('song-now-playing')?.textContent.includes('ミス')");
+     assert.match(await ev("document.getElementById('p1-miss-txt').textContent"),/ミス.*\/65/);
+   }
    await ev('game.miss1='+limit+'-1;checkGameOver()');
    assert.equal(await ev('game.state'),'INGAME');
    if(limit===25) await ev('songOffset=songChart[0].time+songLead+songDelay+0.15');
