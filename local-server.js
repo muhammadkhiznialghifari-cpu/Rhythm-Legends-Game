@@ -28,6 +28,7 @@ http.createServer((req, res) => {
       '.js': 'text/javascript; charset=utf-8',
       '.json': 'application/json; charset=utf-8',
       '.opus': 'audio/ogg',
+      '.ogg': 'audio/ogg',
       '.mp3': 'audio/mpeg',
       '.md': 'text/markdown; charset=utf-8'
     }[path.extname(filePath).toLowerCase()] || 'application/octet-stream';

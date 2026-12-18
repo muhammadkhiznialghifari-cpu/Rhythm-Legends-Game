@@ -206,7 +206,9 @@ async function run(){
  if(mode==='classic'){await click('#ldm-toggle-btn');await wait("!_ldmActive && !document.querySelector('#ldm-disable-loading-overlay')");}
  if(mode==='multi'){await click('#ldm-toggle-btn');await wait('_ldmActive');}
  await act("pickMode('"+mode+"')");for(const a of actions)await act(a);await act('_runPendingConfirm()');await wait("game.state==='INGAME' && document.querySelector('.note')");await ev('togglePause()');assert.equal(await ev('game.isPaused'),true);await act('togglePause()');
+ assert.ok(await ev("arcadeMusic?.src.endsWith('/music/"+mode+".ogg') && arcadeMusic.paused"));
  await wait('!game.isPaused');
+ await wait('arcadeMusic && !arcadeMusic.paused && arcadeMusic.readyState>=2');
  if(mode==='classic'){
    await ev('resetIngame()');await wait("!!document.querySelector('.note')");
    const until=Date.now()+40000;
@@ -222,6 +224,7 @@ async function run(){
  }else if(mode==='survival'||mode==='multi')await ev("for(let i=0;i<150 && game.state==='INGAME';i++) applyGhostHitPenalty('A')");
  else await ev("game.clockStart -= game.duration * 1000");
  await wait("game.state==='ENDSCREEN'");assert.ok(await ev("document.querySelector('#menu-container').innerText.includes('Max combo')"));
+ assert.equal(await ev('arcadeMusic'),null);
  if(mode==='classic'){await act('playAgain()');await wait("game.state==='INGAME'");await ev('exitToMenu()')}else await ev('initMainMenu()');
  console.log(mode+' gameplay, pause and result passed');
  }

@@ -72,6 +72,7 @@ function fixture() {
         _t: () => ({ finished: 'FINISHED', limitMiss: 'FAILED', newHighScore: 'NEW RECORD' }),
         _getCurrentUser: () => 'tester', _scheduleHUDUpdate: noop, checkGameOver: noop,
         playSFX: noop, showFeedback: noop, resetAmbientVisuals: noop,
+        startArcadeMusic: noop, pauseArcadeMusic: noop, playArcadeMusic: noop, stopArcadeMusic: noop,
         getTempoProfile: () => ({ display: 'EXPERT' }), getModeLabel: x => x,
         getRankDisplayName: x => x, renderRankBadge: () => '', formatClock: String,
         saveAccountData() { c.saves = (c.saves || 0) + 1; },

@@ -9274,6 +9274,7 @@ body.ldm-on .note.note-cosmic {
                     * Miss limit survival: 2 key=50 | 3 key=75 | 4 key=125.<br>
                     * OVERCLOCK: 4 tombol wajib, pilih 5 atau 10 menit, lalu tempo terus naik.<br>
                     * MULTIPLAYER: Bersaing untuk skor tertinggi. Pilih batas miss sebelum mulai.<br>
+                    * Musik latar Classic, Ranked, Survival, Overclock, dan Multiplayer berulang selama ronde. Musik ikut jeda, lanjut, dan berhenti bersama permainan.<br>
                     * <b>PAPAN PERINGKAT:</b> Ranked mencatat skor dan rank. Survival mencatat durasi.<br>
                     * <b>⚡ LOW DETAIL MODE (LDM):</b> Jika game terasa lag atau berat, aktifkan LDM dengan menekan tombol ⚡ di pojok kanan bawah layar. LDM mengurangi animasi dan efek visual untuk performa lebih baik.
                 `,
@@ -9439,6 +9440,7 @@ body.ldm-on .note.note-cosmic {
                     * Survival miss limit: 2 keys=50 | 3 keys=75 | 4 keys=125.<br>
                     * OVERCLOCK: Fixed 4 keys, choose 5 or 10 minutes, then speed keeps ramping.<br>
                     * MULTIPLAYER: Compete for the highest score. Choose miss limit before starting.<br>
+                    * Classic, Ranked, Survival, Overclock, and Multiplayer use looping background music. Music pauses, resumes, and stops with the round.<br>
                     * <b>LEADERBOARD:</b> Ranked tracks rank and score. Survival tracks time.<br>
                     * <b>⚡ LOW DETAIL MODE (LDM):</b> If the game feels laggy or slow, enable LDM by pressing the ⚡ button at the bottom-right of the screen. LDM reduces animations and visual effects for better performance.
                 `,
@@ -9606,6 +9608,7 @@ body.ldm-on .note.note-cosmic {
                     * SURVIVAL: 時間制限なし、自動でテンポ上昇。<br>
                     * OVERCLOCK: 4キー固定、5分か10分、加速し続ける。<br>
                     * MULTIPLAYER: 2人でスコアを競います。開始前にミス上限を選択。<br>
+                    * クラシック・ランク・サバイバル・オーバークロック・マルチプレイヤーではBGMが繰り返し流れます。BGMは一時停止・再開・終了に合わせて動作します。<br>
                     * <b>リーダーボード:</b> ランクとサバイバルの記録を表示します。<br>
                     * <b>⚡ LOW DETAIL MODE (LDM):</b> ゲームが重い場合は、画面右下の⚡ボタンでLDMを有効にしてください。LDMはアニメーションとエフェクトを削減してパフォーマンスを向上させます。
                 `,
@@ -12680,7 +12683,7 @@ body.ldm-on .note.note-cosmic {
                 updateIngameTimerBar();
                 updateHUD();
                 if (game.mode === 'song') startSongPlayback();
-                else { startTimer(); spawnNotes(); }
+                else { startTimer(); spawnNotes(); startArcadeMusic(); }
                 applyTempoProfile();
             }, _ldmActive ? 200 : 500); // LDM: loading lebih cepat
         }
@@ -17089,6 +17092,7 @@ body.ldm-on .note.note-cosmic {
                 game.isPaused = true;
                 game.pauseStarted = performance.now();
                 if (game.mode === 'song') pauseSongPlayback(true);
+                else pauseArcadeMusic();
                 renderPauseMenu();
                 return;
             }
@@ -17135,6 +17139,7 @@ body.ldm-on .note.note-cosmic {
                 game.isPaused = false;
                 clearGameplayInput();
                 if (game.mode === 'song') pauseSongPlayback(false);
+                else playArcadeMusic();
             }
             countDown();
         }
@@ -17539,7 +17544,7 @@ body.ldm-on .note.note-cosmic {
             updateIngameTimerBar();
             updateHUD();
             if (game.mode === 'song') startSongPlayback();
-            else { startTimer(); spawnNotes(); }
+            else { startTimer(); spawnNotes(); startArcadeMusic(); }
             if (!_ldmActive) spawnIngameParticles();
         }
 
@@ -17788,6 +17793,7 @@ body.ldm-on .note.note-cosmic {
         // ═══ CLEANUP ALL NOTES ═══
         function stopGameplayActivity() {
             cancelResumeCountdown();
+            stopArcadeMusic();
             if (game.mode === 'song') stopSongPlayback();
             clearInterval(game.timerId);
             clearTimeout(game.spawnTimer);
@@ -18161,6 +18167,7 @@ body.ldm-on .note.note-cosmic {
     <link rel="stylesheet" href="song-mode.css?v=5">
     <link rel="stylesheet" href="responsive-game.css?v=2">
     <script src="song-mode.js?v=14"></script>
+    <script src="arcade-music.js?v=1"></script>
 </body>
 </html>
 

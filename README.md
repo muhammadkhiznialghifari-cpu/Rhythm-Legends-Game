@@ -32,6 +32,10 @@ Then open http://127.0.0.1:8000/.
 - `HANDOFF_AI_SONG_MODE.md` is the Indonesian handoff for another AI working on musical timing. Send it together with the audio and source code, or use the public repository links inside it.
 - `responsive-game.css` adapts rhythm lanes and the HUD to narrow screens. Song Mode rules are included in the Rules menu in all three languages.
 - `Isolation - Game.opus` is the web audio asset. The local source is `Isolation - Copy.mp3`.
+
+Classic, Ranked, Survival, Overclock and Multiplayer have separate looping background tracks in `music/`. They pause and resume with gameplay and stop on restart, exit, or round end. The notes in these arcade modes remain randomly generated, so their background loops are not fixed beat charts.
+
+All five tracks are listed as CC0 on their source pages. Classic uses [Electronic Music Loop by Rami99](https://opengameart.org/content/electronic-music-loop), Ranked uses [Simple BGM Loop by Theforeshadower](https://opengameart.org/content/simple-bgm-loop), Survival uses “Winter Dust” from [Short Loops Background Music Pack by hernandack](https://opengameart.org/content/short-loops-background-music-pack), and Overclock and Multiplayer use different loops from [Melodic EDM Loops by Fupi](https://opengameart.org/content/melodic-edm-loops).
 - `index.html` opens the game from the website root.
 - `local-server.js` serves the game locally.
 - `tests/` contains isolated regression checks and browser smoke checks.
