@@ -67,7 +67,7 @@ function renderSongRules() {
         'Pause with ⏸ or ESC. Switching tabs or windows, or an audio interruption, also pauses play. Resume starts a three-second countdown with the playfield visible. ESC or Stay Paused cancels it. Restart keeps the miss limit.',
         'There is no difficulty selector. Use the ISOLATION song clock after the countdown when reporting musical timing.'
     ];
-    return `<section id="song-rules" style="text-align:left;line-height:1.6;padding:12px;overflow-wrap:anywhere"><h3>${songModeTitle()} · Isolation</h3><ul>${rows.map(row=>`<li>${row}</li>`).join('')}</ul></section>`;
+    return `<section id="song-rules" class="rules-card"><h3>${songModeTitle()} · Isolation</h3><ul>${rows.map(row=>`<li>${row}</li>`).join('')}</ul></section>`;
 }
 function showSongSetup() {
     const id = currentLang === 'id', ja = currentLang === 'ja';

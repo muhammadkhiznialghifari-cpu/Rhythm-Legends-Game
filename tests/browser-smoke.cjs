@@ -162,12 +162,17 @@ async function run(){
  }
  for(const lang of ['id','en','ja']) {
    await ev('setLanguage('+JSON.stringify(lang)+');showRules()');
+   assert.equal(await ev("document.querySelectorAll('.rules-grid > .rules-card').length"),4);
+   assert.deepEqual(await ev("Array.from(document.querySelectorAll('.rules-grid h3'), n=>n.textContent)"),{id:['Cara main & skor','Mode & rank','Musik','Catatan lainnya'],en:['How to play & score','Modes & ranks','Music','Other notes'],ja:['操作とスコア','モードとランク','音楽','その他']}[lang]);
    assert.ok(await ev("['140','25','40','65'].every(n=>document.getElementById('song-rules').innerText.includes(n))"));
    assert.ok(await ev("document.getElementById('song-rules').innerText.includes('3') && !document.getElementById('song-rules').innerText.includes('two keys together')"));
    assert.ok(await ev("document.getElementById('menu-container').innerText.includes('ESC')"));
    const musicRule=await ev("document.getElementById('menu-container').innerText");
    assert.ok(musicRule.includes({id:'MUSIK MODE ARKADE',en:'ARCADE MODE MUSIC',ja:'アーケードモードのBGM'}[lang]));
    assert.ok(musicRule.includes({id:'muncul acak',en:'appear randomly',ja:'ランダム'}[lang]));
+   await send('Emulation.setDeviceMetricsOverride',{width:390,height:844,deviceScaleFactor:1,mobile:true});
+   assert.ok(await ev("document.querySelector('.rules-grid').scrollWidth<=document.querySelector('.rules-grid').clientWidth+1"));
+   await send('Emulation.clearDeviceMetricsOverride');
  }
  for(const [width,height] of [[320,568],[390,844],[768,1024],[844,390],[1366,768]]) {
    await send('Emulation.setDeviceMetricsOverride',{width,height,deviceScaleFactor:1,mobile:width<500});
