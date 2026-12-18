@@ -60,11 +60,11 @@ test('The final accent uses all four lanes before the silent outro',()=>{
     const run=engine();
     assert.deepEqual(Array.from(run(`randomizeSongLanes(makeSongChart()).filter(n=>n.time===196.505).map(n=>n.key).sort()`)),['A','D','J','L']);
 });
-test('Exactly 700 notes are spread across every playable section',()=>{
+test('Exactly 850 notes are spread across every playable section',()=>{
     const run=engine();
     const counts=Array.from(run('ISOLATION_SEGMENTS.map(s=>makeSongChart().filter(n=>n.time>=s.start&&n.time<s.end).length)'));
-    assert.deepEqual(counts,[15,38,92,12,41,101,100,90,21,67,29,77,17,0]);
-    assert.equal(counts.reduce((sum,count)=>sum+count,0),700);
+    assert.deepEqual(counts,[21,48,109,16,52,119,118,107,29,80,38,91,22,0]);
+    assert.equal(counts.reduce((sum,count)=>sum+count,0),850);
 });
 test('Every chart event can score Perfect through a full simulated song with all speed changes',()=>{
     const run=engine();

@@ -23,6 +23,7 @@ const ISOLATION_SEGMENTS = [
 const SONG_TRAVEL = {slow:2.4, medium:1.8, fast:1.2};
 // One extra lane on evenly spaced existing hits in each playable section.
 const ISOLATION_EXTRA_ACCENTS = [4,6,12,4,6,12,12,10,4,10,6,11,4,0];
+const ISOLATION_ADDITIONAL_ACCENTS = [6,10,17,4,11,18,18,17,8,13,9,14,5,0];
 function songSegmentAt(time) {
     return ISOLATION_SEGMENTS.find(s=>time>=s.start && time<s.end) ||
         (time<0 ? ISOLATION_SEGMENTS[0] : ISOLATION_SEGMENTS.at(-1));
@@ -46,21 +47,21 @@ const songLaneColors = {A:'#53e5ff',D:'#bb91ff',J:'#ff80b5',L:'#ffd76b'};
 function renderSongRules() {
     const [first, second, third] = SONG_MISS_LIMITS;
     const rows = currentLang === 'id' ? [
-        `Pilih Isolation, lalu batas miss ${first}, ${second}, atau ${third}. Ronde berakhir saat batas tercapai atau lagu selesai.`,
+        `Isolation punya 850 note. Pilih batas miss ${first}, ${second}, atau ${third}. Ronde berakhir saat batas tercapai atau lagu selesai.`,
         'Tekan A/D/J/L di keyboard, atau sentuh jalur di layar. Note ◆ pada beberapa jalur harus ditekan bersamaan, termasuk empat tombol A/D/J/L di akhir lagu.',
         'Tekan saat pusat note menyentuh garis. Perfect sampai 60 ms, Good sampai 140 ms. Note terlewat menambah 1 miss. Menekan tanpa note yang bisa dinilai menambah 2 miss.',
         'Jalur note diacak setiap mulai, restart, dan replay. Kecepatan jatuh, kepadatan dan jeda mengikuti bagian lagu. Tidak ada note pada 03:17 sampai lagu selesai.',
         'Jeda lewat tombol ⏸ atau ESC. Pindah tab, pindah jendela, atau audio terhenti juga menjeda permainan. Lanjutkan memulai hitung mundur 3 detik dengan arena tetap terlihat. ESC atau Tetap Jeda membatalkannya. Restart mempertahankan batas miss.',
         'Song Mode belum memiliki pilihan difficulty. Untuk memberi catatan beat, gunakan waktu lagu pada indikator ISOLATION setelah hitungan mundur.'
     ] : currentLang === 'ja' ? [
-        `Isolation を選び、ミス上限を ${SONG_MISS_LIMITS.join('・')} から選択。上限到達または曲の終了でラウンド終了。`,
+        `Isolation は850ノート。ミス上限を ${SONG_MISS_LIMITS.join('・')} から選択。上限到達または曲の終了でラウンド終了。`,
         'A/D/J/L キー、または画面のレーンをタッチ。複数レーンの ◆ は同時押し。曲の終盤には4キー同時押しがあります。',
         'ノート中心がラインに来たら入力。パーフェクトは60 ms以内、グッドは140 ms以内。見逃しはミス+1、空打ちは+2。',
         '開始・リスタート・リプレイごとにレーンをランダム化。落下速度・密度・休符は曲の区間に合わせて変化。03:17以降はノートなし。',
         '⏸ または ESC で一時停止。別タブへの移動や音声の停止でも一時停止。再開を押すとレーンが見える状態で3秒カウントします。ESCまたは一時停止に戻るで取り消せます。リスタート時もミス上限は維持。',
         '難易度選択はありません。タイミングの報告にはカウントダウン後の ISOLATION 曲時間を使用。'
     ] : [
-        `Select Isolation and a miss limit of ${first}, ${second} or ${third}. The round ends at the limit or when the song finishes.`,
+        `Isolation has 850 notes. Choose a miss limit of ${first}, ${second} or ${third}. The round ends at the limit or when the song finishes.`,
         'Use A/D/J/L or touch the screen lanes. ◆ notes on multiple lanes must be hit together, including all four keys near the end.',
         'Hit when the note center meets the line. Perfect is within 60 ms, Good within 140 ms. A missed note adds 1 miss. An empty hit adds 2 misses.',
         'Lanes shuffle on every start, restart and replay. Scroll speed, density and breaks follow song sections. There are no notes from 03:17 to the end.',
@@ -142,15 +143,17 @@ function makeSongChart() {
         }
         last=time;lastSection=section;
     }
-    ISOLATION_SEGMENTS.forEach((section, index) => {
-        const solo = result.filter(note => note.time >= section.start && note.time < section.end && note.pattern === 'tap');
-        const extra = ISOLATION_EXTRA_ACCENTS[index];
-        for (let accent = 1; accent <= extra; accent++) {
-            const note = solo[Math.floor(accent * solo.length / (extra + 1))];
-            note.pattern = 'chord';
-            result.push({...note, key:'J', color:songLaneColors.J});
-        }
-    });
+    for (const accents of [ISOLATION_EXTRA_ACCENTS, ISOLATION_ADDITIONAL_ACCENTS]) {
+        ISOLATION_SEGMENTS.forEach((section, index) => {
+            const solo = result.filter(note => note.time >= section.start && note.time < section.end && note.pattern === 'tap');
+            const extra = accents[index];
+            for (let accent = 0; accent < extra; accent++) {
+                const note = solo[Math.floor((accent + 1) * solo.length / (extra + 1))];
+                note.pattern = 'chord';
+                result.push({...note, key:'J', color:songLaneColors.J});
+            }
+        });
+    }
     result.sort((a,b) => a.time - b.time);
     return result;
 }

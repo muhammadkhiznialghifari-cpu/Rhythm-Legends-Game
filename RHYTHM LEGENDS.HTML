@@ -9311,6 +9311,7 @@ body.ldm-on .note.note-cosmic {
                     * Musik ikut jeda dan lanjut setelah hitung mundur 3 detik. Saat restart, musik mulai dari awal. Saat keluar atau ronde selesai, musik berhenti.<br>
                     * Note pada lima mode tersebut muncul acak, sehingga ketukannya tidak selalu mengikuti musik. Di Song Mode, waktu note mengikuti chart lagu Isolation.<br>
                     <!-- rules-section -->* <b>SIMULASI GACHA:</b> Menampilkan hasil item acak dan catatan saldo simulasi. Angka Rp di sini hanya bagian dari permainan, bukan uang sungguhan.<br>
+                    * <b>KOLEKSI RITME:</b> Selesaikan tingkat Klasik di profilmu untuk membuka item yang tertera. Tombol Putar menampilkan animasi item tersebut.<br>
                     * <b>MODE KLIK CEPAT:</b> Ketuk koin di layar atau tekan SPASI/ENTER untuk menaikkan skor. Menahan tombol tidak menghitung klik berulang.<br>
                     <!-- rules-section -->* <b>PAPAN PERINGKAT:</b> Ranked mencatat skor dan rank. Survival mencatat durasi.<br>
                     * <b>⚡ LOW DETAIL MODE (LDM):</b> Jika game terasa lag atau berat, aktifkan LDM dengan menekan tombol ⚡ di pojok kanan bawah layar. LDM mengurangi animasi dan efek visual untuk performa lebih baik.
@@ -9482,6 +9483,7 @@ body.ldm-on .note.note-cosmic {
                     * Music pauses with the game and resumes after the 3-second countdown. Restart begins the track again. Leaving or finishing a round stops it.<br>
                     * Notes in these five modes appear randomly, so they do not always match the music beat. In Song Mode, note times follow the Isolation song chart.<br>
                     <!-- rules-section -->* <b>GACHA GAMES:</b> Shows random item results and a simulated balance. The Rp figures are part of the game, not real money.<br>
+                    * <b>RHYTHM COLLECTION:</b> Clear Classic difficulties on your profile to unlock the listed items. Spin plays an animation for that item.<br>
                     * <b>SPAM MODE:</b> Tap the coin or press SPACE/ENTER to raise your score. Holding a key does not count as repeated clicks.<br>
                     <!-- rules-section -->* <b>LEADERBOARD:</b> Ranked tracks rank and score. Survival tracks time.<br>
                     * <b>⚡ LOW DETAIL MODE (LDM):</b> If the game feels laggy or slow, enable LDM by pressing the ⚡ button at the bottom-right of the screen. LDM reduces animations and visual effects for better performance.
@@ -9655,6 +9657,7 @@ body.ldm-on .note.note-cosmic {
                     * BGMはゲームと一緒に一時停止し、3秒のカウントダウン後に再開します。リスタート時は曲の最初から、退出・ラウンド終了時は停止します。<br>
                     * この5モードのノート位置と出現はランダムで、曲の拍と常に一致するわけではありません。楽曲モードのノート時刻はIsolationの譜面に沿います。<br>
                     <!-- rules-section -->* <b>ガチャゲーム:</b> ランダムなアイテム結果とゲーム内の仮想収支を表示します。Rpの数字は実際のお金ではありません。<br>
+                    * <b>リズムコレクション:</b> プロフィールでクラシックの各難易度をクリアすると、対応するアイテムが開放されます。「回す」でそのアイテムの演出を再生できます。<br>
                     * <b>スパムモード:</b> コインをタップするかSPACE/ENTERキーを押すとスコアが上がります。キーを押し続けても連続クリックにはなりません。<br>
                     <!-- rules-section -->* <b>リーダーボード:</b> ランクとサバイバルの記録を表示します。<br>
                     * <b>⚡ LOW DETAIL MODE (LDM):</b> ゲームが重い場合は、画面右下の⚡ボタンでLDMを有効にしてください。LDMはアニメーションとエフェクトを削減してパフォーマンスを向上させます。
@@ -15645,6 +15648,47 @@ body.ldm-on .note.note-cosmic {
             `);
         }
 
+        function showRhythmCollection() {
+            const labels = {
+                id: ['Koleksi Ritme', 'Selesaikan tingkat Klasik di profilmu untuk membuka item pilihannya.', 'Putar', 'Selesai', 'Terkunci', 'Kembali'],
+                en: ['Rhythm Collection', 'Clear Classic difficulties on your profile to unlock their items.', 'Spin', 'Revealed', 'Locked', 'Back'],
+                ja: ['リズムコレクション', 'プロフィールでクラシックの各難易度をクリアすると、対応するアイテムが開放されます。', '回す', '開放済み', 'ロック中', '戻る']
+            };
+            const [title, intro, spin, revealed, locked, back] = labels[currentLang] || labels.en;
+            const items = [
+                ['DEBUT', 'NOOB', '◈', 'Pulse Core'],
+                ['ELITE', 'PRO', '✦', 'Neon Echo'],
+                ['EXPERT', 'HACKER', '⬡', 'Prism Drive']
+            ];
+            const clears = _getCurrentUser() ? game.completedDiffs || [] : [];
+            showMenu(`
+                <h2>${title}</h2><p>${intro}</p>
+                <div class="rules-grid">${items.map(([difficulty, legacy, icon, name]) => {
+                    const unlocked = clears.includes(difficulty) || clears.includes(legacy);
+                    return `<section class="rules-card">
+                        <h3>${name}</h3><p>CLASSIC · ${difficulty}</p>
+                        <p class="rhythm-collection-icon" aria-hidden="true" style="display:block;text-align:center;font-size:2rem;color:var(--neon-blue)">${unlocked ? icon : '◇'}</p>
+                        ${unlocked ? `<button class="btn btn-blue" data-revealed="${revealed}" onclick="spinRhythmItem(this)">${spin}</button>` : `<p>${locked}</p>`}
+                    </section>`;
+                }).join('')}</div>
+                <button class="btn btn-blue" onclick="goBack()">${back}</button>
+            `);
+        }
+
+        async function spinRhythmItem(button) {
+            if (button.disabled) return;
+            button.disabled = true;
+            playSFX('click');
+            if (!_ldmActive && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
+                const icon = button.parentElement.querySelector('.rhythm-collection-icon');
+                await icon.animate(
+                    [{ transform: 'rotate(0deg) scale(.75)' }, { transform: 'rotate(360deg) scale(1)' }],
+                    { duration: 650, easing: 'ease-out' }
+                ).finished;
+            }
+            if (button.isConnected) button.textContent = button.dataset.revealed;
+        }
+
         let gachaSpent = 0;
         let gachaWon = 0;
         let gachaHoki = 0;
@@ -15713,6 +15757,7 @@ body.ldm-on .note.note-cosmic {
                         <h1 class="gacha-title">🎰 ${isId ? 'SIMULASI GACHA' : isJa ? 'ガチャシステム' : 'GACHA SYSTEM'}</h1>
                         <button class="gacha-reset-btn" onclick="resetGacha()">${isId ? 'RESET' : isJa ? 'リセット' : 'RESET'}</button>
                     </div>
+                    <button class="btn btn-blue" onclick="showRhythmCollection()">${isId ? 'KOLEKSI RITME' : isJa ? 'リズムコレクション' : 'RHYTHM COLLECTION'}</button>
                     <div class="gacha-counter">
                         <div class="gacha-counter-item">
                             <div class="gacha-counter-label">✅ ${isId ? 'HOKI' : isJa ? '幸運' : 'LUCKY'}</div>
@@ -18217,7 +18262,7 @@ body.ldm-on .note.note-cosmic {
     </script>
     <link rel="stylesheet" href="song-mode.css?v=5">
     <link rel="stylesheet" href="responsive-game.css?v=2">
-    <script src="song-mode.js?v=15"></script>
+    <script src="song-mode.js?v=16"></script>
     <script src="arcade-music.js?v=1"></script>
 </body>
 </html>

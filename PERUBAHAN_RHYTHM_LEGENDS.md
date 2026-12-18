@@ -1,6 +1,6 @@
 # Catatan perbaikan Rhythm Legends
 
-Dokumen ini adalah **riwayat perubahan**. Jumlah note dan batas miss di paket lama mencatat keadaan saat paket tersebut dibuat. Untuk keadaan Song Mode saat ini, gunakan `PETA_ISOLATION.md` (700 event, batas miss 25/40/65) dan `HANDOFF_AI_SONG_MODE.md`.
+Dokumen ini adalah **riwayat perubahan**. Jumlah note dan batas miss di paket lama mencatat keadaan saat paket tersebut dibuat. Untuk keadaan Song Mode saat ini, gunakan `PETA_ISOLATION.md` (850 event, batas miss 25/40/65) dan `HANDOFF_AI_SONG_MODE.md`.
 
 ## Gameplay, tampilan dan pengujian browser — 14 Desember 2026
 

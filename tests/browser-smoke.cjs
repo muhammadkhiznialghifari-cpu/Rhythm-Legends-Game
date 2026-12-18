@@ -47,7 +47,7 @@ async function run(){
  await wait("!!document.querySelector('[onclick*=chooseSongMissLimit]')");
  assert.deepEqual(await ev(`Array.from(document.querySelectorAll('[onclick*=chooseSongMissLimit]'), b=>b.textContent.trim())`),['25 MISS','40 MISS','65 MISS']);
  assert.equal(await ev("document.querySelector('#song-trim')===null && !document.getElementById('menu-container').textContent.includes('DEBUT')"),true);
- assert.ok(await ev('songChart.length > 50 && songBuffer.duration > 190'));
+ assert.ok(await ev('songChart.length === 850 && songBuffer.duration > 190'));
  assert.ok(await ev("songChart.some(n=>n.pattern==='chord') && songChart.every(n=>n.color && n.pattern)"));
  await act('chooseSongMissLimit(25)'); await wait("game.state==='INGAME' && songSource && document.querySelector('.note')");
  assert.equal(await ev('new Set(songChart.map(n=>n.color)).size'),4);
@@ -213,6 +213,12 @@ async function run(){
  await click('#account-indicator');await click('[data-username="AlphaQA"]');await field('acc-login-pass','qa123');await click('#acc-login-btn');
  // Seed prerequisites only in the isolated QA profile. Exercise each mode through its menu.
  await ev("game.completedDiffs=['DEBUT','ELITE','EXPERT'];saveAccountData();initMainMenu()");
+ await act('showGachaGame()'); await act('showRhythmCollection()');
+ assert.equal(await ev("document.querySelectorAll('[data-revealed]').length"),3);
+ await ev("spinRhythmItem(document.querySelector('[data-revealed]'))");
+ assert.equal(await ev("document.querySelector('[data-revealed]').textContent"),'Selesai');
+ await ev('goBack()'); assert.ok(await ev("!!document.querySelector('#gachaLogs')"));
+ await ev('goBack()');
  for(const [mode,actions] of Object.entries({classic:['pickDuration(2)','setDuration(30)',"startNow('DEBUT')",'setClassicMissLimit(25)'],multi:['setPlayerNames()', "pickDuration(2, 'DEBUT')",'setDuration(30)','setMaxMiss(20)'],rank:["pickRankedKeys('DEBUT')",'startRankedMatch(2)'],survival:['startSurvival(2)'],overclock:['startOverclock(300)']})){
  if(mode==='classic'){await click('#ldm-toggle-btn');await wait("!_ldmActive && !document.querySelector('#ldm-disable-loading-overlay')");}
  if(mode==='multi'){await click('#ldm-toggle-btn');await wait('_ldmActive');}
