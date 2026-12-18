@@ -7356,27 +7356,39 @@ body.ldm-on .note.note-cosmic {
 .loading-countdown.go::before { display: none; }
 
 .resume-countdown {
+    position: fixed;
+    top: clamp(68px, 13vh, 130px);
+    left: 50%;
+    transform: translateX(-50%);
+    z-index: 1100;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 8px;
+    pointer-events: none;
+}
+.resume-countdown-number {
     display: grid;
     place-items: center;
-    width: clamp(7rem, 23vw, 10rem);
+    width: clamp(4.5rem, 13vw, 6rem);
     aspect-ratio: 1;
-    margin: 0.65rem auto 1rem;
     border: 2px solid var(--neon-blue);
     border-radius: 50%;
-    background: radial-gradient(circle, #132e48, #090f20 76%);
+    background: rgba(9, 15, 32, .58);
     box-shadow: 0 0 24px #00d9ff40;
     color: #effdff;
-    font-size: clamp(3rem, 11vw, 5.5rem);
+    font-size: clamp(2.5rem, 8vw, 4rem);
     font-weight: 800;
     line-height: 1;
 }
-.resume-countdown span { animation: resume-countdown-pop 320ms ease-out both; }
+.resume-countdown-number span { animation: resume-countdown-pop 320ms ease-out both; }
+.resume-countdown .btn { pointer-events: auto; font-size: .75rem; padding: 6px 12px; min-height: 34px; }
 @keyframes resume-countdown-pop {
     from { opacity: .65; transform: scale(.78); }
     to { opacity: 1; transform: scale(1); }
 }
 @media (prefers-reduced-motion: reduce) {
-    .resume-countdown span { animation: none; }
+    .resume-countdown-number span { animation: none; }
 }
 @keyframes goPop {
     0%   { transform: scale(0.3) rotate(-15deg); opacity: 0; filter: blur(6px); }
@@ -17064,6 +17076,7 @@ body.ldm-on .note.note-cosmic {
         function cancelResumeCountdown() {
             clearTimeout(game.resumeTimer);
             game.resumeTimer = null;
+            document.getElementById('resume-countdown')?.remove();
         }
 
         function togglePause() {
@@ -17085,13 +17098,24 @@ body.ldm-on .note.note-cosmic {
             const t = _t();
             const session = game.sessionId;
             const deadline = performance.now() + 3000;
-            document.getElementById('menu-container').innerHTML = `
-                <div class="menu-card-content">
-                    <h1>${t.resumeReady}</h1>
-                    <div id="resume-countdown" class="resume-countdown" role="status" aria-atomic="true"></div>
-                    <button class="btn btn-blue" onclick="togglePause()">${t.resumeCancel}</button>
-                </div>`;
-            const display = document.getElementById('resume-countdown');
+            const ui = document.getElementById('ui-layer');
+            ui.style.display = 'none';
+            ui.style.opacity = '0';
+            const overlay = document.createElement('div');
+            overlay.id = 'resume-countdown';
+            overlay.className = 'resume-countdown';
+            const display = document.createElement('div');
+            display.className = 'resume-countdown-number';
+            display.setAttribute('role', 'status');
+            display.setAttribute('aria-label', t.resumeReady);
+            display.setAttribute('aria-atomic', 'true');
+            overlay.appendChild(display);
+            const cancelButton = document.createElement('button');
+            cancelButton.className = 'btn btn-blue';
+            cancelButton.textContent = t.resumeCancel;
+            cancelButton.onclick = togglePause;
+            overlay.appendChild(cancelButton);
+            document.body.appendChild(overlay);
             function countDown() {
                 if (game.sessionId !== session || game.state !== 'INGAME' || !game.isPaused) return;
                 const now = performance.now();
@@ -17102,14 +17126,11 @@ body.ldm-on .note.note-cosmic {
                     game.resumeTimer = setTimeout(countDown, Math.ceil(remaining - (seconds - 1) * 1000));
                     return;
                 }
-                game.resumeTimer = null;
+                cancelResumeCountdown();
                 if (game.pauseStarted != null) game.clockStart += now - game.pauseStarted;
                 game.pauseStarted = null;
                 game.isPaused = false;
                 clearGameplayInput();
-                const ui = document.getElementById('ui-layer');
-                ui.style.display = 'none';
-                ui.style.opacity = '0';
                 if (game.mode === 'song') pauseSongPlayback(false);
             }
             countDown();

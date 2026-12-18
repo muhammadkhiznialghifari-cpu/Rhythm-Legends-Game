@@ -24,6 +24,7 @@ function fixture() {
         return {
             dataset: {}, style: { setProperty() {} }, children: [], parentNode: null, events: {},
             classList: { add() {}, remove() {}, toggle() {} },
+            setAttribute() {},
             addEventListener(name, fn) { this.events[name] = fn; },
             getElementsByClassName(name) { return this.children.filter(n => n.className?.split(' ').includes(name)); },
             getBoundingClientRect() { return { top: this.top ?? 780 }; },

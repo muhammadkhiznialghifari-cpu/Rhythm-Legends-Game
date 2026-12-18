@@ -85,13 +85,15 @@ async function run(){
  await ev('togglePause()'); const pausedSongTime = await ev('songTime()'); await delay(250);
  assert.equal(await ev('songTime()'), pausedSongTime);
  await ev(`window.dispatchEvent(new KeyboardEvent('keydown',{key:'Escape'}))`);
- assert.equal(await ev("document.querySelector('#resume-countdown').textContent"),'3');
- await wait("document.querySelector('#resume-countdown')?.textContent==='2'");
+ assert.equal(await ev("document.querySelector('.resume-countdown-number').textContent"),'3');
+ assert.ok(await ev("getComputedStyle(document.getElementById('ui-layer')).display==='none' && getComputedStyle(document.getElementById('game-screen')).display!=='none' && getComputedStyle(document.querySelector('.target-line')).display!=='none'"));
+ assert.ok(await ev(`(()=>{const a=document.querySelector('#resume-countdown').getBoundingClientRect(),b=document.querySelector('.target-line').getBoundingClientRect();return a.bottom<b.top || a.top>b.bottom})()`));
+ await wait("document.querySelector('.resume-countdown-number')?.textContent==='2'");
  assert.equal(await ev('songTime()'),pausedSongTime);
- await act('togglePause()');
+ await click('#resume-countdown button');
  assert.ok(await ev("game.isPaused && !document.querySelector('#resume-countdown') && !songSource"));
  await act('togglePause()');
- await wait("document.querySelector('#resume-countdown')?.textContent==='1'");
+ await wait("document.querySelector('.resume-countdown-number')?.textContent==='1'");
  assert.equal(await ev('songTime()'),pausedSongTime);
  await wait('!game.isPaused && !!songSource && songTime()>='+pausedSongTime);
  await ev('resetIngame()'); await wait('songSource && songTime()<1');
@@ -139,8 +141,9 @@ async function run(){
      await click('#x-btn');
      assert.equal(await ev("document.querySelector('#menu-container .btn-blue').textContent"),'再開');
      await act('togglePause()');
-     assert.equal(await ev("document.querySelector('#menu-container h1').textContent"),'準備');
+     assert.equal(await ev("document.querySelector('.resume-countdown-number').getAttribute('aria-label')"),'準備');
      assert.ok(await ev(`(()=>{const r=document.getElementById('resume-countdown').getBoundingClientRect();return r.left>=0 && r.right<=innerWidth && r.bottom<=innerHeight})()`));
+     assert.ok(await ev(`(()=>{const a=document.getElementById('resume-countdown').getBoundingClientRect(),b=document.querySelector('.target-line').getBoundingClientRect();return a.bottom<b.top || a.top>b.bottom})()`));
      await wait('!game.isPaused && !!songSource');
      await send('Emulation.clearDeviceMetricsOverride');
    }
