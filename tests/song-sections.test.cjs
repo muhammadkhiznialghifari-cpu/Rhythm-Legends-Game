@@ -37,16 +37,15 @@ test('Scroll is continuous and increasing across every speed change',()=>{
         if(visible.some(n=>n.scroll<songScrollAt(t)))return false;
     }return true})()`),true);
 });
-test('Density increases in medium and fast sections while preserving slow parts and rests',()=>{
+test('Slow sections have more notes without changing the other sections or the outro',()=>{
     const run=engine();
     const counts=Array.from(run('ISOLATION_SEGMENTS.map(s=>makeSongChart().filter(n=>n.time>=s.start && n.time<s.end).length)'));
-    const old=[6,22,63,4,23,69,67,61,9,44,15,52,5,0];
+    const old=[6,27,80,4,29,89,88,80,9,57,19,66,5,0];
     const speeds=Array.from(run('ISOLATION_SEGMENTS.map(s=>s.speed)'));
     counts.forEach((count,i)=>{
-        if(speeds[i]==='slow')assert.equal(count,old[i]);
-        else assert.ok(count>=old[i]*1.2,'more notes in section '+i);
+        if(speeds[i]==='slow' && old[i]>0)assert.ok(count>=old[i]*1.5,'more notes in section '+i);
+        else assert.equal(count,old[i]);
     });
-    assert.ok(counts.reduce((a,b)=>a+b,0)>=440*1.25);
     assert.equal(run(`(()=>{const c=randomizeSongLanes(makeSongChart()),last=new Map();for(const n of c){
         if(n.time-(last.get(n.key)??-1)<0.299)return false;last.set(n.key,n.time);
     }return true})()`),true);

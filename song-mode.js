@@ -2,21 +2,22 @@
 let songBuffer, songAudio, songSource, songGain, songFrame, songStart = 0, songOffset = 0;
 let songChart = [], songIndex = 0, songActive = [], songPreparing = false;
 const songLead = 2;
+const SONG_MISS_LIMITS = [25, 40, 65];
 // Segment boundaries are song seconds, excluding the pre-song countdown.
 const ISOLATION_SEGMENTS = [
-    {start:0, end:10, speed:'slow', density:'few', spacing:1.2},
+    {start:0, end:10, speed:'slow', density:'few', spacing:0.6},
     {start:10, end:23, speed:'medium', density:'medium', spacing:0.6},
     {start:23, end:47, speed:'fast', density:'many', spacing:0.3, gaps:'short'},
-    {start:47, end:52, speed:'slow', density:'few', spacing:1.2},
+    {start:47, end:52, speed:'slow', density:'few', spacing:0.6},
     {start:52, end:66, speed:'medium', density:'medium', spacing:0.6},
     {start:66, end:86, speed:'fast', density:'many', spacing:0.3},
     {start:86, end:115, speed:'fast', density:'many', spacing:0.3, gaps:'bursts'},
     {start:115, end:133, speed:'fast', density:'many', spacing:0.3},
-    {start:133, end:143, speed:'slow', density:'few', spacing:1.2},
+    {start:133, end:143, speed:'slow', density:'few', spacing:0.6},
     {start:143, end:162, speed:'fast', density:'many', spacing:0.3, gaps:'bursts'},
     {start:162, end:171, speed:'medium', density:'medium', spacing:0.6},
     {start:171, end:191, speed:'fast', density:'many', spacing:0.3, gaps:'short'},
-    {start:191, end:197, speed:'slow', density:'few', spacing:1.2},
+    {start:191, end:197, speed:'slow', density:'few', spacing:0.6},
     {start:197, end:199.24, speed:'slow', density:'none', spacing:Infinity}
 ];
 const SONG_TRAVEL = {slow:2.4, medium:1.8, fast:1.2};
@@ -41,22 +42,23 @@ let songResuming = false, songResumeId = 0;
 function songTime() { return songSource ? songOffset + songAudio.currentTime - songStart : songOffset; }
 const songLaneColors = {A:'#53e5ff',D:'#bb91ff',J:'#ff80b5',L:'#ffd76b'};
 function renderSongRules() {
+    const [first, second, third] = SONG_MISS_LIMITS;
     const rows = currentLang === 'id' ? [
-        'Pilih Isolation, lalu batas miss 10, 25, atau 40. Ronde berakhir saat batas tercapai atau lagu selesai.',
+        `Pilih Isolation, lalu batas miss ${first}, ${second}, atau ${third}. Ronde berakhir saat batas tercapai atau lagu selesai.`,
         'Tekan A/D/J/L di keyboard, atau sentuh jalur di layar. Note ◆ pada dua jalur harus ditekan bersamaan.',
         'Tekan saat pusat note menyentuh garis. Perfect sampai 60 ms, Good sampai 140 ms. Note terlewat menambah 1 miss. Menekan tanpa note yang bisa dinilai menambah 2 miss.',
         'Jalur note diacak setiap mulai, restart, dan replay. Kecepatan jatuh, kepadatan dan jeda mengikuti bagian lagu. Tidak ada note pada 03:17 sampai lagu selesai.',
         'Pause lewat tombol ⏸ atau ESC. Pindah tab atau jendela, atau mesin audio yang terhenti, menjeda permainan. Tekan Lanjut untuk mengaktifkan audio lagi. Restart mempertahankan batas miss.',
         'Song Mode belum memiliki pilihan difficulty. Untuk memberi catatan beat, gunakan waktu lagu pada indikator ISOLATION setelah hitungan mundur.'
     ] : currentLang === 'ja' ? [
-        'Isolation を選び、ミス上限を 10・25・40 から選択。上限到達または曲の終了でラウンド終了。',
+        `Isolation を選び、ミス上限を ${SONG_MISS_LIMITS.join('・')} から選択。上限到達または曲の終了でラウンド終了。`,
         'A/D/J/L キー、または画面のレーンをタッチ。2 レーンの ◆ は同時押し。',
         'ノート中心がラインに来たら入力。Perfect は60ms以内、Good は140ms以内。見逃しはミス+1、空打ちは+2。',
         '開始・リスタート・リプレイごとにレーンをランダム化。落下速度・密度・休符は曲の区間に合わせて変化。03:17以降はノートなし。',
         '⏸ または ESC で一時停止。別タブへの移動や音声エンジンの停止でも一時停止。再開で音声を有効にします。リスタート時もミス上限は維持。',
         '難易度選択はありません。タイミングの報告にはカウントダウン後の ISOLATION 曲時間を使用。'
     ] : [
-        'Select Isolation and a miss limit of 10, 25 or 40. The round ends at the limit or when the song finishes.',
+        `Select Isolation and a miss limit of ${first}, ${second} or ${third}. The round ends at the limit or when the song finishes.`,
         'Use A/D/J/L or touch the screen lanes. Two ◆ notes must be hit together.',
         'Hit when the note center meets the line. Perfect is within 60 ms, Good within 140 ms. A missed note adds 1 miss. An empty hit adds 2 misses.',
         'Lanes shuffle on every start, restart and replay. Scroll speed, density and breaks follow song sections. There are no notes from 03:17 to the end.',
@@ -91,7 +93,7 @@ function randomizeSongLanes(chart) {
     return result;
 }
 function chooseSongMissLimit(value) {
-    if (![10,25,40].includes(value) || !songBuffer || songPreparing) return;
+    if (!SONG_MISS_LIMITS.includes(value) || !songBuffer || songPreparing) return;
     game.maxMiss = value;
     startGameplaySession();
 }
@@ -99,7 +101,8 @@ function makeSongChart() {
     // Retain the previously measured accent phase in each musical phrase.
     // User sections control speed, selection density and rests independently.
     const phases = [[0,0],[4,150],[11,0],[12,150],[20,0],[22,150],[30,0],[34,150],[36,0]];
-    const candidates=[2.165,3.495,4.8,6.155,7.26,8.38];
+    // Keep the intro's hand-timed accents and add pickups in the wider gaps.
+    const candidates=[2.165,2.83,3.495,4.15,4.8,5.48,6.155,7.26,8.38,9.0];
     for(let base=9600;base<197000;base+=300) {
         const phrase=Math.floor(base/4800);
         const shift=phases.filter(p=>p[0]<=phrase).at(-1)[1];
@@ -148,10 +151,10 @@ async function prepareSong() {
         if (!status.isConnected) return;
         game.mode = 'song'; game.lanes = 4; game.difficulty = '';
         game.duration = Math.ceil(songBuffer.duration + songLead); game.timeLeft = game.duration;
-        game.isEndless = false; game.dynamicDifficulty = false; game.maxMiss = 25;
+        game.isEndless = false; game.dynamicDifficulty = false; game.maxMiss = SONG_MISS_LIMITS[0];
         showMenu(`<h1>♫ Isolation</h1><p>${currentLang==='id'?'PILIH BATAS MISS':'CHOOSE MISS LIMIT'}</p>
             <p>${currentLang==='id'?'Ronde selesai saat batas miss tercapai. Jalur note diacak setiap main.':'The round ends at the miss limit. Note lanes shuffle each round.'}</p>
-            ${[10,25,40].map(n=>`<button class="btn btn-blue" onclick="chooseSongMissLimit(${n})">${n} MISS</button>`).join('')}`);
+            ${SONG_MISS_LIMITS.map(n=>`<button class="btn btn-blue" onclick="chooseSongMissLimit(${n})">${n} MISS</button>`).join('')}`);
     } catch (error) { if (status.isConnected) status.textContent = 'Audio gagal dimuat: ' + error.message; }
     finally { songPreparing = false; }
 }

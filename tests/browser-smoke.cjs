@@ -45,6 +45,7 @@ async function run(){
  if(process.env.RHYTHM_LAYOUT_ONLY!=='1') {
  await act('showSongSetup()'); await act('prepareSong()');
  await wait("!!document.querySelector('[onclick*=chooseSongMissLimit]')");
+ assert.deepEqual(await ev(`Array.from(document.querySelectorAll('[onclick*=chooseSongMissLimit]'), b=>b.textContent.trim())`),['25 MISS','40 MISS','65 MISS']);
  assert.equal(await ev("document.querySelector('#song-trim')===null && !document.getElementById('menu-container').textContent.includes('DEBUT')"),true);
  assert.ok(await ev('songChart.length > 50 && songBuffer.duration > 190'));
  assert.ok(await ev("songChart.some(n=>n.pattern==='chord') && songChart.every(n=>n.color && n.pattern)"));
@@ -110,10 +111,13 @@ async function run(){
  await ev('playAgain()'); await wait("game.state==='INGAME' && songSource");
  assert.equal(await ev('game.maxMiss'),25);
  await ev('exitToMenu()'); assert.equal(await ev('songSource'), null);
- for(const limit of [10,25,40]) {
+ for(const limit of [25,40,65]) {
    await ev('showSongSetup()');await ev('prepareSong()');await act('chooseSongMissLimit('+limit+')');
    await wait("game.state==='INGAME' && songSource");
-   if(limit===10) await ev('game.miss1=9;songOffset=songChart[0].time+songLead+songDelay+0.15');
+   assert.equal(await ev('game.maxMiss'),limit);
+   await ev('game.miss1='+limit+'-1;checkGameOver()');
+   assert.equal(await ev('game.state'),'INGAME');
+   if(limit===25) await ev('songOffset=songChart[0].time+songLead+songDelay+0.15');
    else await ev('game.miss1='+limit+'-1;applyGhostHitPenalty(\"A\")');
    await wait("game.state==='ENDSCREEN'");
    assert.equal(await ev('songSource'),null);
@@ -126,7 +130,7 @@ async function run(){
  }
  for(const lang of ['id','en','ja']) {
    await ev('setLanguage('+JSON.stringify(lang)+');showRules()');
-   assert.ok(await ev("document.getElementById('song-rules').innerText.includes('140') && document.getElementById('song-rules').innerText.includes('40')"));
+   assert.ok(await ev("['140','25','40','65'].every(n=>document.getElementById('song-rules').innerText.includes(n))"));
  }
  for(const [width,height] of [[320,568],[390,844],[768,1024],[844,390],[1366,768]]) {
    await send('Emulation.setDeviceMetricsOverride',{width,height,deviceScaleFactor:1,mobile:width<500});
