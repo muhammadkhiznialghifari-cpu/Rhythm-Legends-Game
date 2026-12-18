@@ -9308,7 +9308,7 @@ body.ldm-on .note.note-cosmic {
                     * OVERCLOCK: 4 tombol wajib, pilih 5 atau 10 menit, lalu tempo terus naik.<br>
                     * MULTIPLAYER: Bersaing untuk skor tertinggi. Pilih batas miss sebelum mulai.<br>
                     <!-- rules-section -->* <b>MUSIK MODE ARKADE:</b> Classic, Ranked, Survival, Overclock, dan Multiplayer masing-masing punya musik latar berbeda yang berulang selama ronde.<br>
-                    * <b>KONTROL & NOTE PANJANG:</b> Atur tombol untuk 2, 3, atau 4 jalur di menu Atur Tombol. Note panjang ditahan sampai ujungnya; melepas terlalu awal dihitung miss.<br>
+                    * <b>KONTROL & NOTE PANJANG:</b> Atur tombol untuk 2, 3, atau 4 jalur. Di mode arcade, sekitar 35% note adalah hold. Tahan sampai ujung untuk Perfect 10.000 poin; lepas lebih awal mendapat Good 500 poin. Note hold terlewat atau terputus saat jeda menambah 4 miss.<br>
                     * Musik ikut jeda dan lanjut setelah hitung mundur 3 detik. Saat restart, musik mulai dari awal. Saat keluar atau ronde selesai, musik berhenti.<br>
                     * Note pada lima mode tersebut muncul acak, sehingga ketukannya tidak selalu mengikuti musik. Di Song Mode, waktu note mengikuti chart lagu Isolation.<br>
                     <!-- rules-section -->* <b>SIMULASI GACHA:</b> Menampilkan hasil item acak dan catatan saldo simulasi. Angka Rp di sini hanya bagian dari permainan, bukan uang sungguhan.<br>
@@ -9481,7 +9481,7 @@ body.ldm-on .note.note-cosmic {
                     * OVERCLOCK: Fixed 4 keys, choose 5 or 10 minutes, then speed keeps ramping.<br>
                     * MULTIPLAYER: Compete for the highest score. Choose miss limit before starting.<br>
                     <!-- rules-section -->* <b>ARCADE MODE MUSIC:</b> Classic, Ranked, Survival, Overclock, and Multiplayer each have a different looping background track.<br>
-                    * <b>KEYS & LONG NOTES:</b> Choose keys for 2, 3, or 4 lanes in Key Settings. Hold long notes to their tail; an early release counts as a miss.<br>
+                    * <b>KEYS & LONG NOTES:</b> Choose keys for 2, 3, or 4 lanes. About 35% of arcade notes are holds. Hold to the tail for Perfect and 10,000 points; release early for Good and 500 points. Missing a hold or pausing mid-hold adds 4 misses.<br>
                     * Music pauses with the game and resumes after the 3-second countdown. Restart begins the track again. Leaving or finishing a round stops it.<br>
                     * Notes in these five modes appear randomly, so they do not always match the music beat. In Song Mode, note times follow the Isolation song chart.<br>
                     <!-- rules-section -->* <b>GACHA GAMES:</b> Shows random item results and a simulated balance. The Rp figures are part of the game, not real money.<br>
@@ -9656,7 +9656,7 @@ body.ldm-on .note.note-cosmic {
                     * OVERCLOCK: 4キー固定、5分か10分、加速し続ける。<br>
                     * MULTIPLAYER: 2人でスコアを競います。開始前にミス上限を選択。<br>
                     <!-- rules-section -->* <b>アーケードモードのBGM:</b> クラシック・ランク・サバイバル・オーバークロック・マルチプレイヤーには、それぞれ異なるループ曲があります。<br>
-                    * <b>キー設定と長押しノート:</b> キー設定で2・3・4レーンのキーを変更できます。長押しノートは終点まで押し続けます。早く離すとミスになります。<br>
+                    * <b>キー設定と長押しノート:</b> 2・3・4レーンのキーを変更できます。アーケードの約35%が長押しノートです。終点まで押すとパーフェクト10,000点、早く離すとグッド500点。見逃しや長押し中の一時停止はミス+4。<br>
                     * BGMはゲームと一緒に一時停止し、3秒のカウントダウン後に再開します。リスタート時は曲の最初から、退出・ラウンド終了時は停止します。<br>
                     * この5モードのノート位置と出現はランダムで、曲の拍と常に一致するわけではありません。楽曲モードのノート時刻はIsolationの譜面に沿います。<br>
                     <!-- rules-section -->* <b>ガチャゲーム:</b> ランダムなアイテム結果とゲーム内の仮想収支を表示します。Rpの数字は実際のお金ではありません。<br>
@@ -16634,7 +16634,8 @@ body.ldm-on .note.note-cosmic {
             if (_ldmActive) {
                 const ldmPal = { nebula:['#00f2ff','#ff0077'], cyberpunk:['#ff6b00','#ffe600'], fantasy:['#9d4edd','#34d399'] };
                 const lc = (ldmPal[currentTheme]||ldmPal.nebula)[player==='p1'?0:1];
-                const rand2 = Math.random();
+                const isHold = Math.random() < 0.35;
+                const rand2 = isHold ? 1 : Math.random();
                 const note2 = document.createElement('div');
                 note2.className = 'note';
                 // LDM: special notes tetap dibedakan warna agar pemain tahu nilainya
@@ -16653,7 +16654,7 @@ body.ldm-on .note.note-cosmic {
                     note2.dataset.golden = '1';
                     noteColor = '#f1c40f'; noteBorder = '1px solid #ffd86b';
                 }
-                if (!note2.dataset.ultrarare && !note2.dataset.cosmic && !note2.dataset.diamond && !note2.dataset.golden && Math.random() < 0.06) {
+                if (isHold) {
                     note2.dataset.hold = '1'; note2.classList.add('arcade-hold');
                 }
                 note2.style.cssText = `top:-50px;background:${noteColor};color:${noteColor};will-change:transform;filter:none;box-shadow:none;border:${noteBorder};`;
@@ -16674,7 +16675,7 @@ body.ldm-on .note.note-cosmic {
                         lastTime2 = ts;
                         if (top2 > window.innerHeight) {
                             if (note2.parentNode) {
-                                const mp = note2.dataset.ultrarare?10:note2.dataset.cosmic?5:note2.dataset.diamond?3:note2.dataset.golden?2:1;
+                                const mp = note2.dataset.hold?4:note2.dataset.ultrarare?10:note2.dataset.cosmic?5:note2.dataset.diamond?3:note2.dataset.golden?2:1;
                                 recordPlayerMiss(player, mp);
                                 showFeedback('MISS'); _scheduleHUDUpdate(); checkGameOver(); note2.remove();
                             }
@@ -16725,7 +16726,8 @@ body.ldm-on .note.note-cosmic {
             const p2Color = palette[1] || palette[0];
 
             // ═══ SPECIAL NOTES — Ultra Rare 0.00000001% (50.000pts) | Cosmic 0.1% (20.000pts) | Diamond 1% (5.000pts) | Golden 25% (3.000pts) ═══
-            const rand = Math.random();
+            const isHold = Math.random() < 0.35;
+            const rand = isHold ? 1 : Math.random();
             const isUltraRare = rand < 0.0000000001;                 // 0.00000001% — SUPER LANGKA!
             const isCosmic  = !isUltraRare && rand < 0.001;          // 0.1%
             const isDiamond = !isUltraRare && !isCosmic && rand < 0.011;             // 1%
@@ -16744,7 +16746,7 @@ body.ldm-on .note.note-cosmic {
 
             const note = document.createElement('div');
             note.className = isUltraRare ? 'note note-ultrarare' : (isCosmic ? 'note note-cosmic' : (isDiamond ? 'note note-diamond' : (isGolden ? 'note note-golden' : 'note')));
-            if (!isUltraRare && !isCosmic && !isDiamond && !isGolden && Math.random() < 0.06) {
+            if (isHold) {
                 note.dataset.hold = '1'; note.classList.add('arcade-hold');
             }
             
@@ -16868,7 +16870,7 @@ body.ldm-on .note.note-cosmic {
                             const isCosmic  = note.dataset.cosmic  === '1';
                             const isDiamond = note.dataset.diamond === '1';
                             const isGolden  = note.dataset.golden  === '1';
-                            const missPenalty = isUltraRare ? 10 : (isCosmic ? 5 : (isDiamond ? 3 : (isGolden ? 2 : 1)));
+                            const missPenalty = note.dataset.hold ? 4 : isUltraRare ? 10 : (isCosmic ? 5 : (isDiamond ? 3 : (isGolden ? 2 : 1)));
                             recordPlayerMiss(player, missPenalty);
                             showFeedback('MISS');
                             _scheduleHUDUpdate();
@@ -17911,13 +17913,9 @@ body.ldm-on .note.note-cosmic {
             if (!note) return;
             const player = key.startsWith('Arrow') ? 'p2' : 'p1';
             const remaining = Number(note.dataset.holdUntil) - (performance.now() - game.clockStart);
-            if (remaining > 140) {
-                recordPlayerMiss(player, 1);
-                showFeedback('MISS');
-            } else {
-                recordPlayerHit(player, Math.abs(remaining) <= 60 ? 'perfect' : 'good', Math.abs(remaining) <= 60 ? 1500 : 750);
-                showFeedback(Math.abs(remaining) <= 60 ? 'PERFECT' : 'GOOD');
-            }
+            const complete = remaining <= 0;
+            recordPlayerHit(player, complete ? 'perfect' : 'good', complete ? 10000 : 500);
+            showFeedback(complete ? 'PERFECT' : 'GOOD');
             note.remove();
             _scheduleHUDUpdate();
             checkGameOver();
@@ -17934,13 +17932,13 @@ body.ldm-on .note.note-cosmic {
                     for (const entry of songActive) {
                         if (entry.holding && entry.node.isConnected) {
                             entry.node.remove();
-                            recordPlayerMiss('p1', 1);
+                            recordPlayerMiss('p1', 4);
                         }
                     }
                 } else {
                     document.querySelectorAll('.note').forEach(note => {
                         if (note.dataset.holding !== '1') return;
-                        recordPlayerMiss(note.parentElement.id.startsWith('l-Arrow') ? 'p2' : 'p1', 1);
+                        recordPlayerMiss(note.parentElement.id.startsWith('l-Arrow') ? 'p2' : 'p1', 4);
                         note.remove();
                     });
                 }
@@ -18403,7 +18401,7 @@ body.ldm-on .note.note-cosmic {
     </script>
     <link rel="stylesheet" href="song-mode.css?v=6">
     <link rel="stylesheet" href="responsive-game.css?v=2">
-    <script src="song-mode.js?v=17"></script>
+    <script src="song-mode.js?v=18"></script>
     <script src="arcade-music.js?v=1"></script>
 </body>
 </html>

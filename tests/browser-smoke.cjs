@@ -246,12 +246,12 @@ async function run(){
    assert.ok(await ev(`(()=>{
      const note=document.querySelector('.lane .note');
      if(!note)return false;
-     const key=note.parentElement.id.slice(2), before=game.miss1;
+     const key=note.parentElement.id.slice(2), before=game.score1;
      note.dataset.hold='1'; note.laneTop=innerHeight-120;
      window.dispatchEvent(new KeyboardEvent('keydown',{key}));
      const started=note.dataset.holding==='1';
      window.dispatchEvent(new KeyboardEvent('keyup',{key}));
-     return started && game.miss1===before+1;
+     return started && game.score1===before+500;
    })()`));
    await ev('resetIngame()');await wait("!!document.querySelector('.note')");
    const until=Date.now()+40000;

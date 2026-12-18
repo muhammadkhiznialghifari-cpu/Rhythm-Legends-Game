@@ -73,13 +73,13 @@ test('Long notes have a reachable tail inside their musical section',()=>{
             n.endTime<songSegmentAt(n.time).end);
     })()`),true);
 });
-test('Releasing a long note early misses; reaching its tail scores',()=>{
+test('Early hold release gives 500 points and full hold gives 10000',()=>{
     const run=engine();
     const result=run(`(()=>{
         const calls=[];
         globalThis.game={};
-        globalThis.recordPlayerMiss=()=>calls.push('miss');
-        globalThis.recordPlayerHit=()=>calls.push('hit');
+        globalThis.recordPlayerMiss=(_,amount)=>calls.push(['miss',amount]);
+        globalThis.recordPlayerHit=(_,judgment,points)=>calls.push([judgment,points]);
         globalThis.showFeedback=()=>{};
         globalThis.updateHUD=()=>{};
         const note=()=>({isConnected:true,remove(){this.isConnected=false}});
@@ -91,7 +91,7 @@ test('Releasing a long note early misses; reaching its tail scores',()=>{
         finishSongHold('A');
         return calls;
     })()`);
-    assert.deepEqual(Array.from(result),['miss','hit']);
+    assert.deepEqual(Array.from(result, entry=>Array.from(entry)),[['good',500],['perfect',10000]]);
 });
 test('Every chart event can score Perfect through a full simulated song with all speed changes',()=>{
     const run=engine();

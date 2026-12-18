@@ -49,24 +49,24 @@ function renderSongRules() {
     const rows = currentLang === 'id' ? [
         `Isolation punya 850 note. Pilih batas miss ${first}, ${second}, atau ${third}. Ronde berakhir saat batas tercapai atau lagu selesai.`,
         `Tekan ${keybinds[4].join('/')} di keyboard, atau sentuh jalur di layar. Note ◆ pada beberapa jalur harus ditekan bersamaan, termasuk keempat tombol di akhir lagu.`,
-        'Note panjang ▰ ditekan saat kepalanya sampai di garis, ditahan sampai ujung, lalu dilepas. Lepas terlalu awal atau jeda di tengah hold dihitung miss. Tombol bisa diatur di menu Atur Tombol.',
-        'Tekan saat pusat note menyentuh garis. Perfect sampai 60 ms, Good sampai 140 ms. Note terlewat menambah 1 miss. Menekan tanpa note yang bisa dinilai menambah 2 miss.',
+        'Note panjang ▰ mengikuti ketukan lagu. Tahan sampai ujung untuk Perfect 10.000 poin. Lepas lebih awal mendapat Good 500 poin. Note yang terlewat atau hold terputus saat jeda menambah 4 miss. Tombol bisa diatur di Atur Tombol.',
+        'Tekan saat pusat note menyentuh garis. Untuk note biasa, Perfect sampai 60 ms dan Good sampai 140 ms. Note biasa terlewat menambah 1 miss; menekan tanpa note yang bisa dinilai menambah 2 miss.',
         'Jalur note diacak setiap mulai, restart, dan replay. Kecepatan jatuh, kepadatan dan jeda mengikuti bagian lagu. Tidak ada note pada 03:17 sampai lagu selesai.',
         'Jeda lewat tombol ⏸ atau ESC. Pindah tab, pindah jendela, atau audio terhenti juga menjeda permainan. Lanjutkan memulai hitung mundur 3 detik dengan arena tetap terlihat. ESC atau Tetap Jeda membatalkannya. Restart mempertahankan batas miss.',
         'Song Mode belum memiliki pilihan difficulty. Untuk memberi catatan beat, gunakan waktu lagu pada indikator ISOLATION setelah hitungan mundur.'
     ] : currentLang === 'ja' ? [
         `Isolation は850ノート。ミス上限を ${SONG_MISS_LIMITS.join('・')} から選択。上限到達または曲の終了でラウンド終了。`,
         `${keybinds[4].join('/')} キー、または画面のレーンをタッチ。複数レーンの ◆ は同時押し。曲の終盤には4キー同時押しがあります。`,
-        '長押しノート ▰ は始点で押し、終点まで押し続けてから離します。早く離すか、長押し中に一時停止するとミスになります。キー設定で操作キーを変更できます。',
-        'ノート中心がラインに来たら入力。パーフェクトは60 ms以内、グッドは140 ms以内。見逃しはミス+1、空打ちは+2。',
+        '長押しノート ▰ は曲の拍に合わせます。終点まで押すとパーフェクト10,000点、早く離すとグッド500点。見逃しや長押し中の一時停止はミス+4。キー設定で操作キーを変更できます。',
+        'ノート中心がラインに来たら入力。通常ノートのパーフェクトは60 ms以内、グッドは140 ms以内。通常ノートの見逃しはミス+1、空打ちは+2。',
         '開始・リスタート・リプレイごとにレーンをランダム化。落下速度・密度・休符は曲の区間に合わせて変化。03:17以降はノートなし。',
         '⏸ または ESC で一時停止。別タブへの移動や音声の停止でも一時停止。再開を押すとレーンが見える状態で3秒カウントします。ESCまたは一時停止に戻るで取り消せます。リスタート時もミス上限は維持。',
         '難易度選択はありません。タイミングの報告にはカウントダウン後の ISOLATION 曲時間を使用。'
     ] : [
         `Isolation has 850 notes. Choose a miss limit of ${first}, ${second} or ${third}. The round ends at the limit or when the song finishes.`,
         `Use ${keybinds[4].join('/')} or touch the screen lanes. ◆ notes on multiple lanes must be hit together, including all four keys near the end.`,
-        'Press a long ▰ note at its head, hold until its tail, then release. Releasing early or pausing mid-hold counts as a miss. Change keys in Key Settings.',
-        'Hit when the note center meets the line. Perfect is within 60 ms, Good within 140 ms. A missed note adds 1 miss. An empty hit adds 2 misses.',
+        'Long ▰ notes follow the song beat. Hold to the tail for Perfect and 10,000 points. Release early for Good and 500 points. Missing one or pausing mid-hold adds 4 misses. Change keys in Key Settings.',
+        'Hit when the note center meets the line. For regular notes, Perfect is within 60 ms and Good within 140 ms. Missing a regular note adds 1 miss; an empty hit adds 2.',
         'Lanes shuffle on every start, restart and replay. Scroll speed, density and breaks follow song sections. There are no notes from 03:17 to the end.',
         'Pause with ⏸ or ESC. Switching tabs or windows, or an audio interruption, also pauses play. Resume starts a three-second countdown with the playfield visible. ESC or Stay Paused cancels it. Restart keeps the miss limit.',
         'There is no difficulty selector. Use the ISOLATION song clock after the countdown when reporting musical timing.'
@@ -276,7 +276,7 @@ function startSongPlayback() {
                 if (delta < -0.140000001) {
                     lastSongMiss.set(entry.key, entry.time);
                     entry.node.remove();
-                    recordPlayerMiss('p1', 1);
+                    recordPlayerMiss('p1', entry.pattern === 'hold' ? 4 : 1);
                     showFeedback('MISS');
                     updateHUD();
                     return false;
@@ -350,13 +350,9 @@ function finishSongHold(key) {
     const hold = songActive.find(entry => entry.key === key && entry.holding && entry.node.isConnected);
     if (!hold) return;
     const delta = songTime() - (hold.endTime + songLead + songDelay);
-    if (delta < -0.14) {
-        recordPlayerMiss('p1', 1);
-        showFeedback('MISS');
-    } else {
-        recordPlayerHit('p1', Math.abs(delta) <= 0.06 ? 'perfect' : 'good', Math.abs(delta) <= 0.06 ? 1500 : 750);
-        showFeedback(Math.abs(delta) <= 0.06 ? 'PERFECT' : 'GOOD', 'songHit');
-    }
+    const complete = delta >= 0;
+    recordPlayerHit('p1', complete ? 'perfect' : 'good', complete ? 10000 : 500);
+    showFeedback(complete ? 'PERFECT' : 'GOOD', 'songHit');
     hold.node.remove();
     updateHUD();
 }
