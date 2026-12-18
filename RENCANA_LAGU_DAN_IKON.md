@@ -2,7 +2,7 @@
 
 ## Hasil pekerjaan saat ini
 
-Isolation kini memiliki 650 event note yang tersebar di 13 bagian dimainkan. Aksen akhir memakai empat tombol ADJL. Jeda dan kecepatan jatuh mengikuti peta lagu. Pilihan batas miss adalah 25, 40, dan 65. Bunyi hit Song Mode sudah tersedia. Lagu kedua serta set ikon baru masih dalam perencanaan.
+Isolation kini memiliki 700 event note yang tersebar di 13 bagian dimainkan. Aksen akhir memakai empat tombol ADJL. Jeda dan kecepatan jatuh mengikuti peta lagu. Pilihan batas miss adalah 25, 40, dan 65. Bunyi hit Song Mode sudah tersedia. Lagu kedua serta set ikon baru masih dalam perencanaan.
 
 Peninjauan alur audio menemukan frame/input masih bisa berjalan ketika AudioContext terhenti atau ditangguhkan. Permainan sekarang menjeda dan menampilkan petunjuk untuk melanjutkan audio. Penolakan permintaan resume juga memulihkan kondisi pause, dengan pemeriksaan sesi agar callback lama tidak menjeda ronde baru. Rules tiga bahasa menjelaskan perilaku ini.
 

@@ -22,7 +22,7 @@ const ISOLATION_SEGMENTS = [
 ];
 const SONG_TRAVEL = {slow:2.4, medium:1.8, fast:1.2};
 // One extra lane on evenly spaced existing hits in each playable section.
-const ISOLATION_EXTRA_ACCENTS = [2,3,6,2,3,6,6,5,2,5,3,5,3,0];
+const ISOLATION_EXTRA_ACCENTS = [4,6,12,4,6,12,12,10,4,10,6,11,4,0];
 function songSegmentAt(time) {
     return ISOLATION_SEGMENTS.find(s=>time>=s.start && time<s.end) ||
         (time<0 ? ISOLATION_SEGMENTS[0] : ISOLATION_SEGMENTS.at(-1));
