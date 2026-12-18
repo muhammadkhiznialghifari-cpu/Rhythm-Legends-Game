@@ -1,10 +1,14 @@
-# Isolation · Song Mode
+# Isolation · riwayat analisis Song Mode
 
-Pembaruan kepadatan terbaru berisi 559 event, sekitar 27% di atas 440. Batas bagian dan kecepatan tetap sama. Hit tambahan berupa pickup di bagian sedang serta pasangan lebih sering di bagian cepat. Gunakan `PETA_ISOLATION.md` untuk data aktif.
+**Status aktif:** Isolation memakai 700 event note, batas miss 25/40/65, dan kecepatan jatuh per bagian 2,4/1,8/1,2 detik. Lihat `PETA_ISOLATION.md` untuk peta yang berlaku dan `HANDOFF_AI_SONG_MODE.md` untuk ringkasan mesin. Angka 559, 440, 417, 408 serta aturan lama di bawah adalah catatan versi terdahulu; jangan digunakan sebagai spesifikasi game sekarang.
 
-## Peta manual terbaru
+## Arsip versi terdahulu
 
-Tabel pengguna dengan 14 bagian kini diterapkan. Total chart 440 event, dengan kecepatan lambat/sedang/cepat, jeda pendek, rangkaian lalu jeda, dan penutup kosong mulai 03:17. Lihat `PETA_ISOLATION.md` untuk tabel lengkap dan parameter pilihan implementasi. Gerak memakai integral kecepatan agar tidak meloncat saat transisi. Catatan versi 4 dan sebelumnya di bawah merupakan riwayat, bukan profil aktif.
+Pada salah satu versi lama, kepadatan naik menjadi 559 event, sekitar 27% di atas 440. Batas bagian dan kecepatan saat itu tetap sama. Hit tambahan berupa pickup di bagian sedang serta pasangan lebih sering di bagian cepat. Gunakan `PETA_ISOLATION.md` untuk data aktif.
+
+## Peta manual versi lama
+
+Tabel pengguna dengan 14 bagian pernah diterapkan dengan total 440 event, kecepatan lambat/sedang/cepat, jeda pendek, rangkaian lalu jeda, dan penutup kosong mulai 03:17. Lihat `PETA_ISOLATION.md` untuk jumlah aktif. Gerak memakai integral kecepatan agar tidak meloncat saat transisi. Semua bagian di bawah merupakan riwayat, bukan profil aktif.
 
 ## Song Mode versi 4
 

@@ -15,7 +15,7 @@ Gunakan waktu lagu pada indikator ISOLATION. Hitungan mundur sebelum musik tidak
 | Istirahat | Tidak / pendek / panjang | Jeda tanpa note saat musik memberi ruang |
 | Kecocokan waktu | Terlalu awal / pas / terlalu lambat | Waktu mencapai garis dibanding bunyi, berbeda dari laju jatuh |
 
-Patokan laju yang bisa dicoba setelah pembagian waktunya dipilih adalah santai sekitar 2,2 detik perjalanan, sedang 1,8 detik, dan cepat 1,5 detik. Ini usulan, bukan hasil pengukuran tempo musik. Sampai catatan manual diterapkan, game memakai waktu perjalanan tetap 1,65 detik.
+Laju jatuh yang aktif sekarang adalah lambat 2,4 detik perjalanan, sedang 1,8 detik, dan cepat 1,2 detik per bagian lagu. Angka ini menentukan gerak note di layar, bukan tempo musik. Untuk jumlah note dan batas waktunya, lihat `PETA_ISOLATION.md`.
 
 Untuk kepadatan, renggang berarti memilih aksen utama, sedang mengikuti ketukan utama, dan rapat memasukkan beberapa ketukan di antaranya. Setiap note tetap harus memiliki waktu hit yang sesuai bunyi. Musik yang terdengar lebih ramai belum tentu berubah BPM.
 

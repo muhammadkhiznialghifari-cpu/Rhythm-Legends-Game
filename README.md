@@ -39,6 +39,7 @@ All five tracks are listed as CC0 on their source pages. Classic uses [Electroni
 - `index.html` opens the game from the website root.
 - `local-server.js` serves the game locally.
 - `tests/` contains isolated regression checks and browser smoke checks.
+- `.github/workflows/tests.yml` runs the gameplay/chart checks and Edge browser smoke check for pushes and pull requests to `main`.
 - `ANALISIS_RHYTHM_LEGENDS.md` contains the code audit.
 - `PERUBAHAN_RHYTHM_LEGENDS.md` records implemented changes and verification.
 

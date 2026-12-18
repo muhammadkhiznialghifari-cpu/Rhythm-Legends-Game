@@ -1,5 +1,7 @@
 # Catatan perbaikan Rhythm Legends
 
+Dokumen ini adalah **riwayat perubahan**. Jumlah note dan batas miss di paket lama mencatat keadaan saat paket tersebut dibuat. Untuk keadaan Song Mode saat ini, gunakan `PETA_ISOLATION.md` (700 event, batas miss 25/40/65) dan `HANDOFF_AI_SONG_MODE.md`.
+
 ## Gameplay, tampilan dan pengujian browser — 14 Desember 2026
 
 - Kedua tombol LDM memakai status yang sama. Startup mengutamakan pilihan terbaru dan membaca format lama bila perlu. Latar tema dibangun kembali saat visual penuh diaktifkan, dan loop gambar galaksi berhenti selama LDM aktif.
