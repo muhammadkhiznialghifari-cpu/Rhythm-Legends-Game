@@ -162,14 +162,16 @@ async function run(){
  }
  for(const lang of ['id','en','ja']) {
    await ev('setLanguage('+JSON.stringify(lang)+');showRules()');
-   assert.equal(await ev("document.querySelectorAll('.rules-grid > .rules-card').length"),4);
-   assert.deepEqual(await ev("Array.from(document.querySelectorAll('.rules-grid h3'), n=>n.textContent)"),{id:['Cara main & skor','Mode & rank','Musik','Catatan lainnya'],en:['How to play & score','Modes & ranks','Music','Other notes'],ja:['操作とスコア','モードとランク','音楽','その他']}[lang]);
+   assert.equal(await ev("document.querySelectorAll('.rules-grid > .rules-card').length"),5);
+   assert.deepEqual(await ev("Array.from(document.querySelectorAll('.rules-grid h3'), n=>n.textContent)"),{id:['Cara main & skor','Mode & rank','Musik','Mini game','Catatan lainnya'],en:['How to play & score','Modes & ranks','Music','Mini games','Other notes'],ja:['操作とスコア','モードとランク','音楽','ミニゲーム','その他']}[lang]);
    assert.ok(await ev("['140','25','40','65'].every(n=>document.getElementById('song-rules').innerText.includes(n))"));
    assert.ok(await ev("document.getElementById('song-rules').innerText.includes('3') && !document.getElementById('song-rules').innerText.includes('two keys together')"));
    assert.ok(await ev("document.getElementById('menu-container').innerText.includes('ESC')"));
    const musicRule=await ev("document.getElementById('menu-container').innerText");
    assert.ok(musicRule.includes({id:'MUSIK MODE ARKADE',en:'ARCADE MODE MUSIC',ja:'アーケードモードのBGM'}[lang]));
    assert.ok(musicRule.includes({id:'muncul acak',en:'appear randomly',ja:'ランダム'}[lang]));
+   assert.ok(musicRule.includes({id:'SIMULASI GACHA',en:'GACHA GAMES',ja:'ガチャゲーム'}[lang]));
+   assert.ok(musicRule.includes({id:'MODE KLIK CEPAT',en:'SPAM MODE',ja:'スパムモード'}[lang]));
    await send('Emulation.setDeviceMetricsOverride',{width:390,height:844,deviceScaleFactor:1,mobile:true});
    assert.ok(await ev("document.querySelector('.rules-grid').scrollWidth<=document.querySelector('.rules-grid').clientWidth+1"));
    await send('Emulation.clearDeviceMetricsOverride');
@@ -184,6 +186,7 @@ async function run(){
    }
  }
  await send('Emulation.clearDeviceMetricsOverride');await ev("setLanguage('id');initMainMenu()");
+ assert.ok(await ev("document.getElementById('menu-container').innerText.includes('SIMULASI GACHA') && document.getElementById('menu-container').innerText.includes('MODE KLIK CEPAT')"));
  console.log('Song rules in three languages and lanes/HUD across five screen sizes passed');
  if(process.env.RHYTHM_SONG_ONLY==='1') { assert.deepEqual(errors,[]); return; }
  await act('showTutorial()'); await click('#tut-skip');await act('showLeaderboard()');await click('#lb-tab-survival'); await ev('goBack()');

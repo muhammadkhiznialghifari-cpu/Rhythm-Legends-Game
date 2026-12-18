@@ -9263,7 +9263,7 @@ body.ldm-on .note.note-cosmic {
                 good: "GOOD",
                 ghostHit: "GHOST HIT",
                 rulesTitle: "ATURAN MAIN",
-                rulesSections: ['Cara main & skor', 'Mode & rank', 'Musik', 'Catatan lainnya'],
+                rulesSections: ['Cara main & skor', 'Mode & rank', 'Musik', 'Mini game', 'Catatan lainnya'],
                 miss: "MISS",
                 rankStatus: "STATUS RANK",
                 rankStars: "BINTANG",
@@ -9310,6 +9310,8 @@ body.ldm-on .note.note-cosmic {
                     <!-- rules-section -->* <b>MUSIK MODE ARKADE:</b> Classic, Ranked, Survival, Overclock, dan Multiplayer masing-masing punya musik latar berbeda yang berulang selama ronde.<br>
                     * Musik ikut jeda dan lanjut setelah hitung mundur 3 detik. Saat restart, musik mulai dari awal. Saat keluar atau ronde selesai, musik berhenti.<br>
                     * Note pada lima mode tersebut muncul acak, sehingga ketukannya tidak selalu mengikuti musik. Di Song Mode, waktu note mengikuti chart lagu Isolation.<br>
+                    <!-- rules-section -->* <b>SIMULASI GACHA:</b> Menampilkan hasil item acak dan catatan saldo simulasi. Angka Rp di sini hanya bagian dari permainan, bukan uang sungguhan.<br>
+                    * <b>MODE KLIK CEPAT:</b> Ketuk koin di layar atau tekan SPASI/ENTER untuk menaikkan skor. Menahan tombol tidak menghitung klik berulang.<br>
                     <!-- rules-section -->* <b>PAPAN PERINGKAT:</b> Ranked mencatat skor dan rank. Survival mencatat durasi.<br>
                     * <b>⚡ LOW DETAIL MODE (LDM):</b> Jika game terasa lag atau berat, aktifkan LDM dengan menekan tombol ⚡ di pojok kanan bawah layar. LDM mengurangi animasi dan efek visual untuk performa lebih baik.
                 `,
@@ -9432,7 +9434,7 @@ body.ldm-on .note.note-cosmic {
                 good: "GOOD",
                 ghostHit: "GHOST HIT",
                 rulesTitle: "HOW TO PLAY",
-                rulesSections: ['How to play & score', 'Modes & ranks', 'Music', 'Other notes'],
+                rulesSections: ['How to play & score', 'Modes & ranks', 'Music', 'Mini games', 'Other notes'],
                 miss: "MISS",
                 rankStatus: "RANK STATUS",
                 rankStars: "STARS",
@@ -9479,6 +9481,8 @@ body.ldm-on .note.note-cosmic {
                     <!-- rules-section -->* <b>ARCADE MODE MUSIC:</b> Classic, Ranked, Survival, Overclock, and Multiplayer each have a different looping background track.<br>
                     * Music pauses with the game and resumes after the 3-second countdown. Restart begins the track again. Leaving or finishing a round stops it.<br>
                     * Notes in these five modes appear randomly, so they do not always match the music beat. In Song Mode, note times follow the Isolation song chart.<br>
+                    <!-- rules-section -->* <b>GACHA GAMES:</b> Shows random item results and a simulated balance. The Rp figures are part of the game, not real money.<br>
+                    * <b>SPAM MODE:</b> Tap the coin or press SPACE/ENTER to raise your score. Holding a key does not count as repeated clicks.<br>
                     <!-- rules-section -->* <b>LEADERBOARD:</b> Ranked tracks rank and score. Survival tracks time.<br>
                     * <b>⚡ LOW DETAIL MODE (LDM):</b> If the game feels laggy or slow, enable LDM by pressing the ⚡ button at the bottom-right of the screen. LDM reduces animations and visual effects for better performance.
                 `,
@@ -9605,7 +9609,7 @@ body.ldm-on .note.note-cosmic {
                 good: "グッド",
                 ghostHit: "ゴーストヒット",
                 rulesTitle: "遊び方",
-                rulesSections: ['操作とスコア', 'モードとランク', '音楽', 'その他'],
+                rulesSections: ['操作とスコア', 'モードとランク', '音楽', 'ミニゲーム', 'その他'],
                 miss: "ミス",
                 rankStatus: "ランク状況",
                 rankStars: "スター",
@@ -9650,6 +9654,8 @@ body.ldm-on .note.note-cosmic {
                     <!-- rules-section -->* <b>アーケードモードのBGM:</b> クラシック・ランク・サバイバル・オーバークロック・マルチプレイヤーには、それぞれ異なるループ曲があります。<br>
                     * BGMはゲームと一緒に一時停止し、3秒のカウントダウン後に再開します。リスタート時は曲の最初から、退出・ラウンド終了時は停止します。<br>
                     * この5モードのノート位置と出現はランダムで、曲の拍と常に一致するわけではありません。楽曲モードのノート時刻はIsolationの譜面に沿います。<br>
+                    <!-- rules-section -->* <b>ガチャゲーム:</b> ランダムなアイテム結果とゲーム内の仮想収支を表示します。Rpの数字は実際のお金ではありません。<br>
+                    * <b>スパムモード:</b> コインをタップするかSPACE/ENTERキーを押すとスコアが上がります。キーを押し続けても連続クリックにはなりません。<br>
                     <!-- rules-section -->* <b>リーダーボード:</b> ランクとサバイバルの記録を表示します。<br>
                     * <b>⚡ LOW DETAIL MODE (LDM):</b> ゲームが重い場合は、画面右下の⚡ボタンでLDMを有効にしてください。LDMはアニメーションとエフェクトを削減してパフォーマンスを向上させます。
                 `,
@@ -15262,8 +15268,8 @@ body.ldm-on .note.note-cosmic {
                     ${renderModeButton(t.overclock,   t.overclockSub, 'btn-red',    "pickMode('overclock')",  'RUSH')}
                     ${renderModeButton(t.multi,       t.multiSub,     'btn-blue',   "pickMode('multi')",      'PVP')}
                     ${renderModeButton(t.rules,       t.rulesTitle,   'btn-gold',   "showRules()",            'INFO')}
-                    ${renderModeButton(currentLang === 'id' ? 'GACHA GAMES' : currentLang === 'ja' ? 'ガチャゲーム' : 'GACHA GAMES', currentLang === 'id' ? 'Coba Keberuntungan' : currentLang === 'ja' ? '運試し' : 'Try Your Luck', 'btn-purple', "showGachaGame()",        'BOARD')}
-                    ${renderModeButton(currentLang === 'id' ? 'SPAM MODE' : currentLang === 'ja' ? 'スパムモード' : 'SPAM MODE', currentLang === 'id' ? 'Klik Bitcoin!' : currentLang === 'ja' ? 'ビットコインをクリック' : 'Click Bitcoin!', 'btn-gold', "showSpamMode()",        'ARCADE')}
+                    ${renderModeButton(currentLang === 'id' ? 'SIMULASI GACHA' : currentLang === 'ja' ? 'ガチャゲーム' : 'GACHA GAMES', currentLang === 'id' ? 'Hasil item acak' : currentLang === 'ja' ? '運試し' : 'Try Your Luck', 'btn-purple', "showGachaGame()",        'BOARD')}
+                    ${renderModeButton(currentLang === 'id' ? 'MODE KLIK CEPAT' : currentLang === 'ja' ? 'スパムモード' : 'SPAM MODE', currentLang === 'id' ? 'Ketuk koin untuk skor' : currentLang === 'ja' ? 'ビットコインをクリック' : 'Click Bitcoin!', 'btn-gold', "showSpamMode()",        'ARCADE')}
                 </div>
 
                 <div style="display:flex;gap:8px;flex-wrap:wrap;justify-content:center">
@@ -15704,7 +15710,7 @@ body.ldm-on .note.note-cosmic {
                 </style>
                 <div class="gacha-container">
                     <div class="gacha-header">
-                        <h1 class="gacha-title">🎰 ${isId ? 'SISTEM GACHA' : isJa ? 'ガチャシステム' : 'GACHA SYSTEM'}</h1>
+                        <h1 class="gacha-title">🎰 ${isId ? 'SIMULASI GACHA' : isJa ? 'ガチャシステム' : 'GACHA SYSTEM'}</h1>
                         <button class="gacha-reset-btn" onclick="resetGacha()">${isId ? 'RESET' : isJa ? 'リセット' : 'RESET'}</button>
                     </div>
                     <div class="gacha-counter">
@@ -15927,14 +15933,14 @@ body.ldm-on .note.note-cosmic {
             const isId = currentLang === 'id';
             const isJa = currentLang === 'ja';
             const txt = {
-                title: isId ? 'MODE SPAM' : isJa ? 'スパムモード' : 'SPAM MODE',
-                subtitle: isId ? 'Klik Bitcoin Sebanyak Mungkin!' : isJa ? 'ビットコインをクリックしまくれ！' : 'Click Bitcoin As Much As You Can!',
+                title: isId ? 'MODE KLIK CEPAT' : isJa ? 'スパムモード' : 'SPAM MODE',
+                subtitle: isId ? 'Ketuk Koin untuk Menaikkan Skor' : isJa ? 'ビットコインをクリックしまくれ！' : 'Click Bitcoin As Much As You Can!',
                 score: isId ? 'Skor' : isJa ? 'スコア' : 'Score',
                 clicks: isId ? 'klik' : isJa ? 'クリック' : 'clicks',
                 hint: isId ? 'Klik koin / Tekan SPASI atau ENTER' : isJa ? 'コインをクリック / SPACEまたはENTER' : 'Click coin / Press SPACE or ENTER',
                 reset: isId ? 'RESET' : isJa ? 'リセット' : 'RESET',
                 back: isId ? 'KEMBALI KE MENU' : isJa ? 'メニューに戻る' : 'BACK TO MENU',
-                resetConfirm: isId ? 'Reset skor spam?' : isJa ? 'スパムスコアをリセットしますか？' : 'Reset spam score?'
+                resetConfirm: isId ? 'Reset skor klik cepat?' : isJa ? 'スパムスコアをリセットしますか？' : 'Reset spam score?'
             };
             
             const content = `
