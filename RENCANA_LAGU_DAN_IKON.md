@@ -2,7 +2,7 @@
 
 ## Hasil pekerjaan saat ini
 
-Isolation ditambah dari 440 menjadi 559 event note. Tambahan terutama berupa ketukan selingan pada bagian sedang dan pasangan dua tombol yang lebih sering pada bagian cepat. Rentang waktu, kecepatan jatuh dan siklus jeda tetap mengikuti peta sebelumnya. Lagu, ikon dan susunan menu tidak diganti dalam pekerjaan ini.
+Isolation kini memiliki 650 event note yang tersebar di 13 bagian dimainkan. Aksen akhir memakai empat tombol ADJL. Jeda dan kecepatan jatuh mengikuti peta lagu. Pilihan batas miss adalah 25, 40, dan 65. Bunyi hit Song Mode sudah tersedia. Lagu kedua serta set ikon baru masih dalam perencanaan.
 
 Peninjauan alur audio menemukan frame/input masih bisa berjalan ketika AudioContext terhenti atau ditangguhkan. Permainan sekarang menjeda dan menampilkan petunjuk untuk melanjutkan audio. Penolakan permintaan resume juga memulihkan kondisi pause, dengan pemeriksaan sesi agar callback lama tidak menjeda ronde baru. Rules tiga bahasa menjelaskan perilaku ini.
 
@@ -10,14 +10,15 @@ Peninjauan alur audio menemukan frame/input masih bisa berjalan ketika AudioCont
 
 | Urutan | Pekerjaan | Hasil yang dituju |
 | --- | --- | --- |
-| 1 | Tinjau kepadatan Isolation setelah penambahan | Chart lebih ramai dengan ritme yang masih terbaca |
-| 2 | Pisahkan katalog lagu dan data chart dari mesin pemutar | Menambah lagu baru tanpa menyalin mesin gameplay |
-| 3 | Tambah lagu kedua yang lebih melodis | Variasi suasana dengan profil waktu tersendiri |
-| 4 | Tambah lagu ketiga yang lebih energik | Tantangan berbeda lewat chart dan pola musik |
-| 5 | Tambah volume musik dan efek suara terpisah | Pemain dapat menyeimbangkan musik dan feedback |
-| 6 | Setelah arahan visual disepakati, buat satu set ikon | Identitas visual yang konsisten |
+| 1 | Tentukan dua lagu berikutnya dan berkas audio yang boleh dipakai di situs | Katalog tiga lagu dengan identitas berbeda |
+| 2 | Pisahkan katalog lagu dan chart dari mesin pemutar | Tiap lagu punya durasi, fase beat, jeda, dan pola note sendiri |
+| 3 | Buat chart lagu kedua yang lebih melodis | Notes mengikuti aksen lagu dengan jalur acak tiap ronde |
+| 4 | Buat chart lagu ketiga yang lebih energik | Pola dan kepadatan berbeda dari Isolation dan lagu kedua |
+| 5 | Uji sinkronisasi audio, sentuh HP, keyboard, jeda, dan tiga bahasa | Ketiga lagu layak dimainkan |
+| 6 | Tambah volume musik dan efek suara terpisah | Pemain dapat menyeimbangkan musik dan feedback |
+| 7 | Buat pratinjau ikon mode pada layar laptop dan HP | Memilih satu gaya visual sebelum penggantian |
 
-Saat ini folder proyek hanya memiliki satu lagu sumber dan satu versi web Isolation. Belum ada lagu kedua atau ketiga yang dipilih. Tidak ada difficulty baru yang diusulkan untuk menu. Tiap lagu memiliki karakter dan profil bagian masing-masing.
+Saat ini berkas audio web yang tersedia hanya Isolation. Judul dan audio lagu kedua dan ketiga belum ditentukan. Setiap lagu direncanakan memiliki chart sendiri, dengan jalur tetap acak dan tanpa pemilih difficulty baru.
 
 ## Analisis tampilan ikon, belum diterapkan
 

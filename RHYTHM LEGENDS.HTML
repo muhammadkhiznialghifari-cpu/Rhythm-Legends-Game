@@ -9293,7 +9293,7 @@ body.ldm-on .note.note-cosmic {
                 wpReadMore: "📖 Baca Peraturan Selengkapnya →",
                 wpStart: "⚡ MULAI BERMAIN",
                 escHint: "💨 Tekan ESC untuk kembali ke halaman sebelumnya dengan cepat.",
-                rulesEscHint: "💨 Saat bermain, ESC menjeda atau melanjutkan game. Di menu, ESC kembali ke halaman sebelumnya.",
+                rulesEscHint: "💨 Saat bermain, ESC membuka jeda. Tekan Lanjutkan untuk hitung mundur 3 detik sambil melihat arena. ESC atau Tetap Jeda membatalkannya. Di menu, ESC kembali ke halaman sebelumnya.",
                 matchInfo: "INFORMASI PERTANDINGAN",
                 confirmStart: "⚡ MULAI PERTANDINGAN",
                 // Account system
@@ -9458,7 +9458,7 @@ body.ldm-on .note.note-cosmic {
                 wpReadMore: "📖 Read Full Game Rules →",
                 wpStart: "⚡ START PLAYING",
                 escHint: "💨 Press ESC to quickly go back to the previous page.",
-                rulesEscHint: "💨 ESC pauses or resumes play. In menus, ESC returns to the previous menu.",
+                rulesEscHint: "💨 During play, ESC pauses. Resume starts a 3-second countdown with the playfield visible. ESC or Stay Paused cancels it. In menus, ESC goes back.",
                 matchInfo: "MATCH INFO",
                 confirmStart: "⚡ START MATCH",
                 // Account system
@@ -9591,7 +9591,8 @@ body.ldm-on .note.note-cosmic {
                     * <b>★ ゴールデンノート(25%):</b> PERFECT = 3,000点 | GOOD = 500点。<br>
                     * <b>💎 ダイヤモンドノート(1%):</b> PERFECT = 5,000点 | GOOD = 500点。<br>
                     * <b>🌌 コズミックノート(0.1%):</b> PERFECT = 20,000点 | GOOD = 500点。超レア！<br>
-                    * <b>ミスペナルティ:</b> 通常+1 | ゴールデン+2 | ダイヤ+3 | コズミック+5。<br>
+                    * <b>👑 超レアノート(0.00000001%):</b> PERFECT = 50,000点 | GOOD = 500点。<br>
+                    * <b>ミスペナルティ:</b> 通常+1 | ゴールデン+2 | ダイヤ+3 | コズミック+5 | 超レア+10。<br>
                     * <b>ゴーストヒット:</b> ノートなしでキーを押す = ミス+2。<br>
                     * <b>コンボ倍率:</b> 10コンボごとに+0.5倍(1x, 1.5x, 2x...)。<br>
                     * <b>クラシック:</b> ミス上限: 25/50/100/200/∞。<br>
@@ -9600,9 +9601,11 @@ body.ldm-on .note.note-cosmic {
                     * INSANE 2key=+3★ 3key=+3★ 4key=+4★<br>
                     * IMPOSSIBLE 2key=+4★ 3key=+4★ 4key=+6★<br>
                     * ランク: WARRIOR→ELITE→MASTER(3★) →GM(4★) →EPIC(5★) →LEGEND(6★) →MYTHIC(8★) →IMMORTAL(10★)<br>
-                    * <b>IMMORTAL:</b> ランク勝利ごとに+5💎ポイント(無制限)<br>
+                    * <b>MYTHIC:</b> 敗北・リスタート・退出で星-2のペナルティ。<br>
+                    * <b>IMMORTAL:</b> 勝利で2キー+5 | 3キー+8 | 4キー+12 💎ポイント。<br>
                     * SURVIVAL: 時間制限なし、自動でテンポ上昇。<br>
                     * OVERCLOCK: 4キー固定、5分か10分、加速し続ける。<br>
+                    * MULTIPLAYER: 2人でスコアを競います。開始前にミス上限を選択。<br>
                     * <b>リーダーボード:</b> ランクとサバイバルの記録を表示します。<br>
                     * <b>⚡ LOW DETAIL MODE (LDM):</b> ゲームが重い場合は、画面右下の⚡ボタンでLDMを有効にしてください。LDMはアニメーションとエフェクトを削減してパフォーマンスを向上させます。
                 `,
@@ -9622,7 +9625,7 @@ body.ldm-on .note.note-cosmic {
                 wpReadMore: "📖 ゲームルールを読む →",
                 wpStart: "⚡ プレイ開始",
                 escHint: "💨 ESCキーを押すと前のページにすぐ戻れます。",
-                rulesEscHint: "💨 プレイ中はESCで一時停止・再開。メニューではESCで前のメニューに戻れます。",
+                rulesEscHint: "💨 プレイ中はESCで一時停止。再開を押すとレーンが見える状態で3秒カウントします。ESCまたは一時停止に戻るで取り消せます。メニューではESCで戻ります。",
                 matchInfo: "マッチ情報",
                 confirmStart: "⚡ マッチ開始",
                 // Account system
@@ -18157,7 +18160,7 @@ body.ldm-on .note.note-cosmic {
     </script>
     <link rel="stylesheet" href="song-mode.css?v=5">
     <link rel="stylesheet" href="responsive-game.css?v=2">
-    <script src="song-mode.js?v=12"></script>
+    <script src="song-mode.js?v=13"></script>
 </body>
 </html>
 
