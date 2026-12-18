@@ -90,7 +90,7 @@ function fixture() {
     vm.createContext(c);
     for (const name of ['clearGameplayInput','pauseForLostFocus','resetRoundStats','getPlayerStats',
         'getPlayerMultiplier','recordPlayerHit','recordPlayerMiss','getPlayerAccuracy','escapeGameText','renderPvpStats',
-        'handleGameplayKeyDown','applyGhostHitPenalty','createLaneElement','togglePause',
+        'handleGameplayKeyDown','applyGhostHitPenalty','createLaneElement','renderPauseMenu','cancelResumeCountdown','togglePause',
         'cleanupAllNotes','stopGameplayActivity','saveLastGameConfig','endGame',
         'isRankedUnlocked','isSurvivalUnlocked','calculateMaxMiss','validateGameplayAccess',
         'playAgain','resetRank','createNote','startTimer','startGameplaySession','resetIngame','exitToMenu']) {
@@ -314,21 +314,29 @@ test('Touch and keyboard share scoring, touchcancel releases lane', () => {
     lane.events.touchend({ preventDefault() {}, targetTouches: [] });
     assert.equal(c.game.pressedKeys.has('ArrowLeft'), false);
 });
-test('Focus loss pauses once and never resumes automatically', () => {
-    const { c } = inputFixture(); c.game.pressedKeys.add('A'); c.pauseForLostFocus();
+test('Focus loss pauses and cancels a pending resume countdown', () => {
+    const { c, timeouts } = inputFixture(); c.game.pressedKeys.add('A'); c.pauseForLostFocus();
     assert.equal(c.game.isPaused, true); assert.equal(c.game.pressedKeys.size, 0);
     c.pauseForLostFocus(); assert.equal(c.game.isPaused, true);
-    c.togglePause(); assert.equal(c.game.isPaused, false);
+    c.togglePause(); assert.equal(c.game.isPaused, true);
+    const pending = c.game.resumeTimer;
+    assert.ok(timeouts.has(pending));
+    c.pauseForLostFocus();
+    assert.equal(timeouts.has(pending), false);
+    assert.equal(c.game.isPaused, true);
 });
 
 test('Late timer tick catches up and excludes the exact pause duration', () => {
-    const { c, intervals } = fixture();
+    const { c, intervals, timeouts } = fixture();
     c.game.duration = c.game.timeLeft = 30; c.game.elapsedTime = 0;
     c._dom = id => c.document.getElementById(id);
     c.startTimer(); const tick = [...intervals.values()][0];
     c.now = 4350; tick(); assert.equal(c.game.timeLeft, 26);
     c.togglePause(); c.now = 22000; tick(); assert.equal(c.game.timeLeft, 26);
-    c.togglePause(); c.now += 700; tick(); assert.equal(c.game.timeLeft, 25);
+    c.togglePause(); const resume = timeouts.get(c.game.resumeTimer);
+    c.now += 2999; tick(); assert.equal(c.game.timeLeft, 26);
+    c.now += 1; resume(); assert.equal(c.game.isPaused, false);
+    c.now += 700; tick(); assert.equal(c.game.timeLeft, 25);
 });
 
 test('A storage error still presents the completed round with a save warning', () => {

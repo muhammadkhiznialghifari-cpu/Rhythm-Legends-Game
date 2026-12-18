@@ -7354,6 +7354,30 @@ body.ldm-on .note.note-cosmic {
     margin-bottom: 20px;
 }
 .loading-countdown.go::before { display: none; }
+
+.resume-countdown {
+    display: grid;
+    place-items: center;
+    width: clamp(7rem, 23vw, 10rem);
+    aspect-ratio: 1;
+    margin: 0.65rem auto 1rem;
+    border: 2px solid var(--neon-blue);
+    border-radius: 50%;
+    background: radial-gradient(circle, #132e48, #090f20 76%);
+    box-shadow: 0 0 24px #00d9ff40;
+    color: #effdff;
+    font-size: clamp(3rem, 11vw, 5.5rem);
+    font-weight: 800;
+    line-height: 1;
+}
+.resume-countdown span { animation: resume-countdown-pop 320ms ease-out both; }
+@keyframes resume-countdown-pop {
+    from { opacity: .65; transform: scale(.78); }
+    to { opacity: 1; transform: scale(1); }
+}
+@media (prefers-reduced-motion: reduce) {
+    .resume-countdown span { animation: none; }
+}
 @keyframes goPop {
     0%   { transform: scale(0.3) rotate(-15deg); opacity: 0; filter: blur(6px); }
     55%  { transform: scale(1.25) rotate(4deg); opacity: 1; filter: blur(0); }
@@ -9182,6 +9206,8 @@ body.ldm-on .note.note-cosmic {
                 mainLagi: "MAIN LAGI",
                 paused: "BERHENTI SEJENAK",
                 resume: "LANJUTKAN",
+                resumeReady: "BERSIAP",
+                resumeCancel: "TETAP JEDA",
                 restart: "ULANGI",
                 exit: "KELUAR",
                 resetLabel: "RESET SESI",
@@ -9345,6 +9371,8 @@ body.ldm-on .note.note-cosmic {
                 mainLagi: "PLAY AGAIN",
                 paused: "GAME PAUSED",
                 resume: "RESUME",
+                resumeReady: "GET READY",
+                resumeCancel: "STAY PAUSED",
                 restart: "RESTART",
                 exit: "EXIT",
                 resetLabel: "RESET SESSION",
@@ -9512,6 +9540,8 @@ body.ldm-on .note.note-cosmic {
                 mainLagi: "もう一度",
                 paused: "一時停止",
                 resume: "再開",
+                resumeReady: "準備",
+                resumeCancel: "一時停止に戻る",
                 restart: "リスタート",
                 exit: "終了",
                 resetLabel: "セッションリセット",
@@ -17013,19 +17043,12 @@ body.ldm-on .note.note-cosmic {
             }
         }
 
-        function togglePause() {
-            if (game.state !== 'INGAME') return;
-            clearGameplayInput();
-            if (game.isPaused && game.pauseStarted != null) game.clockStart += performance.now() - game.pauseStarted;
-            game.isPaused = !game.isPaused;
-            if (game.mode === 'song') pauseSongPlayback(game.isPaused);
-            game.pauseStarted = game.isPaused ? performance.now() : null;
+        function renderPauseMenu() {
             const ui = document.getElementById('ui-layer');
             const t = _t();
-            ui.style.display = game.isPaused ? 'flex' : 'none';
-            ui.style.opacity = game.isPaused ? '1' : '0';
-            if (game.isPaused) {
-                document.getElementById('menu-container').innerHTML = `
+            ui.style.display = 'flex';
+            ui.style.opacity = '1';
+            document.getElementById('menu-container').innerHTML = `
                     <div class="menu-card-orbit orbit-a"></div>
                     <div class="menu-card-orbit orbit-b"></div>
                     <div class="menu-card-noise"></div>
@@ -17035,8 +17058,61 @@ body.ldm-on .note.note-cosmic {
                         <button class="btn btn-purple" onclick="resetIngame()">${t.resetLabel}</button><br>
                         <button class="btn btn-red" onclick="exitToMenu()">${t.exit}</button>
                     </div>
-                `;
+            `;
+        }
+
+        function cancelResumeCountdown() {
+            clearTimeout(game.resumeTimer);
+            game.resumeTimer = null;
+        }
+
+        function togglePause() {
+            if (game.state !== 'INGAME') return;
+            clearGameplayInput();
+            if (!game.isPaused) {
+                game.isPaused = true;
+                game.pauseStarted = performance.now();
+                if (game.mode === 'song') pauseSongPlayback(true);
+                renderPauseMenu();
+                return;
             }
+            if (game.resumeTimer != null) {
+                cancelResumeCountdown();
+                renderPauseMenu();
+                return;
+            }
+
+            const t = _t();
+            const session = game.sessionId;
+            const deadline = performance.now() + 3000;
+            document.getElementById('menu-container').innerHTML = `
+                <div class="menu-card-content">
+                    <h1>${t.resumeReady}</h1>
+                    <div id="resume-countdown" class="resume-countdown" role="status" aria-atomic="true"></div>
+                    <button class="btn btn-blue" onclick="togglePause()">${t.resumeCancel}</button>
+                </div>`;
+            const display = document.getElementById('resume-countdown');
+            function countDown() {
+                if (game.sessionId !== session || game.state !== 'INGAME' || !game.isPaused) return;
+                const now = performance.now();
+                const remaining = deadline - now;
+                if (remaining > 0) {
+                    const seconds = Math.ceil(remaining / 1000);
+                    display.innerHTML = `<span>${seconds}</span>`;
+                    game.resumeTimer = setTimeout(countDown, Math.ceil(remaining - (seconds - 1) * 1000));
+                    return;
+                }
+                game.resumeTimer = null;
+                if (game.pauseStarted != null) game.clockStart += now - game.pauseStarted;
+                game.pauseStarted = null;
+                game.isPaused = false;
+                clearGameplayInput();
+                const ui = document.getElementById('ui-layer');
+                ui.style.display = 'none';
+                ui.style.opacity = '0';
+                if (game.mode === 'song') pauseSongPlayback(false);
+            }
+            countDown();
         }
 
         function endGame(reasonKey) {
@@ -17609,7 +17685,7 @@ body.ldm-on .note.note-cosmic {
 
         function pauseForLostFocus() {
             clearGameplayInput();
-            if (game.state === 'INGAME' && !game.isPaused) togglePause();
+            if (game.state === 'INGAME' && (!game.isPaused || game.resumeTimer != null)) togglePause();
         }
 
         function resetRoundStats() {
@@ -17687,6 +17763,7 @@ body.ldm-on .note.note-cosmic {
 
         // ═══ CLEANUP ALL NOTES ═══
         function stopGameplayActivity() {
+            cancelResumeCountdown();
             if (game.mode === 'song') stopSongPlayback();
             clearInterval(game.timerId);
             clearTimeout(game.spawnTimer);
@@ -18059,7 +18136,7 @@ body.ldm-on .note.note-cosmic {
     </script>
     <link rel="stylesheet" href="song-mode.css?v=5">
     <link rel="stylesheet" href="responsive-game.css?v=2">
-    <script src="song-mode.js?v=11"></script>
+    <script src="song-mode.js?v=12"></script>
 </body>
 </html>
 

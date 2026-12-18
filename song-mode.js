@@ -50,21 +50,21 @@ function renderSongRules() {
         'Tekan A/D/J/L di keyboard, atau sentuh jalur di layar. Note ◆ pada beberapa jalur harus ditekan bersamaan, termasuk empat tombol A/D/J/L di akhir lagu.',
         'Tekan saat pusat note menyentuh garis. Perfect sampai 60 ms, Good sampai 140 ms. Note terlewat menambah 1 miss. Menekan tanpa note yang bisa dinilai menambah 2 miss.',
         'Jalur note diacak setiap mulai, restart, dan replay. Kecepatan jatuh, kepadatan dan jeda mengikuti bagian lagu. Tidak ada note pada 03:17 sampai lagu selesai.',
-        'Pause lewat tombol ⏸ atau ESC. Pindah tab atau jendela, atau mesin audio yang terhenti, menjeda permainan. Tekan Lanjut untuk mengaktifkan audio lagi. Restart mempertahankan batas miss.',
+        'Jeda lewat tombol ⏸ atau ESC. Pindah tab, pindah jendela, atau audio terhenti juga menjeda permainan. Lanjutkan memulai hitung mundur 3 detik sebelum lagu berjalan lagi. Restart mempertahankan batas miss.',
         'Song Mode belum memiliki pilihan difficulty. Untuk memberi catatan beat, gunakan waktu lagu pada indikator ISOLATION setelah hitungan mundur.'
     ] : currentLang === 'ja' ? [
         `Isolation を選び、ミス上限を ${SONG_MISS_LIMITS.join('・')} から選択。上限到達または曲の終了でラウンド終了。`,
         'A/D/J/L キー、または画面のレーンをタッチ。複数レーンの ◆ は同時押し。曲の終盤には4キー同時押しがあります。',
         'ノート中心がラインに来たら入力。パーフェクトは60 ms以内、グッドは140 ms以内。見逃しはミス+1、空打ちは+2。',
         '開始・リスタート・リプレイごとにレーンをランダム化。落下速度・密度・休符は曲の区間に合わせて変化。03:17以降はノートなし。',
-        '⏸ または ESC で一時停止。別タブへの移動や音声エンジンの停止でも一時停止。再開で音声を有効にします。リスタート時もミス上限は維持。',
+        '⏸ または ESC で一時停止。別タブへの移動や音声の停止でも一時停止。再開を押すと、3秒のカウントダウン後に曲が再開します。リスタート時もミス上限は維持。',
         '難易度選択はありません。タイミングの報告にはカウントダウン後の ISOLATION 曲時間を使用。'
     ] : [
         `Select Isolation and a miss limit of ${first}, ${second} or ${third}. The round ends at the limit or when the song finishes.`,
         'Use A/D/J/L or touch the screen lanes. ◆ notes on multiple lanes must be hit together, including all four keys near the end.',
         'Hit when the note center meets the line. Perfect is within 60 ms, Good within 140 ms. A missed note adds 1 miss. An empty hit adds 2 misses.',
         'Lanes shuffle on every start, restart and replay. Scroll speed, density and breaks follow song sections. There are no notes from 03:17 to the end.',
-        'Pause with ⏸ or ESC. Switching tabs or windows, or an interrupted audio engine, pauses play. Press Resume to enable sound again. Restart keeps the miss limit.',
+        'Pause with ⏸ or ESC. Switching tabs or windows, or an audio interruption, also pauses play. Resume starts a three-second countdown before the music continues. Restart keeps the miss limit.',
         'There is no difficulty selector. Use the ISOLATION song clock after the countdown when reporting musical timing.'
     ];
     return `<section id="song-rules" style="text-align:left;line-height:1.6;padding:12px;overflow-wrap:anywhere"><h3>${songModeTitle()} · Isolation</h3><ul>${rows.map(row=>`<li>${row}</li>`).join('')}</ul></section>`;

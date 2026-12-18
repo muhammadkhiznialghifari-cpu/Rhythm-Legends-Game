@@ -74,16 +74,26 @@ async function run(){
  await act('togglePause()');
  await wait("!game.isPaused && songAudio.state==='running' && !!songSource");
  console.log('Audio interruption pauses safely and user resume restores playback');
- await ev(`(()=>{togglePause();const resume=songAudio.resume;
+ await ev(`(()=>{togglePause();window.qaSongResume=songAudio.resume;
    songAudio.resume=()=>Promise.reject(new Error('QA resume rejection'));
-   togglePause();songAudio.resume=resume;
+   togglePause();
  })()`);
  await wait("game.isPaused && !songSource && !!document.getElementById('song-audio-status')");
+ await ev('songAudio.resume=window.qaSongResume; delete window.qaSongResume');
  await act('togglePause()');await wait("!game.isPaused && !!songSource");
  console.log('Rejected audio resume restores pause and allows retry');
  await ev('togglePause()'); const pausedSongTime = await ev('songTime()'); await delay(250);
  assert.equal(await ev('songTime()'), pausedSongTime);
- await ev('togglePause()'); await delay(100); assert.ok(await ev('songTime()') > pausedSongTime);
+ await ev(`window.dispatchEvent(new KeyboardEvent('keydown',{key:'Escape'}))`);
+ assert.equal(await ev("document.querySelector('#resume-countdown').textContent"),'3');
+ await wait("document.querySelector('#resume-countdown')?.textContent==='2'");
+ assert.equal(await ev('songTime()'),pausedSongTime);
+ await act('togglePause()');
+ assert.ok(await ev("game.isPaused && !document.querySelector('#resume-countdown') && !songSource"));
+ await act('togglePause()');
+ await wait("document.querySelector('#resume-countdown')?.textContent==='1'");
+ assert.equal(await ev('songTime()'),pausedSongTime);
+ await wait('!game.isPaused && !!songSource && songTime()>='+pausedSongTime);
  await ev('resetIngame()'); await wait('songSource && songTime()<1');
  assert.equal(await ev('game.maxMiss'),25);
  assert.notEqual(await ev('songChart.map(n=>n.key).join(\"\")'),firstLanes);
@@ -125,6 +135,14 @@ async function run(){
    if(japanese) {
      await wait("document.getElementById('song-now-playing')?.textContent.includes('ミス')");
      assert.match(await ev("document.getElementById('p1-miss-txt').textContent"),/ミス.*\/65/);
+     await send('Emulation.setDeviceMetricsOverride',{width:390,height:844,deviceScaleFactor:1,mobile:true});
+     await click('#x-btn');
+     assert.equal(await ev("document.querySelector('#menu-container .btn-blue').textContent"),'再開');
+     await act('togglePause()');
+     assert.equal(await ev("document.querySelector('#menu-container h1').textContent"),'準備');
+     assert.ok(await ev(`(()=>{const r=document.getElementById('resume-countdown').getBoundingClientRect();return r.left>=0 && r.right<=innerWidth && r.bottom<=innerHeight})()`));
+     await wait('!game.isPaused && !!songSource');
+     await send('Emulation.clearDeviceMetricsOverride');
    }
    await ev('game.miss1='+limit+'-1;checkGameOver()');
    assert.equal(await ev('game.state'),'INGAME');
@@ -183,6 +201,7 @@ async function run(){
  if(mode==='classic'){await click('#ldm-toggle-btn');await wait("!_ldmActive && !document.querySelector('#ldm-disable-loading-overlay')");}
  if(mode==='multi'){await click('#ldm-toggle-btn');await wait('_ldmActive');}
  await act("pickMode('"+mode+"')");for(const a of actions)await act(a);await act('_runPendingConfirm()');await wait("game.state==='INGAME' && document.querySelector('.note')");await ev('togglePause()');assert.equal(await ev('game.isPaused'),true);await act('togglePause()');
+ await wait('!game.isPaused');
  if(mode==='classic'){
    await ev('resetIngame()');await wait("!!document.querySelector('.note')");
    const until=Date.now()+40000;
