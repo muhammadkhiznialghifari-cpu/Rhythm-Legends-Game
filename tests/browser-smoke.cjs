@@ -165,6 +165,9 @@ async function run(){
    assert.ok(await ev("['140','25','40','65'].every(n=>document.getElementById('song-rules').innerText.includes(n))"));
    assert.ok(await ev("document.getElementById('song-rules').innerText.includes('3') && !document.getElementById('song-rules').innerText.includes('two keys together')"));
    assert.ok(await ev("document.getElementById('menu-container').innerText.includes('ESC')"));
+   const musicRule=await ev("document.getElementById('menu-container').innerText");
+   assert.ok(musicRule.includes({id:'MUSIK MODE ARKADE',en:'ARCADE MODE MUSIC',ja:'アーケードモードのBGM'}[lang]));
+   assert.ok(musicRule.includes({id:'muncul acak',en:'appear randomly',ja:'ランダム'}[lang]));
  }
  for(const [width,height] of [[320,568],[390,844],[768,1024],[844,390],[1366,768]]) {
    await send('Emulation.setDeviceMetricsOverride',{width,height,deviceScaleFactor:1,mobile:width<500});
