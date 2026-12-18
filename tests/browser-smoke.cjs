@@ -159,11 +159,11 @@ async function run(){
  for(const lang of ['en','ja','id']){await ev('setLanguage('+JSON.stringify(lang)+')');await wait("!!document.querySelector('.mode-entry')");}
  for(const theme of ['cyberpunk','fantasy','nebula']){await ev('applyTheme('+JSON.stringify(theme)+')');await click('#ldm-toggle-btn');await wait("!_ldmActive && document.querySelector('.nebula-cloud')");await wait("!document.querySelector('#ldm-disable-loading-overlay')");await click('#ldm-toggle-btn');assert.equal(await ev("_ldmActive && !document.querySelector('.nebula-cloud')"),true);}
  console.log('Tutorial, both boards, languages and LDM transitions across three themes passed');
- for(const name of ['hit','miss','click','finish']){
+ for(const name of ['hit','songHit','miss','click','finish']){
    const peak=await ev("(async()=>{const live=soundContext;const ctx=new OfflineAudioContext(1,22050,44100);try{soundContext=ctx;playSFX("+JSON.stringify(name)+");const rendered=await ctx.startRendering();return rendered.getChannelData(0).reduce((p,v)=>Math.max(p,Math.abs(v)),0)}finally{soundContext=live}})()");
    assert.ok(peak>0.001&&peak<0.2,name+' audio peak '+peak);
  }
- console.log('Four sound effects rendered to non-silent audio buffers');
+ console.log('Five sound effects rendered to non-silent audio buffers');
  await send('Page.reload',{ignoreCache:true});await wait("typeof game==='object' && !!document.querySelector('.mode-entry')");
  assert.equal(await ev("_ldmActive && document.getElementById('ldm-status-text').innerText==='NYALA'"),true);
  await click('#wp-startbtn');await ev('document.querySelector("[onclick=\\"closeLDMWelcomePopup()\\"]")?.click()');

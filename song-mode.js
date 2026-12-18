@@ -45,21 +45,21 @@ function renderSongRules() {
     const [first, second, third] = SONG_MISS_LIMITS;
     const rows = currentLang === 'id' ? [
         `Pilih Isolation, lalu batas miss ${first}, ${second}, atau ${third}. Ronde berakhir saat batas tercapai atau lagu selesai.`,
-        'Tekan A/D/J/L di keyboard, atau sentuh jalur di layar. Note ◆ pada dua jalur harus ditekan bersamaan.',
+        'Tekan A/D/J/L di keyboard, atau sentuh jalur di layar. Note ◆ pada beberapa jalur harus ditekan bersamaan, termasuk empat tombol A/D/J/L di akhir lagu.',
         'Tekan saat pusat note menyentuh garis. Perfect sampai 60 ms, Good sampai 140 ms. Note terlewat menambah 1 miss. Menekan tanpa note yang bisa dinilai menambah 2 miss.',
         'Jalur note diacak setiap mulai, restart, dan replay. Kecepatan jatuh, kepadatan dan jeda mengikuti bagian lagu. Tidak ada note pada 03:17 sampai lagu selesai.',
         'Pause lewat tombol ⏸ atau ESC. Pindah tab atau jendela, atau mesin audio yang terhenti, menjeda permainan. Tekan Lanjut untuk mengaktifkan audio lagi. Restart mempertahankan batas miss.',
         'Song Mode belum memiliki pilihan difficulty. Untuk memberi catatan beat, gunakan waktu lagu pada indikator ISOLATION setelah hitungan mundur.'
     ] : currentLang === 'ja' ? [
         `Isolation を選び、ミス上限を ${SONG_MISS_LIMITS.join('・')} から選択。上限到達または曲の終了でラウンド終了。`,
-        'A/D/J/L キー、または画面のレーンをタッチ。2 レーンの ◆ は同時押し。',
+        'A/D/J/L キー、または画面のレーンをタッチ。複数レーンの ◆ は同時押し。曲の終盤には4キー同時押しがあります。',
         'ノート中心がラインに来たら入力。パーフェクトは60 ms以内、グッドは140 ms以内。見逃しはミス+1、空打ちは+2。',
         '開始・リスタート・リプレイごとにレーンをランダム化。落下速度・密度・休符は曲の区間に合わせて変化。03:17以降はノートなし。',
         '⏸ または ESC で一時停止。別タブへの移動や音声エンジンの停止でも一時停止。再開で音声を有効にします。リスタート時もミス上限は維持。',
         '難易度選択はありません。タイミングの報告にはカウントダウン後の ISOLATION 曲時間を使用。'
     ] : [
         `Select Isolation and a miss limit of ${first}, ${second} or ${third}. The round ends at the limit or when the song finishes.`,
-        'Use A/D/J/L or touch the screen lanes. Two ◆ notes must be hit together.',
+        'Use A/D/J/L or touch the screen lanes. ◆ notes on multiple lanes must be hit together, including all four keys near the end.',
         'Hit when the note center meets the line. Perfect is within 60 ms, Good within 140 ms. A missed note adds 1 miss. An empty hit adds 2 misses.',
         'Lanes shuffle on every start, restart and replay. Scroll speed, density and breaks follow song sections. There are no notes from 03:17 to the end.',
         'Pause with ⏸ or ESC. Switching tabs or windows, or an interrupted audio engine, pauses play. Press Resume to enable sound again. Restart keeps the miss limit.',
@@ -76,6 +76,7 @@ function showSongSetup() {
 }
 function randomizeSongLanes(chart) {
     const usedAt = new Map(), result = [];
+    let previousKeys = new Set();
     for (let index=0; index<chart.length;) {
         const group=[];
         const time=chart[index].time;
@@ -84,11 +85,15 @@ function randomizeSongLanes(chart) {
         for (let i=keys.length-1;i>0;i--) {
             const j=Math.floor(Math.random()*(i+1));[keys[i],keys[j]]=[keys[j],keys[i]];
         }
-        keys.sort((a,b)=>Number(time-(usedAt.get(a)??-1)<0.299)-Number(time-(usedAt.get(b)??-1)<0.299));
+        keys.sort((a,b)=>{
+            const recent = key => Number(time - (usedAt.get(key) ?? -1) < 0.299);
+            return recent(a) - recent(b) || Number(previousKeys.has(a)) - Number(previousKeys.has(b));
+        });
         group.forEach((entry,i)=>{
             const key=keys[i];usedAt.set(key,time);
             result.push({...entry,key,color:songLaneColors[key],pattern:group.length>1?'chord':'tap'});
         });
+        previousKeys = new Set(keys.slice(0,group.length));
     }
     return result;
 }
@@ -119,7 +124,7 @@ function makeSongChart() {
         const tick=Math.floor(time/0.3);
         // Medium sections retain the main pulse with one extra pickup per
         // eight slots. Fast sections keep their existing beat times and rests.
-        if(section.speed==='medium' && tick%2!==0 && tick%8!==1) continue;
+        if(section.speed==='medium' && tick%4===3) continue;
         const minimum=section===lastSection && section.speed!=='medium' ? section.spacing : 0.3;
         if(time-last<minimum-0.025) continue;
         const note={time,scroll:songScrollAt(time),key:'A',color:songLaneColors.A,pattern:'tap'};
@@ -128,6 +133,10 @@ function makeSongChart() {
             note.pattern='chord';
             result.push({...note,key:'J',color:songLaneColors.J});
             lastChord=time;
+        }
+        if (time >= 196.5 && time < 196.8) {
+            note.pattern = 'chord';
+            for (const key of ['D','J','L']) result.push({...note,key,color:songLaneColors[key]});
         }
         last=time;lastSection=section;
     }
@@ -286,7 +295,7 @@ function hitSongNote(key) {
         recordPlayerHit('p1', perfect ? 'perfect' : 'good', perfect ? 1000 : 500);
         const lane=closest.node.parentElement;
         lane.classList.add('hit-flash');setTimeout(()=>lane.classList.remove('hit-flash'),100);
-        showFeedback(perfect ? 'PERFECT' : 'GOOD');
+        showFeedback(perfect ? 'PERFECT' : 'GOOD', 'songHit');
         closest.node.remove();
     } else {
         // An input just after expiry may arrive before or after the miss frame.

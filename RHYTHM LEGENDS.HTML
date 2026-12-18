@@ -10589,6 +10589,7 @@ body.ldm-on .note.note-cosmic {
 
         const soundEffects = {
             hit:    [760, 1040, 0.075, 'sine'],
+            songHit: [920, 640, 0.045, 'triangle'],
             miss:   [185, 72, 0.14, 'triangle'],
             click:  [510, 400, 0.045, 'sine'],
             finish: [523, 1046, 0.28, 'triangle']
@@ -16338,13 +16339,9 @@ body.ldm-on .note.note-cosmic {
             const available = keys.filter(k => !laneCooldowns[k] || (now - laneCooldowns[k]) >= cooldown);
             if (available.length === 0) {
                 // All lanes on cooldown: pick the one with oldest cooldown
-                let oldest = keys[0];
-                let oldestTime = laneCooldowns[keys[0]] || 0;
-                keys.forEach(k => {
-                    const t = laneCooldowns[k] || 0;
-                    if (t < oldestTime) { oldestTime = t; oldest = k; }
-                });
-                return oldest;
+                const oldestTime = Math.min(...keys.map(k => laneCooldowns[k] || 0));
+                const oldestKeys = keys.filter(k => (laneCooldowns[k] || 0) === oldestTime);
+                return oldestKeys[Math.floor(Math.random() * oldestKeys.length)];
             }
             return available[Math.floor(Math.random() * available.length)];
         }
@@ -16702,7 +16699,7 @@ body.ldm-on .note.note-cosmic {
             }
         }
 
-        function showFeedback(txtKey) {
+        function showFeedback(txtKey, soundName) {
             const f = document.getElementById('word-feedback');
             const t = _t();
             const feedbackKeyMap = {
@@ -16738,7 +16735,7 @@ body.ldm-on .note.note-cosmic {
                 f.style.animation = 'none';
                 f.offsetHeight;
                 f.style.animation = 'feedbackPop 0.4s ease-out forwards';
-                if (txtKey !== 'MISS' && txtKey !== 'GHOST HIT') playSFX('hit');
+                if (txtKey !== 'MISS' && txtKey !== 'GHOST HIT') playSFX(soundName || 'hit');
                 else playSFX('miss');
                 return;
             }
@@ -16795,7 +16792,7 @@ body.ldm-on .note.note-cosmic {
                 : 'feedbackPop 0.5s cubic-bezier(0.175, 0.885, 0.32, 1.275) forwards';
 
             if(txtKey !== 'MISS' && txtKey !== 'GHOST HIT') {
-                playSFX('hit');
+                playSFX(soundName || 'hit');
                 const energy = _cachedEnergy;
                 if (energy < 2.0) {
                     const scaleAmt = energy > 1.8 ? 1.005 : energy > 1.3 ? 1.01 : 1.02;
@@ -18062,7 +18059,7 @@ body.ldm-on .note.note-cosmic {
     </script>
     <link rel="stylesheet" href="song-mode.css?v=5">
     <link rel="stylesheet" href="responsive-game.css?v=2">
-    <script src="song-mode.js?v=9"></script>
+    <script src="song-mode.js?v=10"></script>
 </body>
 </html>
 

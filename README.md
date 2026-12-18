@@ -25,7 +25,7 @@ Then open http://127.0.0.1:8000/.
 ## Included files
 
 - `RHYTHM LEGENDS.HTML` contains the game.
-- `song-mode.js` plays Isolation with 581 chart events (A/D/J/L). Slow sections use more single notes, medium sections have extra pickups, and fast sections have two-key accents. Lanes are randomized each round. Choose a miss limit of 25, 40 or 65. An interrupted audio engine pauses gameplay. Song Mode has no difficulty selector or timing slider. Use the local server or GitHub Pages to load audio.
+- `song-mode.js` plays Isolation with 599 chart events (A/D/J/L). Medium sections have extra pickups and the last accent uses all four keys. Lanes are randomized each round. Choose a miss limit of 25, 40 or 65. An interrupted audio engine pauses gameplay. Song Mode has no difficulty selector or timing slider. Use the local server or GitHub Pages to load audio.
 - `PETA_ISOLATION.md` records the applied sections, note counts and implementation choices.
 - `RENCANA_LAGU_DAN_IKON.md` records future song work and icon analysis. No icon redesign has been implemented.
 - `PANDUAN_PENILAIAN_ISOLATION.md` provides a timestamp worksheet for manual speed, density and musical timing feedback.

@@ -44,6 +44,8 @@ test('Slow sections have more notes without changing the other sections or the o
     const speeds=Array.from(run('ISOLATION_SEGMENTS.map(s=>s.speed)'));
     counts.forEach((count,i)=>{
         if(speeds[i]==='slow' && old[i]>0)assert.ok(count>=old[i]*1.5,'more notes in section '+i);
+        else if(speeds[i]==='medium')assert.ok(count>old[i]);
+        else if(i===12)assert.ok(count>old[i]);
         else assert.equal(count,old[i]);
     });
     assert.equal(run(`(()=>{const c=randomizeSongLanes(makeSongChart()),last=new Map();for(const n of c){
@@ -56,6 +58,10 @@ test('Random lanes preserve timestamps, spacing metadata, and distinct chord lan
         return a.length===b.length && b.every((n,i)=>n.time===a[i].time && n.scroll===a[i].scroll && songLaneColors[n.key]===n.color) &&
             b.every((n,i)=>!i || n.time!==b[i-1].time || n.key!==b[i-1].key);
     })()`),true);
+});
+test('The final accent uses all four lanes before the silent outro',()=>{
+    const run=engine();
+    assert.deepEqual(Array.from(run(`randomizeSongLanes(makeSongChart()).filter(n=>n.time===196.505).map(n=>n.key).sort()`)),['A','D','J','L']);
 });
 test('Every chart event can score Perfect through a full simulated song with all speed changes',()=>{
     const run=engine();
