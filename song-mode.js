@@ -48,21 +48,24 @@ function renderSongRules() {
     const [first, second, third] = SONG_MISS_LIMITS;
     const rows = currentLang === 'id' ? [
         `Isolation punya 850 note. Pilih batas miss ${first}, ${second}, atau ${third}. Ronde berakhir saat batas tercapai atau lagu selesai.`,
-        'Tekan A/D/J/L di keyboard, atau sentuh jalur di layar. Note ◆ pada beberapa jalur harus ditekan bersamaan, termasuk empat tombol A/D/J/L di akhir lagu.',
+        `Tekan ${keybinds[4].join('/')} di keyboard, atau sentuh jalur di layar. Note ◆ pada beberapa jalur harus ditekan bersamaan, termasuk keempat tombol di akhir lagu.`,
+        'Note panjang ▰ ditekan saat kepalanya sampai di garis, ditahan sampai ujung, lalu dilepas. Lepas terlalu awal atau jeda di tengah hold dihitung miss. Tombol bisa diatur di menu Atur Tombol.',
         'Tekan saat pusat note menyentuh garis. Perfect sampai 60 ms, Good sampai 140 ms. Note terlewat menambah 1 miss. Menekan tanpa note yang bisa dinilai menambah 2 miss.',
         'Jalur note diacak setiap mulai, restart, dan replay. Kecepatan jatuh, kepadatan dan jeda mengikuti bagian lagu. Tidak ada note pada 03:17 sampai lagu selesai.',
         'Jeda lewat tombol ⏸ atau ESC. Pindah tab, pindah jendela, atau audio terhenti juga menjeda permainan. Lanjutkan memulai hitung mundur 3 detik dengan arena tetap terlihat. ESC atau Tetap Jeda membatalkannya. Restart mempertahankan batas miss.',
         'Song Mode belum memiliki pilihan difficulty. Untuk memberi catatan beat, gunakan waktu lagu pada indikator ISOLATION setelah hitungan mundur.'
     ] : currentLang === 'ja' ? [
         `Isolation は850ノート。ミス上限を ${SONG_MISS_LIMITS.join('・')} から選択。上限到達または曲の終了でラウンド終了。`,
-        'A/D/J/L キー、または画面のレーンをタッチ。複数レーンの ◆ は同時押し。曲の終盤には4キー同時押しがあります。',
+        `${keybinds[4].join('/')} キー、または画面のレーンをタッチ。複数レーンの ◆ は同時押し。曲の終盤には4キー同時押しがあります。`,
+        '長押しノート ▰ は始点で押し、終点まで押し続けてから離します。早く離すか、長押し中に一時停止するとミスになります。キー設定で操作キーを変更できます。',
         'ノート中心がラインに来たら入力。パーフェクトは60 ms以内、グッドは140 ms以内。見逃しはミス+1、空打ちは+2。',
         '開始・リスタート・リプレイごとにレーンをランダム化。落下速度・密度・休符は曲の区間に合わせて変化。03:17以降はノートなし。',
         '⏸ または ESC で一時停止。別タブへの移動や音声の停止でも一時停止。再開を押すとレーンが見える状態で3秒カウントします。ESCまたは一時停止に戻るで取り消せます。リスタート時もミス上限は維持。',
         '難易度選択はありません。タイミングの報告にはカウントダウン後の ISOLATION 曲時間を使用。'
     ] : [
         `Isolation has 850 notes. Choose a miss limit of ${first}, ${second} or ${third}. The round ends at the limit or when the song finishes.`,
-        'Use A/D/J/L or touch the screen lanes. ◆ notes on multiple lanes must be hit together, including all four keys near the end.',
+        `Use ${keybinds[4].join('/')} or touch the screen lanes. ◆ notes on multiple lanes must be hit together, including all four keys near the end.`,
+        'Press a long ▰ note at its head, hold until its tail, then release. Releasing early or pausing mid-hold counts as a miss. Change keys in Key Settings.',
         'Hit when the note center meets the line. Perfect is within 60 ms, Good within 140 ms. A missed note adds 1 miss. An empty hit adds 2 misses.',
         'Lanes shuffle on every start, restart and replay. Scroll speed, density and breaks follow song sections. There are no notes from 03:17 to the end.',
         'Pause with ⏸ or ESC. Switching tabs or windows, or an audio interruption, also pauses play. Resume starts a three-second countdown with the playfield visible. ESC or Stay Paused cancels it. Restart keeps the miss limit.',
@@ -72,7 +75,7 @@ function renderSongRules() {
 }
 function showSongSetup() {
     const id = currentLang === 'id', ja = currentLang === 'ja';
-    showMenu(`<h1>♫ ${songModeTitle()}</h1><h2>Isolation</h2><p>A D J L · 3:19</p>
+    showMenu(`<h1>♫ ${songModeTitle()}</h1><h2>Isolation</h2><p>${keybinds[4].join(' ')} · 3:19</p>
         <p>${ja?'ラインにノートの中心を合わせよう':id?'Tekan saat tengah note menyentuh garis.':'Hit when the note center meets the line.'}</p>
         <p>${ja?'色はレーンを示します。◆ は複数キーの同時押し。':id?'Warna menunjukkan jalur. ◆ berarti beberapa tombol bersamaan.':'Colors show lanes. ◆ means press multiple keys together.'}</p>
         <button class="btn btn-blue" onclick="prepareSong()">${ja?'Isolation を選択':id?'PILIH ISOLATION':'SELECT ISOLATION'}</button><p id="song-status" role="status"></p>`);
@@ -93,8 +96,8 @@ function randomizeSongLanes(chart) {
             return recent(a) - recent(b) || Number(previousKeys.has(a)) - Number(previousKeys.has(b));
         });
         group.forEach((entry,i)=>{
-            const key=keys[i];usedAt.set(key,time);
-            result.push({...entry,key,color:songLaneColors[key],pattern:group.length>1?'chord':'tap'});
+            const key=keys[i];usedAt.set(key,entry.endTime ?? time);
+            result.push({...entry,key,color:songLaneColors[key],pattern:entry.pattern==='hold'?'hold':group.length>1?'chord':'tap'});
         });
         previousKeys = new Set(keys.slice(0,group.length));
     }
@@ -155,6 +158,17 @@ function makeSongChart() {
         });
     }
     result.sort((a,b) => a.time - b.time);
+    const holdSections = [0, 1, 3, 4, 8, 10, 12];
+    for (const index of holdSections) {
+        const section = ISOLATION_SEGMENTS[index];
+        const candidates = result.filter(note => note.time >= section.start + 0.5 && note.time < section.end - 0.9)
+            .filter((note, index, notes) => index === 0 || note.time !== notes[index - 1].time);
+        for (let i = 0; i < Math.min(2, candidates.length); i++) {
+            const note = candidates[Math.floor((i + 1) * candidates.length / 3)];
+            note.pattern = 'hold';
+            note.endTime = note.time + 0.6;
+        }
+    }
     return result;
 }
 async function prepareSong() {
@@ -241,8 +255,9 @@ function startSongPlayback() {
                 node.className = `note song-note song-note-${entry.pattern}`;
                 node.dataset.pattern = entry.pattern;
                 node.dataset.key = entry.key;
-                node.textContent=entry.pattern==='chord'?'◆':entry.key;
+                node.textContent=entry.pattern==='chord'?'◆':entry.pattern==='hold'?'▰':entry.key;
                 node.style.cssText = `top:0;background:${entry.color};color:${entry.color};`;
+                if (entry.pattern === 'hold') node.style.setProperty('--hold-height', `${(songScrollAt(entry.endTime)-entry.scroll)*(target+50)}px`);
                 document.getElementById('l-' + entry.key).appendChild(node);
                 songActive.push({...entry, time: entry.time + songLead + songDelay, node});
             }
@@ -252,6 +267,12 @@ function startSongPlayback() {
                 const delta = entry.time - now;
                 entry.node.laneTop = target - (entry.scroll-scrollNow) * (target + 50);
                 entry.node.style.transform = `translateY(${entry.node.laneTop}px) translateY(-50%)`;
+                if (entry.holding) {
+                    entry.node.style.transform = `translateY(${target}px) translateY(-50%)`;
+                    entry.node.style.setProperty('--hold-height', `${Math.max(0, songScrollAt(entry.endTime) - scrollNow) * (target + 50)}px`);
+                    if (now >= entry.endTime + songLead + songDelay) finishSongHold(entry.key);
+                    return entry.node.isConnected;
+                }
                 if (delta < -0.140000001) {
                     lastSongMiss.set(entry.key, entry.time);
                     entry.node.remove();
@@ -306,6 +327,11 @@ function hitSongNote(key) {
     const closest = songActive.filter(x => x.key === key && x.node.isConnected).sort((a,b) => Math.abs(a.time-now)-Math.abs(b.time-now))[0];
     const delta = closest ? Math.abs(closest.time - now) : Infinity;
     if (delta <= 0.140000001) {
+        if (closest.pattern === 'hold') {
+            closest.holding = true;
+            closest.node.classList.add('hold-active');
+            return;
+        }
         const perfect = delta <= 0.060000001;
         recordPlayerHit('p1', perfect ? 'perfect' : 'good', perfect ? 1000 : 500);
         const lane=closest.node.parentElement;
@@ -318,5 +344,19 @@ function hitSongNote(key) {
         if (missedAt != null && now - missedAt <= 0.2) return;
         applyGhostHitPenalty(key);
     }
+    updateHUD();
+}
+function finishSongHold(key) {
+    const hold = songActive.find(entry => entry.key === key && entry.holding && entry.node.isConnected);
+    if (!hold) return;
+    const delta = songTime() - (hold.endTime + songLead + songDelay);
+    if (delta < -0.14) {
+        recordPlayerMiss('p1', 1);
+        showFeedback('MISS');
+    } else {
+        recordPlayerHit('p1', Math.abs(delta) <= 0.06 ? 'perfect' : 'good', Math.abs(delta) <= 0.06 ? 1500 : 750);
+        showFeedback(Math.abs(delta) <= 0.06 ? 'PERFECT' : 'GOOD', 'songHit');
+    }
+    hold.node.remove();
     updateHUD();
 }

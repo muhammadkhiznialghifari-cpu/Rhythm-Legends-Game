@@ -9308,6 +9308,7 @@ body.ldm-on .note.note-cosmic {
                     * OVERCLOCK: 4 tombol wajib, pilih 5 atau 10 menit, lalu tempo terus naik.<br>
                     * MULTIPLAYER: Bersaing untuk skor tertinggi. Pilih batas miss sebelum mulai.<br>
                     <!-- rules-section -->* <b>MUSIK MODE ARKADE:</b> Classic, Ranked, Survival, Overclock, dan Multiplayer masing-masing punya musik latar berbeda yang berulang selama ronde.<br>
+                    * <b>KONTROL & NOTE PANJANG:</b> Atur tombol untuk 2, 3, atau 4 jalur di menu Atur Tombol. Note panjang ditahan sampai ujungnya; melepas terlalu awal dihitung miss.<br>
                     * Musik ikut jeda dan lanjut setelah hitung mundur 3 detik. Saat restart, musik mulai dari awal. Saat keluar atau ronde selesai, musik berhenti.<br>
                     * Note pada lima mode tersebut muncul acak, sehingga ketukannya tidak selalu mengikuti musik. Di Song Mode, waktu note mengikuti chart lagu Isolation.<br>
                     <!-- rules-section -->* <b>SIMULASI GACHA:</b> Menampilkan hasil item acak dan catatan saldo simulasi. Angka Rp di sini hanya bagian dari permainan, bukan uang sungguhan.<br>
@@ -9480,6 +9481,7 @@ body.ldm-on .note.note-cosmic {
                     * OVERCLOCK: Fixed 4 keys, choose 5 or 10 minutes, then speed keeps ramping.<br>
                     * MULTIPLAYER: Compete for the highest score. Choose miss limit before starting.<br>
                     <!-- rules-section -->* <b>ARCADE MODE MUSIC:</b> Classic, Ranked, Survival, Overclock, and Multiplayer each have a different looping background track.<br>
+                    * <b>KEYS & LONG NOTES:</b> Choose keys for 2, 3, or 4 lanes in Key Settings. Hold long notes to their tail; an early release counts as a miss.<br>
                     * Music pauses with the game and resumes after the 3-second countdown. Restart begins the track again. Leaving or finishing a round stops it.<br>
                     * Notes in these five modes appear randomly, so they do not always match the music beat. In Song Mode, note times follow the Isolation song chart.<br>
                     <!-- rules-section -->* <b>GACHA GAMES:</b> Shows random item results and a simulated balance. The Rp figures are part of the game, not real money.<br>
@@ -9654,6 +9656,7 @@ body.ldm-on .note.note-cosmic {
                     * OVERCLOCK: 4キー固定、5分か10分、加速し続ける。<br>
                     * MULTIPLAYER: 2人でスコアを競います。開始前にミス上限を選択。<br>
                     <!-- rules-section -->* <b>アーケードモードのBGM:</b> クラシック・ランク・サバイバル・オーバークロック・マルチプレイヤーには、それぞれ異なるループ曲があります。<br>
+                    * <b>キー設定と長押しノート:</b> キー設定で2・3・4レーンのキーを変更できます。長押しノートは終点まで押し続けます。早く離すとミスになります。<br>
                     * BGMはゲームと一緒に一時停止し、3秒のカウントダウン後に再開します。リスタート時は曲の最初から、退出・ラウンド終了時は停止します。<br>
                     * この5モードのノート位置と出現はランダムで、曲の拍と常に一致するわけではありません。楽曲モードのノート時刻はIsolationの譜面に沿います。<br>
                     <!-- rules-section -->* <b>ガチャゲーム:</b> ランダムなアイテム結果とゲーム内の仮想収支を表示します。Rpの数字は実際のお金ではありません。<br>
@@ -10743,6 +10746,74 @@ body.ldm-on .note.note-cosmic {
             completedDiffs: [],
         };
 
+        const DEFAULT_KEYBINDS = { 2: ['A', 'L'], 3: ['A', 'D', 'L'], 4: ['A', 'D', 'J', 'L'] };
+        function readKeybinds() {
+            try {
+                const saved = JSON.parse(localStorage.getItem('rl_keybinds') || '{}');
+                return Object.fromEntries([2, 3, 4].map(count => {
+                    const keys = saved[count];
+                    const valid = Array.isArray(keys) && keys.length === count &&
+                        keys.every(key => typeof key === 'string' && /^[A-Z0-9]$/.test(key)) &&
+                        new Set(keys).size === count;
+                    return [count, valid ? keys : [...DEFAULT_KEYBINDS[count]]];
+                }));
+            } catch { return structuredClone(DEFAULT_KEYBINDS); }
+        }
+        let keybinds = readKeybinds();
+        let keybindCapture = null;
+        function getActiveLaneKeys() {
+            return game.mode === 'multi' ? ['A', 'D'] :
+                game.lanes === 2 ? ['A', 'L'] : game.lanes === 3 ? ['A', 'D', 'L'] : ['A', 'D', 'J', 'L'];
+        }
+        function getBoundLane(key) {
+            if (game.mode === 'multi' && (key === 'ArrowLeft' || key === 'ArrowRight')) return key;
+            const count = game.mode === 'multi' ? 2 : game.lanes;
+            const index = keybinds[count]?.indexOf(key) ?? -1;
+            return index < 0 ? null : getActiveLaneKeys()[index];
+        }
+        function keybindLabel(lane) {
+            const count = game.mode === 'multi' ? 2 : game.lanes;
+            return keybinds[count]?.[getActiveLaneKeys().indexOf(lane)] || lane;
+        }
+        function showKeybindSettings(count = 4) {
+            const lang = currentLang;
+            const title = lang === 'ja' ? 'キー設定' : lang === 'id' ? 'PENGATURAN TOMBOL' : 'KEY SETTINGS';
+            const hint = lang === 'ja' ? 'レーンを選んで英字か数字を押してください。対戦の2人目は矢印キーを使います。' : lang === 'id' ? 'Pilih jalur, lalu tekan huruf atau angka. Pemain kedua dalam duel memakai tombol panah.' : 'Choose a lane, then press a letter or number. Player two in duels uses arrow keys.';
+            const keys = count === 2 ? ['A', 'L'] : count === 3 ? ['A', 'D', 'L'] : ['A', 'D', 'J', 'L'];
+            showMenu(`<h2>${title}</h2><p>${hint}</p>
+                <div style="display:flex;gap:8px;justify-content:center;flex-wrap:wrap">${[2,3,4].map(n => `<button class="btn btn-blue" onclick="showKeybindSettings(${n})">${n} ${lang === 'id' ? 'TOMBOL' : lang === 'ja' ? 'キー' : 'KEYS'}</button>`).join('')}</div>
+                <div class="rules-grid">${keys.map((key, index) => `<button class="btn btn-purple" onclick="captureKeybind(${count},${index})">${key} → ${keybinds[count][index]}</button>`).join('')}</div>
+                <p id="keybind-status" role="status"></p>
+                <button class="btn btn-gold" onclick="resetKeybinds(${count})">${lang === 'ja' ? '初期設定' : lang === 'id' ? 'KEMBALIKAN BAWAAN' : 'RESET DEFAULT'}</button>`);
+        }
+        function captureKeybind(count, index) {
+            keybindCapture = { count, index };
+            document.getElementById('keybind-status').textContent = currentLang === 'ja' ? 'キーを押してください…' : currentLang === 'id' ? 'Tekan tombol sekarang…' : 'Press a key now…';
+        }
+        function resetKeybinds(count) {
+            keybindCapture = null;
+            keybinds[count] = [...DEFAULT_KEYBINDS[count]];
+            localStorage.setItem('rl_keybinds', JSON.stringify(keybinds));
+            showKeybindSettings(count);
+        }
+        window.addEventListener('keydown', event => {
+            if (!keybindCapture) return;
+            event.preventDefault();
+            event.stopImmediatePropagation();
+            const key = event.key.toUpperCase();
+            if (event.key === 'Escape') { const count = keybindCapture.count; keybindCapture = null; showKeybindSettings(count); return; }
+            if (!/^[A-Z0-9]$/.test(key) || event.repeat) return;
+            const { count, index } = keybindCapture;
+            if (keybinds[count].includes(key)) {
+                document.getElementById('keybind-status').textContent = currentLang === 'ja' ? '使用中のキーです。' : currentLang === 'id' ? 'Tombol itu sudah dipakai.' : 'That key is already in use.';
+                return;
+            }
+            keybinds[count][index] = key;
+            localStorage.setItem('rl_keybinds', JSON.stringify(keybinds));
+            keybindCapture = null;
+            showKeybindSettings(count);
+        }, true);
+
         // RANKS: WARRIOR → ELITE → MASTER → GRANDMASTER → EPIC → LEGEND → MYTHIC → IMMORTAL
         // Stars needed: WARRIOR=3, ELITE=3, MASTER=4, GRANDMASTER=5, EPIC=6, LEGEND=8, MYTHIC=10, IMMORTAL=∞
         // IMMORTAL: infinite POIN system (not stars), 5 poin per ranked win
@@ -11271,7 +11342,7 @@ body.ldm-on .note.note-cosmic {
             return [
                 { count: 2, label: currentLang === 'id' ? '2 TOMBOL (A, L)' : '2 KEYS (A, L)' },
                 { count: 3, label: currentLang === 'id' ? '3 TOMBOL (A, D, L)' : '3 KEYS (A, D, L)' },
-                { count: 4, label: currentLang === 'id' ? '4 TOMBOL (A, D, J, L)' : '4 KEYS (A, D, J, L)' }
+                { count: 4, label: `${currentLang === 'id' ? '4 TOMBOL' : currentLang === 'ja' ? '4キー' : '4 KEYS'} (${keybinds[4].join(', ')})` }
             ];
         }
 
@@ -12231,7 +12302,7 @@ body.ldm-on .note.note-cosmic {
                         <div class="mode-setup-grid">
                             <div class="mode-setup-card">
                                 <div class="mode-setup-label">${t.fixedKeys}</div>
-                                <div class="mode-setup-value">A / D / J / L</div>
+                                <div class="mode-setup-value">${keybinds[4].join(' / ')}</div>
                             </div>
                             <div class="mode-setup-card">
                                 <div class="mode-setup-label">${t.speedFlow}</div>
@@ -14160,6 +14231,7 @@ body.ldm-on .note.note-cosmic {
         }
 
         function showMenu(htmlContent, saveToStack = true) {
+            keybindCapture = null;
             playSFX('click');
             const container = document.getElementById('menu-container');
             const oldMini = container.querySelector('#spamCoin') ? 'spam' : container.querySelector('#gachaLogs') ? 'gacha' : null;
@@ -15276,6 +15348,7 @@ body.ldm-on .note.note-cosmic {
                 </div>
 
                 <div style="display:flex;gap:8px;flex-wrap:wrap;justify-content:center">
+                    <button class="btn btn-blue" onclick="showKeybindSettings()">${currentLang === 'ja' ? 'キー設定' : currentLang === 'id' ? 'ATUR TOMBOL' : 'KEY SETTINGS'}</button>
                     <button class="btn btn-blue" onclick="showTutorial()">${currentLang === 'ja' ? 'チュートリアル' : 'Tutorial'}</button>
                     <button class="btn btn-purple" onclick="showLeaderboard()">${currentLang === 'ja' ? 'リーダーボード' : 'Leaderboard'}</button>
                 </div>
@@ -16156,7 +16229,7 @@ body.ldm-on .note.note-cosmic {
                         <div class="mode-setup-panel" style="border-color:rgba(0,242,255,0.3);">
                             <h2 style="color:var(--neon-blue); margin-top:0;">👤 ${currentLang === 'id' ? 'PEMAIN 1' : 'PLAYER 1'}</h2>
                             <p style="font-size:0.7rem; color:rgba(255,255,255,0.5); letter-spacing:3px; margin-bottom:8px;">
-                                ${currentLang === 'id' ? 'KONTROL: A / D' : 'CONTROLS: A / D'}
+                                ${currentLang === 'id' ? 'KONTROL' : 'CONTROLS'}: ${keybinds[2].join(' / ')}
                             </p>
                             <input type="text" id="p1-name" class="input-cyber" 
                                 placeholder="${currentLang === 'id' ? 'Nama Pemain 1' : 'Player 1 Name'}"
@@ -16183,7 +16256,7 @@ body.ldm-on .note.note-cosmic {
             else {
                 const label2 = currentLang === 'id' ? '2 TOMBOL (A, L)' : '2 KEYS (A, L)';
                 const label3 = currentLang === 'id' ? '3 TOMBOL (A, D, L)' : '3 KEYS (A, D, L)';
-                const label4 = currentLang === 'id' ? '4 TOMBOL (A, D, J, L)' : '4 KEYS (A, D, J, L)';
+                const label4 = `${currentLang === 'id' ? '4 TOMBOL' : currentLang === 'ja' ? '4キー' : '4 KEYS'} (${keybinds[4].join(', ')})`;
                 showMenu(`
                     <h2 style="color:var(--neon-blue);">${t.btnCount}</h2>
                     <button class="btn btn-blue" onclick="pickDuration(2)">${label2}</button><br>
@@ -16225,7 +16298,7 @@ body.ldm-on .note.note-cosmic {
                             </div>
                             <div class="mode-setup-card">
                                 <div class="mode-setup-label">P1 KEYS</div>
-                                <div class="mode-setup-value">A / D</div>
+                                <div class="mode-setup-value">${keybinds[2].join(' / ')}</div>
                             </div>
                             <div class="mode-setup-card">
                                 <div class="mode-setup-label">P2 KEYS</div>
@@ -16345,7 +16418,7 @@ body.ldm-on .note.note-cosmic {
             const durLabel = game.duration >= 60
                 ? `${game.duration/60}${isId ? ' mnt' : ' min'}`
                 : `${game.duration}${isId ? ' dtk' : ' sec'}`;
-            const keyLabels = { 2: 'A · L', 3: 'A · D · L', 4: 'A · D · J · L' };
+            const keyLabels = { 2: keybinds[2].join(' · '), 3: keybinds[3].join(' · '), 4: keybinds[4].join(' · ') };
             showMenu(`
                 <div class="menu-eyebrow">🎮 CLASSIC · ${game.difficulty}</div>
                 <div class="mode-setup-layout">
@@ -16402,7 +16475,7 @@ body.ldm-on .note.note-cosmic {
             document.body.classList.toggle('pvp-playing', game.mode === 'multi');
             const p1Container = document.getElementById('p1-lanes');
             p1Container.innerHTML = '';
-            const keys1 = game.mode === 'multi' ? ['A', 'D'] : (game.lanes === 2 ? ['A', 'L'] : (game.lanes === 3 ? ['A', 'D', 'L'] : ['A', 'D', 'J', 'L']));
+            const keys1 = getActiveLaneKeys();
             keys1.forEach(k => p1Container.appendChild(createLaneElement(k)));
             
             if(game.mode === 'multi') {
@@ -16423,19 +16496,25 @@ body.ldm-on .note.note-cosmic {
             const l = document.createElement('div');
             l.className = 'lane';
             l.id = `l-${k}`;
-            l.innerHTML = `<div style="position:absolute; bottom:20px; width:100%; text-align:center; font-weight:900; color:rgba(0,242,255,0.3); font-size:1.2rem;">${k.replace('Arrow','')}</div>`;
+            l.innerHTML = `<div style="position:absolute; bottom:20px; width:100%; text-align:center; font-weight:900; color:rgba(0,242,255,0.3); font-size:1.2rem;">${k.startsWith('Arrow') ? k.replace('Arrow','') : keybindLabel(k)}</div>`;
             // Touch support for mobile
             l.addEventListener('touchstart', function(e) {
                 e.preventDefault();
                 if (game.state !== 'INGAME' || game.isPaused) return;
-                handleGameplayKeyDown({ key: k, preventDefault() {} });
+                handleGameplayKeyDown({ key: k, touchLane: true, preventDefault() {} });
             }, { passive: false });
             l.addEventListener('touchend', function(e) {
                 e.preventDefault();
-                if (!e.targetTouches || e.targetTouches.length === 0) game.pressedKeys.delete(k);
+                if (!e.targetTouches || e.targetTouches.length === 0) {
+                    game.pressedKeys.delete(k);
+                    if (game.mode === 'song') finishSongHold(k);
+                    else finishArcadeHold(k);
+                }
             }, { passive: false });
             l.addEventListener('touchcancel', function() {
                 game.pressedKeys.delete(k);
+                if (game.mode === 'song') finishSongHold(k);
+                else finishArcadeHold(k);
                 l.classList.remove('touch-active', 'hit-flash');
             });
             return l;
@@ -16574,6 +16653,9 @@ body.ldm-on .note.note-cosmic {
                     note2.dataset.golden = '1';
                     noteColor = '#f1c40f'; noteBorder = '1px solid #ffd86b';
                 }
+                if (!note2.dataset.ultrarare && !note2.dataset.cosmic && !note2.dataset.diamond && !note2.dataset.golden && Math.random() < 0.06) {
+                    note2.dataset.hold = '1'; note2.classList.add('arcade-hold');
+                }
                 note2.style.cssText = `top:-50px;background:${noteColor};color:${noteColor};will-change:transform;filter:none;box-shadow:none;border:${noteBorder};`;
                 note2.laneTop = -50;
                 lane.appendChild(note2);
@@ -16582,6 +16664,12 @@ body.ldm-on .note.note-cosmic {
                 function moveLDM(ts) {
                     if (!note2.parentNode || game.state !== 'INGAME' || game.sessionId !== sessionId) { note2.remove(); return; }
                     if (!game.isPaused) {
+                        if (note2.dataset.holding === '1') {
+                            note2.style.setProperty('--hold-height', `${Math.max(0, Number(note2.dataset.holdUntil) - (performance.now() - game.clockStart)) / 600 * 90}px`);
+                            if (performance.now() - game.clockStart >= Number(note2.dataset.holdUntil)) finishArcadeHold(key);
+                            note2._rafId = rafId2 = requestAnimationFrame(moveLDM);
+                            return;
+                        }
                         if (lastTime2 !== null) { const d = Math.min(ts-lastTime2,50); top2 += pxPerMs2*d; note2.laneTop = top2; note2.style.transform = `translateY(${top2+50}px)`; }
                         lastTime2 = ts;
                         if (top2 > window.innerHeight) {
@@ -16656,6 +16744,9 @@ body.ldm-on .note.note-cosmic {
 
             const note = document.createElement('div');
             note.className = isUltraRare ? 'note note-ultrarare' : (isCosmic ? 'note note-cosmic' : (isDiamond ? 'note note-diamond' : (isGolden ? 'note note-golden' : 'note')));
+            if (!isUltraRare && !isCosmic && !isDiamond && !isGolden && Math.random() < 0.06) {
+                note.dataset.hold = '1'; note.classList.add('arcade-hold');
+            }
             
             if (isUltraRare) {
                 note.style.color = '#ffffff';
@@ -16757,6 +16848,12 @@ body.ldm-on .note.note-cosmic {
                     return;
                 }
                 if (!game.isPaused) {
+                    if (note.dataset.holding === '1') {
+                        note.style.setProperty('--hold-height', `${Math.max(0, Number(note.dataset.holdUntil) - (performance.now() - game.clockStart)) / 600 * 90}px`);
+                        if (performance.now() - game.clockStart >= Number(note.dataset.holdUntil)) finishArcadeHold(key);
+                        note._rafId = rafId = requestAnimationFrame(moveNote);
+                        return;
+                    }
                     if (lastTime !== null) {
                         const delta = Math.min(timestamp - lastTime, 50); // cap at 50ms to avoid jumps
                         top += pxPerMs * delta;
@@ -17734,7 +17831,7 @@ body.ldm-on .note.note-cosmic {
                 return;
             }
 
-            const actualKey = e.key.length === 1 ? key : e.key;
+            const actualKey = e.touchLane ? e.key : getBoundLane(e.key.length === 1 ? key : e.key);
             if (game.state !== 'INGAME' || e.isComposing || e.ctrlKey || e.altKey || e.metaKey) return;
             if (e.target && (e.target.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName))) return;
             const lane = document.getElementById(`l-${actualKey}`);
@@ -17761,6 +17858,7 @@ body.ldm-on .note.note-cosmic {
                     setTimeout(() => lane.classList.remove('hit-flash'), 100);
 
                     if (dist < 60) {
+                        if (n.dataset.hold === '1') { startArcadeHold(n); return; }
                         const multiplier = getPlayerMultiplier(player);
                         const isUltraRare = n.dataset.ultrarare === '1';
                         const isCosmic  = n.dataset.cosmic  === '1';
@@ -17772,6 +17870,7 @@ body.ldm-on .note.note-cosmic {
                         showFeedback(isUltraRare ? 'PERFECT_ULTRARARE' : (isCosmic ? 'PERFECT_COSMIC' : (isDiamond ? 'PERFECT_DIAMOND' : (isGolden ? 'PERFECT_GOLD' : 'PERFECT'))));
                         n.remove();
                     } else if (dist < 110) {
+                        if (n.dataset.hold === '1') { startArcadeHold(n); return; }
                         const multiplier = getPlayerMultiplier(player);
                         // GOOD on special notes: no bonus, just base 500pts
                         // Special notes require PERFECT to get bonus
@@ -17794,9 +17893,35 @@ body.ldm-on .note.note-cosmic {
 
         window.addEventListener('keyup', (e) => {
             const key = e.key.toUpperCase();
-            const actualKey = e.key.length === 1 ? key : e.key;
+            const actualKey = getBoundLane(e.key.length === 1 ? key : e.key);
             game.pressedKeys.delete(actualKey);
+            if (game.mode === 'song' && actualKey) finishSongHold(actualKey);
+            else if (actualKey) finishArcadeHold(actualKey);
         });
+
+        function startArcadeHold(note) {
+            note.dataset.holding = '1';
+            note.dataset.holdUntil = String(performance.now() - game.clockStart + 600);
+            note.classList.add('hold-active');
+        }
+        function finishArcadeHold(key) {
+            if (game.state !== 'INGAME' || game.isPaused) return;
+            const lane = document.getElementById(`l-${key}`);
+            const note = [...(lane?.getElementsByClassName('note') || [])].find(n => n.dataset.holding === '1');
+            if (!note) return;
+            const player = key.startsWith('Arrow') ? 'p2' : 'p1';
+            const remaining = Number(note.dataset.holdUntil) - (performance.now() - game.clockStart);
+            if (remaining > 140) {
+                recordPlayerMiss(player, 1);
+                showFeedback('MISS');
+            } else {
+                recordPlayerHit(player, Math.abs(remaining) <= 60 ? 'perfect' : 'good', Math.abs(remaining) <= 60 ? 1500 : 750);
+                showFeedback(Math.abs(remaining) <= 60 ? 'PERFECT' : 'GOOD');
+            }
+            note.remove();
+            _scheduleHUDUpdate();
+            checkGameOver();
+        }
 
         window.addEventListener('blur', pauseForLostFocus);
         document.addEventListener('visibilitychange', () => {
@@ -17804,6 +17929,22 @@ body.ldm-on .note.note-cosmic {
         });
 
         function clearGameplayInput() {
+            if (game.state === 'INGAME' && !game.isPaused) {
+                if (game.mode === 'song' && typeof songActive !== 'undefined') {
+                    for (const entry of songActive) {
+                        if (entry.holding && entry.node.isConnected) {
+                            entry.node.remove();
+                            recordPlayerMiss('p1', 1);
+                        }
+                    }
+                } else {
+                    document.querySelectorAll('.note').forEach(note => {
+                        if (note.dataset.holding !== '1') return;
+                        recordPlayerMiss(note.parentElement.id.startsWith('l-Arrow') ? 'p2' : 'p1', 1);
+                        note.remove();
+                    });
+                }
+            }
             game.pressedKeys.clear();
             document.querySelectorAll('.lane').forEach(lane => lane.classList.remove('touch-active', 'hit-flash', 'miss-flash'));
         }
@@ -17934,9 +18075,9 @@ body.ldm-on .note.note-cosmic {
                 {
                     icon: '⌨️',
                     title: isJa ? 'コントロール' : isId ? 'KONTROL' : 'CONTROLS',
-                    body: isJa ? '2キー: A / L\n3キー: A / D / L\n4キー: A / D / J / L\n\nプレイ中はESCで一時停止・再開。メニューではESCでメニューに戻れます。'
-                        : isId ? '2 Tombol: A / L\n3 Tombol: A / D / L\n4 Tombol: A / D / J / L\n\nSaat bermain, ESC menjeda atau melanjutkan game. Di menu, ESC kembali.'
-                        : '2 Keys: A / L\n3 Keys: A / D / L\n4 Keys: A / D / J / L\n\nESC pauses or resumes play. In menus, ESC returns to the menu.'
+                    body: isJa ? `2キー: ${keybinds[2].join(' / ')}\n3キー: ${keybinds[3].join(' / ')}\n4キー: ${keybinds[4].join(' / ')}\n\nプレイ中はESCで一時停止・再開。メニューではESCでメニューに戻れます。`
+                        : isId ? `2 Tombol: ${keybinds[2].join(' / ')}\n3 Tombol: ${keybinds[3].join(' / ')}\n4 Tombol: ${keybinds[4].join(' / ')}\n\nSaat bermain, ESC menjeda atau melanjutkan game. Di menu, ESC kembali.`
+                        : `2 Keys: ${keybinds[2].join(' / ')}\n3 Keys: ${keybinds[3].join(' / ')}\n4 Keys: ${keybinds[4].join(' / ')}\n\nESC pauses or resumes play. In menus, ESC returns to the menu.`
                 },
                 {
                     icon: '🏆',
@@ -18260,9 +18401,9 @@ body.ldm-on .note.note-cosmic {
             }
         }
     </script>
-    <link rel="stylesheet" href="song-mode.css?v=5">
+    <link rel="stylesheet" href="song-mode.css?v=6">
     <link rel="stylesheet" href="responsive-game.css?v=2">
-    <script src="song-mode.js?v=16"></script>
+    <script src="song-mode.js?v=17"></script>
     <script src="arcade-music.js?v=1"></script>
 </body>
 </html>

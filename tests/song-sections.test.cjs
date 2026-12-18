@@ -66,12 +66,39 @@ test('Exactly 850 notes are spread across every playable section',()=>{
     assert.deepEqual(counts,[21,48,109,16,52,119,118,107,29,80,38,91,22,0]);
     assert.equal(counts.reduce((sum,count)=>sum+count,0),850);
 });
+test('Long notes have a reachable tail inside their musical section',()=>{
+    const run=engine();
+    assert.equal(run(`(()=>{const holds=makeSongChart().filter(n=>n.pattern==='hold');
+        return holds.length===14 && holds.every(n=>n.endTime>n.time &&
+            n.endTime<songSegmentAt(n.time).end);
+    })()`),true);
+});
+test('Releasing a long note early misses; reaching its tail scores',()=>{
+    const run=engine();
+    const result=run(`(()=>{
+        const calls=[];
+        globalThis.game={};
+        globalThis.recordPlayerMiss=()=>calls.push('miss');
+        globalThis.recordPlayerHit=()=>calls.push('hit');
+        globalThis.showFeedback=()=>{};
+        globalThis.updateHUD=()=>{};
+        const note=()=>({isConnected:true,remove(){this.isConnected=false}});
+        songActive=[{key:'A',holding:true,endTime:1,node:note()}];
+        songTime=()=>songLead+0.5;
+        finishSongHold('A');
+        songActive=[{key:'A',holding:true,endTime:1,node:note()}];
+        songTime=()=>songLead+1;
+        finishSongHold('A');
+        return calls;
+    })()`);
+    assert.deepEqual(Array.from(result),['miss','hit']);
+});
 test('Every chart event can score Perfect through a full simulated song with all speed changes',()=>{
     const run=engine();
     const result=run(`(()=>{
         let perfect=0,miss=0,ghost=0,ended=false,nextFrame;
         const elements=new Map(), classes={add(){},remove(){}};
-        function element(){return {offsetTop:0,offsetHeight:18,style:{},dataset:{},classList:classes,isConnected:true,
+        function element(){return {offsetTop:0,offsetHeight:18,style:{setProperty(){}},dataset:{},classList:classes,isConnected:true,
             appendChild(n){n.parentElement=this;n.isConnected=true},setAttribute(){},remove(){this.isConnected=false}}}
         globalThis.document={body:element(),getElementById(id){if(!elements.has(id))elements.set(id,element());return elements.get(id)},
             createElement:element,querySelector:()=>({offsetTop:600,offsetHeight:18})};

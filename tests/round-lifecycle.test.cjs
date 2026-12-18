@@ -89,6 +89,10 @@ function fixture() {
         spawnNotes: noop, setupLanes: noop, setBackgroundTheme: noop, applyTempoProfile: noop,
         updateHUD: noop, updateIngameTimerBar: noop, spawnIngameParticles: noop
     };
+    c.keybindLabel = key => key;
+    c.getBoundLane = key => key;
+    c.finishSongHold = noop;
+    c.finishArcadeHold = noop;
     vm.createContext(c);
     for (const name of ['clearGameplayInput','pauseForLostFocus','resetRoundStats','getPlayerStats',
         'getPlayerMultiplier','recordPlayerHit','recordPlayerMiss','getPlayerAccuracy','escapeGameText','renderPvpStats',

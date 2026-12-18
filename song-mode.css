@@ -46,3 +46,29 @@ body.song-playing .lane:nth-child(3) { border-bottom: 8px solid #ff80b5; }
 body.song-playing .lane:nth-child(4) { border-bottom: 8px solid #ffd76b; }
 body.song-playing .target-line { border-color: white; }
 body.song-playing #ingame-difficulty-indicator { display: none !important; }
+.song-note-hold::before {
+    content: '';
+    position: absolute;
+    bottom: 50%;
+    left: 25%;
+    width: 50%;
+    height: var(--hold-height);
+    background: currentColor;
+    opacity: .65;
+    border-radius: 9px;
+    pointer-events: none;
+}
+.song-note-hold.hold-active { box-shadow: 0 0 22px currentColor; }
+.arcade-hold::before {
+    content: '';
+    position: absolute;
+    bottom: 50%;
+    left: 25%;
+    width: 50%;
+    height: var(--hold-height, 90px);
+    background: currentColor;
+    opacity: .65;
+    border-radius: 9px;
+    pointer-events: none;
+}
+.arcade-hold.hold-active { box-shadow: 0 0 22px currentColor; }

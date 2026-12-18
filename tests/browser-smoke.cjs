@@ -42,13 +42,22 @@ async function run(){
  }
  await send('Emulation.clearDeviceMetricsOverride');
  if(process.env.RHYTHM_MENU_ONLY==='1'){assert.deepEqual(errors,[]);return;}
+ for (const [count, lane] of [[2,'A'],[3,'D'],[4,'J']]) {
+   await ev(`showKeybindSettings(${count})`);
+   await ev(`captureKeybind(${count},${count===2?0:count===3?1:2})`);
+   await ev("window.dispatchEvent(new KeyboardEvent('keydown',{key:'F',bubbles:true}))");
+   assert.equal(await ev(`(()=>{game.mode='classic';game.lanes=${count};return getBoundLane('F')})()`),lane);
+   assert.equal(await ev(`readKeybinds()[${count}][${count===2?0:count===3?1:2}]`),'F');
+   await ev(`resetKeybinds(${count})`);
+ }
+ await ev('initMainMenu()');
  if(process.env.RHYTHM_LAYOUT_ONLY!=='1') {
  await act('showSongSetup()'); await act('prepareSong()');
  await wait("!!document.querySelector('[onclick*=chooseSongMissLimit]')");
  assert.deepEqual(await ev(`Array.from(document.querySelectorAll('[onclick*=chooseSongMissLimit]'), b=>b.textContent.trim())`),['25 MISS','40 MISS','65 MISS']);
  assert.equal(await ev("document.querySelector('#song-trim')===null && !document.getElementById('menu-container').textContent.includes('DEBUT')"),true);
  assert.ok(await ev('songChart.length === 850 && songBuffer.duration > 190'));
- assert.ok(await ev("songChart.some(n=>n.pattern==='chord') && songChart.every(n=>n.color && n.pattern)"));
+ assert.ok(await ev("songChart.some(n=>n.pattern==='chord') && songChart.filter(n=>n.pattern==='hold').length===14 && songChart.every(n=>n.color && n.pattern)"));
  await act('chooseSongMissLimit(25)'); await wait("game.state==='INGAME' && songSource && document.querySelector('.note')");
  assert.equal(await ev('new Set(songChart.map(n=>n.color)).size'),4);
  const firstLanes=await ev('songChart.map(n=>n.key).join(\"\")');
@@ -234,6 +243,16 @@ async function run(){
  await wait('!game.isPaused');
  await wait('arcadeMusic && !arcadeMusic.paused && arcadeMusic.readyState>=2');
  if(mode==='classic'){
+   assert.ok(await ev(`(()=>{
+     const note=document.querySelector('.lane .note');
+     if(!note)return false;
+     const key=note.parentElement.id.slice(2), before=game.miss1;
+     note.dataset.hold='1'; note.laneTop=innerHeight-120;
+     window.dispatchEvent(new KeyboardEvent('keydown',{key}));
+     const started=note.dataset.holding==='1';
+     window.dispatchEvent(new KeyboardEvent('keyup',{key}));
+     return started && game.miss1===before+1;
+   })()`));
    await ev('resetIngame()');await wait("!!document.querySelector('.note')");
    const until=Date.now()+40000;
    while(Date.now()<until && await ev("game.state==='INGAME'")){
