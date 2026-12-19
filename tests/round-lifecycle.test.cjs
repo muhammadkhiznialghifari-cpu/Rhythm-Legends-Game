@@ -16,6 +16,22 @@ function functionSource(name) {
     return rest.slice(0, end.index + end[0].length);
 }
 
+test('Multiplayer lanes can repeat independently while a recent hold blocks its lane', () => {
+    const c = vm.createContext({ game: { mode: 'multi' }, laneCooldowns: {}, laneLastHold: {},
+        Math: Object.assign(Object.create(Math), { random: () => 0 }), Date: { now: () => 1000 } });
+    vm.runInContext(functionSource('getAvailableLane'), c);
+    c.laneCooldowns.A = c.laneCooldowns.D = 500;
+    c.laneCooldowns.ArrowLeft = c.laneCooldowns.ArrowRight = 500;
+    assert.equal(vm.runInContext("getAvailableLane(['A','D'], {})", c), 'A');
+    assert.equal(vm.runInContext("getAvailableLane(['ArrowLeft','ArrowRight'], {})", c), 'ArrowLeft');
+    c.Math.random = () => 0.99;
+    assert.equal(vm.runInContext("getAvailableLane(['A','D'], {})", c), 'D');
+    assert.equal(vm.runInContext("getAvailableLane(['ArrowLeft','ArrowRight'], {})", c), 'ArrowRight');
+    c.laneLastHold.A = true;
+    assert.equal(vm.runInContext("getAvailableLane(['A','D'], {})", c), 'D');
+    assert.equal(vm.runInContext("getAvailableLane(['ArrowLeft','ArrowRight'], {})", c), 'ArrowRight');
+});
+
 function fixture() {
     const elements = new Map(), frames = new Map(), intervals = new Map(), timeouts = new Map();
     const storage = new Map();
@@ -67,7 +83,7 @@ function fixture() {
         RANKED_STAR_POINTS: { DEBUT: { 2: 1 }, EXPERT: { 2: 2 }, INSANE: { 2: 3 } },
         IMMORTAL_POIN_TABLE: { 2: 5, 3: 8, 4: 12 }, IMMORTAL_POIN_PER_WIN: 5, MYTHIC_PENALTY_STARS: 2,
         currentLang: 'id', currentTheme: 'nebula', _ldmActive: true,
-        _hudRafId: null, _hudDirty: false, _domCache: {}, laneCooldowns: {},
+        _hudRafId: null, _hudDirty: false, _domCache: {}, laneCooldowns: {}, laneLastHold: {},
         _lastGameConfig: null, _lbCache: { ranked: [], survival: [], ts: 10 },
         _t: () => ({ finished: 'FINISHED', limitMiss: 'FAILED', newHighScore: 'NEW RECORD' }),
         _getCurrentUser: () => 'tester', _scheduleHUDUpdate: noop, checkGameOver: noop,

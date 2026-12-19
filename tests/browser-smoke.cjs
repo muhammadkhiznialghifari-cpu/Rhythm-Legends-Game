@@ -268,7 +268,16 @@ async function run(){
  else await ev("game.clockStart -= game.duration * 1000");
  await wait("game.state==='ENDSCREEN'");assert.ok(await ev("document.querySelector('#menu-container').innerText.includes('Max combo')"));
  assert.equal(await ev('arcadeMusic'),null);
- if(mode==='classic'){await act('playAgain()');await wait("game.state==='INGAME'");await ev('exitToMenu()')}else await ev('initMainMenu()');
+ if(mode==='classic'){
+   await act('playAgain()');await wait("game.state==='INGAME'");await ev('exitToMenu()');
+   assert.ok(await ev(`(()=>{
+     const theme=document.getElementById('theme-menu-bg'),ambient=document.getElementById('menu-ambient-extras');
+     const firstTheme=theme.firstElementChild,firstAmbient=ambient.firstElementChild;
+     initMainMenu();
+     return firstTheme && firstAmbient && firstTheme===theme.firstElementChild &&
+       firstAmbient===ambient.firstElementChild && getComputedStyle(document.querySelector('.scanlines')).display==='none';
+   })()`));
+ }else await ev('initMainMenu()');
  console.log(mode+' gameplay, pause and result passed');
  }
  await send('Emulation.setDeviceMetricsOverride',{width:390,height:844,deviceScaleFactor:1,mobile:true});await ev("initMainMenu()");assert.ok(await ev("document.querySelector('#menu-container').getBoundingClientRect().width<=innerWidth"));assert.deepEqual(errors,[]);console.log('390px menu and runtime error check passed');

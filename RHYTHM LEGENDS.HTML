@@ -8766,6 +8766,10 @@ body.ldm-on .note.note-cosmic {
         @media (max-width: 600px) {
             #menu-container { box-sizing: border-box; width: calc(100% - 16px); padding: 18px 12px; min-width: 0; }
         }
+        /* Keep menu text stable and avoid repainting a full-screen flicker layer. */
+        .scanlines { display: none !important; }
+        .menu-card::before { animation: none !important; }
+        .menu-ambient-glow { animation: none !important; filter: blur(16px); }
     </style>
 </head>
 <body>
@@ -9306,7 +9310,7 @@ body.ldm-on .note.note-cosmic {
                     * SURVIVAL: Tanpa batas waktu, tempo otomatis naik sesuai menit bermain.<br>
                     * Miss limit survival: 2 key=50 | 3 key=75 | 4 key=125.<br>
                     * OVERCLOCK: 4 tombol wajib, pilih 5 atau 10 menit, lalu tempo terus naik.<br>
-                    * MULTIPLAYER: Bersaing untuk skor tertinggi. Pilih batas miss sebelum mulai.<br>
+                    * MULTIPLAYER: Bersaing untuk skor tertinggi. Pilih batas miss sebelum mulai. Jalur note kedua pemain diacak terpisah; jalur yang sama bisa muncul lagi.<br>
                     <!-- rules-section -->* <b>MUSIK MODE ARKADE:</b> Classic, Ranked, Survival, Overclock, dan Multiplayer masing-masing punya musik latar berbeda yang berulang selama ronde.<br>
                     * <b>KONTROL & NOTE PANJANG:</b> Atur tombol untuk 2, 3, atau 4 jalur. Di mode arcade, sekitar 35% note adalah hold. Tahan sampai ujung untuk Perfect 10.000 poin; lepas lebih awal mendapat Good 500 poin. Note hold terlewat atau terputus saat jeda menambah 4 miss.<br>
                     * Musik ikut jeda dan lanjut setelah hitung mundur 3 detik. Saat restart, musik mulai dari awal. Saat keluar atau ronde selesai, musik berhenti.<br>
@@ -9479,7 +9483,7 @@ body.ldm-on .note.note-cosmic {
                     * SURVIVAL: No time limit, tempo rises automatically by survival time.<br>
                     * Survival miss limit: 2 keys=50 | 3 keys=75 | 4 keys=125.<br>
                     * OVERCLOCK: Fixed 4 keys, choose 5 or 10 minutes, then speed keeps ramping.<br>
-                    * MULTIPLAYER: Compete for the highest score. Choose miss limit before starting.<br>
+                    * MULTIPLAYER: Compete for the highest score. Choose a miss limit before starting. Both players' lanes shuffle independently, and a lane can repeat.<br>
                     <!-- rules-section -->* <b>ARCADE MODE MUSIC:</b> Classic, Ranked, Survival, Overclock, and Multiplayer each have a different looping background track.<br>
                     * <b>KEYS & LONG NOTES:</b> Choose keys for 2, 3, or 4 lanes. About 35% of arcade notes are holds. Hold to the tail for Perfect and 10,000 points; release early for Good and 500 points. Missing a hold or pausing mid-hold adds 4 misses.<br>
                     * Music pauses with the game and resumes after the 3-second countdown. Restart begins the track again. Leaving or finishing a round stops it.<br>
@@ -9654,7 +9658,7 @@ body.ldm-on .note.note-cosmic {
                     * <b>IMMORTAL:</b> 勝利で2キー+5 | 3キー+8 | 4キー+12 💎ポイント。<br>
                     * SURVIVAL: 時間制限なし、自動でテンポ上昇。<br>
                     * OVERCLOCK: 4キー固定、5分か10分、加速し続ける。<br>
-                    * MULTIPLAYER: 2人でスコアを競います。開始前にミス上限を選択。<br>
+                    * MULTIPLAYER: 2人でスコアを競います。開始前にミス上限を選択。レーンは各プレイヤーで別々にランダム選択され、同じレーンが続くこともあります。<br>
                     <!-- rules-section -->* <b>アーケードモードのBGM:</b> クラシック・ランク・サバイバル・オーバークロック・マルチプレイヤーには、それぞれ異なるループ曲があります。<br>
                     * <b>キー設定と長押しノート:</b> 2・3・4レーンのキーを変更できます。アーケードの約35%が長押しノートです。終点まで押すとパーフェクト10,000点、早く離すとグッド500点。見逃しや長押し中の一時停止はミス+4。<br>
                     * BGMはゲームと一緒に一時停止し、3秒のカウントダウン後に再開します。リスタート時は曲の最初から、退出・ラウンド終了時は停止します。<br>
@@ -9852,11 +9856,14 @@ body.ldm-on .note.note-cosmic {
         function spawnThemeMenuBg(themeId) {
             const layer = document.getElementById('theme-menu-bg');
             if (!layer) return;
-            layer.innerHTML = '';
             // LDM: skip semua background dekoratif
-            if (_ldmActive) { layer.style.display = 'none'; return; }
+            if (_ldmActive) { layer.innerHTML = ''; layer.style.display = 'none'; return; }
             layer.style.display = '';
             const isLowEnd = navigator.hardwareConcurrency <= 4 || window.innerWidth < 600;
+            if (layer.dataset.theme === themeId && layer.dataset.lowEnd === String(isLowEnd) && layer.childElementCount) return;
+            layer.innerHTML = '';
+            layer.dataset.theme = themeId;
+            layer.dataset.lowEnd = String(isLowEnd);
             const frag = document.createDocumentFragment();
 
             if (themeId === 'nebula') {
@@ -11579,9 +11586,7 @@ body.ldm-on .note.note-cosmic {
             galaxyMotionSpeed = 1;
             // Remove is-ingame class to restore all decorative animations
             document.body.classList.remove('is-ingame');
-            // Clear ambient extras (will be re-spawned by initMainMenu)
-            const ambientLayer = document.getElementById('menu-ambient-extras');
-            if (ambientLayer) ambientLayer.innerHTML = '';
+            // Reuse the same ambient elements when returning to the menu.
             document.getElementById('ingame-difficulty-indicator').style.display = 'none';
             document.getElementById('ingame-timer-bar').style.display = 'none';
             // Reset rhythm sync elements
@@ -12771,6 +12776,7 @@ body.ldm-on .note.note-cosmic {
             // Reset spawn throttle counter and lane cooldowns
             spawnNotes._callCount = 0;
             Object.keys(laneCooldowns).forEach(k => delete laneCooldowns[k]);
+            Object.keys(laneLastHold).forEach(k => delete laneLastHold[k]);
 
             if (!game.isEndless) {
                 game.timeLeft = game.duration;
@@ -12942,7 +12948,7 @@ body.ldm-on .note.note-cosmic {
                 // ════════════════════════════════════════════════════════
 
                 // 0. Bintang statis latar — ratusan titik, tidak bergerak
-                const bgStarCount = isLowEnd ? 60 : 130;
+                const bgStarCount = isLowEnd ? 30 : 60;
                 const bgStarCols = ['#ffffff','#e8f4ff','#c8e8ff','#d0c8ff','#ffd8f0'];
                 for (let i = 0; i < bgStarCount; i++) {
                     const c  = bgStarCols[i % bgStarCols.length];
@@ -12965,16 +12971,16 @@ body.ldm-on .note.note-cosmic {
                     {l:'20%', t:'52%', w:460, h:320},
                     {l:'68%', t:'58%', w:340, h:240},
                 ];
-                (isLowEnd ? nPos.slice(0,2) : nPos).forEach((p,i) => {
+                (isLowEnd ? nPos.slice(0,1) : nPos.slice(0,2)).forEach((p,i) => {
                     frag.appendChild(mk('ingame-nebula',
                         `width:${p.w}px;height:${p.h}px;left:${p.l};top:${p.t};` +
-                        `filter:blur(68px);` +
+                        `filter:blur(32px);` +
                         `background:radial-gradient(ellipse,${nCols[i]}60 0%,transparent 65%);` +
                         `animation:nebulaParallaxZoom ${(12+i*5)/Math.max(0.5,speed*0.4)}s ${i*3}s ease-in-out infinite;`));
                 });
 
                 // 2. Star zoom-in — bintang muncul dari tengah dan membesar
-                const starCount = isLowEnd ? 12 : Math.min(28, Math.floor(10 + energy * 8));
+                const starCount = isLowEnd ? 6 : Math.min(14, Math.floor(5 + energy * 5));
                 const sCols = [colors[0], colors[1], '#ffffff', colors[2]||colors[0], '#c8f0ff', '#ffffff'];
                 for (let i = 0; i < starCount; i++) {
                     const c  = sCols[i % sCols.length];
@@ -13865,7 +13871,7 @@ body.ldm-on .note.note-cosmic {
                 const isLowEnd = navigator.hardwareConcurrency <= 4 || window.innerWidth < 600;
                 const arr = [];
                 // Tiny background stars — reduced counts
-                const tinyCount = isLowEnd ? 80 : 160;
+                const tinyCount = isLowEnd ? 45 : 80;
                 for (let i = 0; i < tinyCount; i++) {
                     arr.push({
                         x: Math.random() * canvas.width,
@@ -13879,7 +13885,7 @@ body.ldm-on .note.note-cosmic {
                     });
                 }
                 // Medium colored stars
-                const medCount = isLowEnd ? 18 : 30;
+                const medCount = isLowEnd ? 10 : 16;
                 for (let i = 0; i < medCount; i++) {
                     const hue = [200, 280, 320, 180, 60][i % 5];
                     arr.push({
@@ -13895,7 +13901,7 @@ body.ldm-on .note.note-cosmic {
                     });
                 }
                 // Large bright stars — fewer, no cross flare on low-end
-                const largeCount = isLowEnd ? 3 : 6;
+                const largeCount = isLowEnd ? 2 : 3;
                 for (let i = 0; i < largeCount; i++) {
                     const hue = [200, 280, 320][i % 3];
                     arr.push({
@@ -13960,7 +13966,7 @@ body.ldm-on .note.note-cosmic {
                 // LDM: stop galaxy animation completely
                 if (_ldmActive) return;
                 // Throttle: 24fps during gameplay, 20fps in menu to save CPU
-                const targetInterval = game.state === 'INGAME' ? 42 : 50;
+                const targetInterval = game.state === 'INGAME' ? 50 : 66;
                 if (timestamp - lastFrame < targetInterval) {
                     frame = requestAnimationFrame(animate);
                     return;
@@ -14102,11 +14108,11 @@ body.ldm-on .note.note-cosmic {
             if (_ldmActive) return;
             // Adaptive particle count: fewer on low-end, capped on high-end for perf
             const isLowEnd = navigator.hardwareConcurrency <= 4 || window.innerWidth < 600;
-            const particleCount = isLowEnd ? 20 : 36;
-            const starCount    = isLowEnd ? 6  : 10;
-            const orbCount     = isLowEnd ? 10 : 16;
-            const streamCount  = isLowEnd ? 7  : 12;
-            const waveCount    = isLowEnd ? 3  : 6;
+            const particleCount = isLowEnd ? 12 : 20;
+            const starCount    = isLowEnd ? 3  : 5;
+            const orbCount     = isLowEnd ? 5  : 8;
+            const streamCount  = isLowEnd ? 4  : 6;
+            const waveCount    = isLowEnd ? 2  : 3;
 
             const particleColors = ['#00f2ff','#ff0077','#bc13fe','#f1c40f','#00ff88','#ff8800','#ffffff','#ff6ef7'];
             const frag1 = document.createDocumentFragment();
@@ -15100,10 +15106,13 @@ body.ldm-on .note.note-cosmic {
 
             const ambientLayer = document.getElementById('menu-ambient-extras');
             if (!ambientLayer) return;
-            ambientLayer.innerHTML = '';
 
             const th = currentTheme || 'nebula';
             const isLowEnd = navigator.hardwareConcurrency <= 4 || window.innerWidth < 600;
+            if (ambientLayer.dataset.theme === th && ambientLayer.dataset.lowEnd === String(isLowEnd) && ambientLayer.childElementCount) return;
+            ambientLayer.innerHTML = '';
+            ambientLayer.dataset.theme = th;
+            ambientLayer.dataset.lowEnd = String(isLowEnd);
             const frag = document.createDocumentFragment();
 
             const palettes = {
@@ -15114,19 +15123,19 @@ body.ldm-on .note.note-cosmic {
             const pal = palettes[th] || palettes.nebula;
 
             // ── 1. Large glowing orbs (more vibrant) ──
-            const orbCount = isLowEnd ? 5 : 10;
+            const orbCount = isLowEnd ? 3 : 4;
             for (let i = 0; i < orbCount; i++) {
                 const el = document.createElement('div');
                 el.className = 'menu-float-orb';
                 const c = pal.orbs[i % pal.orbs.length];
                 const sz = 60 + Math.random() * 120;
                 const dur = 5 + Math.random() * 7;
-                el.style.cssText = `width:${sz}px;height:${sz}px;left:${Math.random()*92}%;top:${Math.random()*92}%;background:radial-gradient(circle,${c}35 0%,${c}12 40%,transparent 70%);filter:blur(${22+Math.random()*28}px);animation-duration:${dur}s;animation-delay:${Math.random()*dur}s;`;
+                el.style.cssText = `width:${sz}px;height:${sz}px;left:${Math.random()*92}%;top:${Math.random()*92}%;background:radial-gradient(circle,${c}35 0%,${c}12 40%,transparent 70%);filter:blur(${10+Math.random()*10}px);animation-duration:${dur}s;animation-delay:${Math.random()*dur}s;`;
                 frag.appendChild(el);
             }
 
             // ── 2. Bright ambient particles ──
-            const partCount = isLowEnd ? 10 : 22;
+            const partCount = isLowEnd ? 6 : 10;
             for (let i = 0; i < partCount; i++) {
                 const el = document.createElement('div');
                 el.className = 'menu-ambient-particle';
@@ -15139,7 +15148,7 @@ body.ldm-on .note.note-cosmic {
             }
 
             // ── 3. Shooting stars / streaks ──
-            const shootCount = isLowEnd ? 3 : 7;
+            const shootCount = isLowEnd ? 2 : 3;
             for (let i = 0; i < shootCount; i++) {
                 const el = document.createElement('div');
                 const c = pal.shoot[i % pal.shoot.length];
@@ -15150,7 +15159,7 @@ body.ldm-on .note.note-cosmic {
 
             // ── 4. Pulsing energy rings ──
             if (!isLowEnd) {
-                const ringCount = 3;
+                const ringCount = 1;
                 const ringCols = [pal.orbs[0], pal.orbs[1], pal.orbs[2]];
                 const ringSizes = [280, 200, 140];
                 for (let i = 0; i < ringCount; i++) {
@@ -15162,7 +15171,7 @@ body.ldm-on .note.note-cosmic {
             }
 
             // ── 5. Scan lines (brighter) ──
-            const scanCount = isLowEnd ? 1 : 3;
+            const scanCount = 1;
             for (let i = 0; i < scanCount; i++) {
                 const el = document.createElement('div');
                 el.className = 'menu-scan-line';
@@ -15188,11 +15197,11 @@ body.ldm-on .note.note-cosmic {
             // ── 7. Theme-specific extras ──
             if (th === 'nebula' && !isLowEnd) {
                 // Extra nebula blobs
-                for (let i = 0; i < 3; i++) {
+                for (let i = 0; i < 1; i++) {
                     const el = document.createElement('div');
                     const c = pal.orbs[i % pal.orbs.length];
                     const sz = 200 + i * 80;
-                    el.style.cssText = `position:absolute;width:${sz}px;height:${sz}px;left:${10+i*30}%;top:${10+i*25}%;border-radius:50%;background:radial-gradient(circle,${c}18 0%,transparent 70%);filter:blur(50px);pointer-events:none;animation:menuFloatOrbAnim ${(10+i*4)}s ${i*2}s ease-in-out infinite alternate;`;
+                    el.style.cssText = `position:absolute;width:${sz}px;height:${sz}px;left:${10+i*30}%;top:${10+i*25}%;border-radius:50%;background:radial-gradient(circle,${c}18 0%,transparent 70%);filter:blur(18px);pointer-events:none;animation:menuFloatOrbAnim ${(10+i*4)}s ${i*2}s ease-in-out infinite alternate;`;
                     frag.appendChild(el);
                 }
             } else if (th === 'cyberpunk' && !isLowEnd) {
@@ -16522,6 +16531,7 @@ body.ldm-on .note.note-cosmic {
 
         // Per-lane cooldown tracker to prevent note stacking in GOD/IMPOSSIBLE
         const laneCooldowns = {};
+        const laneLastHold = {};
 
         function getLaneCooldown(profile) {
             const diff    = profile.display || '';
@@ -16552,6 +16562,15 @@ body.ldm-on .note.note-cosmic {
         }
 
         function getAvailableLane(keys, profile) {
+            if (game.mode === 'multi') {
+                const now = Date.now();
+                // Each player draws independently. Allow repeated taps, but keep
+                // enough room after a hold for its tail to be released.
+                const ready = keys.filter(k => now - (laneCooldowns[k] || 0) >= (laneLastHold[k] ? 650 : 180));
+                const pool = ready.length ? ready : keys.filter(k =>
+                    laneCooldowns[k] === Math.min(...keys.map(lane => laneCooldowns[lane] || 0)));
+                return pool[Math.floor(Math.random() * pool.length)];
+            }
             const cooldown = getLaneCooldown(profile);
             if (cooldown === 0) {
                 // No cooldown: pick random
@@ -16657,6 +16676,7 @@ body.ldm-on .note.note-cosmic {
                 if (isHold) {
                     note2.dataset.hold = '1'; note2.classList.add('arcade-hold');
                 }
+                laneLastHold[key] = isHold;
                 note2.style.cssText = `top:-50px;background:${noteColor};color:${noteColor};will-change:transform;filter:none;box-shadow:none;border:${noteBorder};`;
                 note2.laneTop = -50;
                 lane.appendChild(note2);
@@ -16749,6 +16769,7 @@ body.ldm-on .note.note-cosmic {
             if (isHold) {
                 note.dataset.hold = '1'; note.classList.add('arcade-hold');
             }
+            laneLastHold[key] = isHold;
             
             if (isUltraRare) {
                 note.style.color = '#ffffff';
@@ -17037,13 +17058,13 @@ body.ldm-on .note.note-cosmic {
             if(txtKey !== 'MISS' && txtKey !== 'GHOST HIT') {
                 playSFX(soundName || 'hit');
                 const energy = _cachedEnergy;
-                if (energy < 2.0) {
+                if ((isGold || isDiamond || isCosmic || isUltraRare) && energy < 2.0) {
                     const scaleAmt = energy > 1.8 ? 1.005 : energy > 1.3 ? 1.01 : 1.02;
                     const gs = document.getElementById('game-screen');
                     gs.style.transform = `scale(${scaleAmt})`;
                     setTimeout(() => gs.style.transform = 'scale(1)', 50);
                 }
-                if ((txtKey === 'PERFECT' || isGold || isDiamond || isCosmic) && energy < 2.5) {
+                if ((isGold || isDiamond || isCosmic) && energy < 2.5) {
                     const flash = _getPooledFlash();
                     if (isCosmic) {
                         flash.style.background = 'radial-gradient(circle at 50% 50%,rgba(255,255,255,0.35),rgba(0,255,204,0.25) 30%,rgba(188,19,254,0.15) 55%,transparent 70%)';
@@ -17075,28 +17096,7 @@ body.ldm-on .note.note-cosmic {
                 }
             } else {
                 playSFX('miss');
-                const energy = _cachedEnergy;
-                const shakeIntensity = energy > 2.0 ? 4 : energy > 1.5 ? 7 : energy > 1.2 ? 11 : 16;
-                screenShake(shakeIntensity);
             }
-        }
-
-        function screenShake(intensity) {
-            // LDM: skip screen shake
-            if (_ldmActive || intensity <= 0) return;
-            const gs = document.getElementById('game-screen');
-            const duration = 120; // ms — lebih cepat
-            const start = performance.now();
-            function step(now) {
-                const elapsed = now - start;
-                if (elapsed >= duration) { gs.style.transform = 'none'; return; }
-                const decay = 1 - elapsed / duration;
-                const x = (Math.random() - 0.5) * intensity * decay;
-                const y = (Math.random() - 0.5) * intensity * decay;
-                gs.style.transform = `translate(${x}px,${y}px)`;
-                requestAnimationFrame(step);
-            }
-            requestAnimationFrame(step);
         }
 
         function updateHUD() {
@@ -17719,6 +17719,7 @@ body.ldm-on .note.note-cosmic {
             game.timeLeft = game.isEndless ? 0 : game.duration;
             if (game.mode !== 'multi') { game.maxMiss = calculateMaxMiss(); }
             Object.keys(laneCooldowns).forEach(k => delete laneCooldowns[k]);
+            Object.keys(laneLastHold).forEach(k => delete laneLastHold[k]);
             spawnNotes._callCount = 0;
             document.getElementById('ui-layer').style.display = 'none';
             document.getElementById('ui-layer').style.opacity = '0';
