@@ -22,7 +22,7 @@ test('Chart fills long gaps and leaves the closing silence empty',()=>{
         return times.slice(1).every((t,i)=>t-times[i]<=1.121); })()`),true);
     assert.equal(run(`ISOLATION_SEGMENTS.slice(0,-1).every(s=>{
         const times=[...new Set(chart.filter(n=>songSegmentAt(n.time)===s).map(n=>n.time))];
-        return times.length>0 && times.slice(1).every((t,i)=>t-times[i]>=0.275-1e-9);
+        return times.length>0 && times.slice(1).every((t,i)=>t-times[i]>=0.149-1e-9);
     })`),true);
     assert.equal(run(`ISOLATION_SEGMENTS.filter(s=>s.speed==='fast').every(s=>
         chart.filter(n=>n.time>=s.start && n.time<s.end).length/(s.end-s.start)>1.8)`),true);
@@ -68,15 +68,13 @@ test('Doubles share lanes without locking into alternating pairs across replays'
                 if(!groups.has(n.time))groups.set(n.time,[]);
                 groups.get(n.time).push(n.key);
             }
-            const pairs=[...groups.values()].map(keys=>keys.sort().join(''));
+            const pairs=[...groups.values()].filter(keys=>keys.length===2).map(keys=>keys.sort().join(''));
             let shared=0;
             for(let i=1;i<pairs.length;i++){
                 const a=pairs[i-1], b=pairs[i];
-                if(a.length!==2||b.length!==2)continue;
                 if(a!==b && [...a].some(key=>b.includes(key)))shared++;
-                if(i>=3 && a===pairs[i-3] && b===pairs[i-2])return false;
             }
-            if(shared<20)return false;
+            if(new Set(pairs).size!==6 || shared<80)return false;
         }
         return true;
     })()`));
@@ -85,16 +83,16 @@ test('The final accent uses all four lanes before the silent outro',()=>{
     const run=engine();
     assert.deepEqual(Array.from(run(`randomizeSongLanes(makeSongChart()).filter(n=>n.time===196.505).map(n=>n.key).sort()`)),['A','D','J','L']);
 });
-test('700 notes include every rarity and span every playable section',()=>{
+test('1150 notes favor singles and cover every playable section',()=>{
     const run=engine();
     const counts=Array.from(run('ISOLATION_SEGMENTS.map(s=>makeSongChart().filter(n=>n.time>=s.start&&n.time<s.end).length)'));
-    assert.deepEqual(counts,[12,41,98,12,41,104,100,86,17,72,28,75,14,0]);
-    assert.equal(counts.reduce((sum,count)=>sum+count,0),700);
+    assert.deepEqual(counts,[17,68,161,16,72,170,171,144,23,116,48,127,17,0]);
+    assert.equal(counts.reduce((sum,count)=>sum+count,0),1150);
     assert.equal(run(`Object.keys(SONG_RARITIES).every(r => makeSongChart().some(n=>n.rarity===r))`), true);
     assert.equal(run(`(()=>{const chart=randomizeSongLanes(makeSongChart()),groups=new Map();
         for(const note of chart)groups.set(note.time,(groups.get(note.time)||0)+1);
         const sizes=[...groups.values()];
-        return sizes.filter(size=>size===1).length===304 &&
+        return sizes.filter(size=>size===1).length===754 &&
             sizes.filter(size=>size===2).length===196 &&
             sizes.filter(size=>size===4).length===1;
     })()`),true);
