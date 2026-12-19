@@ -10774,6 +10774,7 @@ body.ldm-on .note.note-cosmic {
         }
         let keybinds = readKeybinds();
         let keybindCapture = null;
+        let keybindDraft;
         function getActiveLaneKeys() {
             return game.mode === 'multi' ? ['A', 'D'] :
                 game.lanes === 2 ? ['A', 'L'] : game.lanes === 3 ? ['A', 'D', 'L'] : ['A', 'D', 'J', 'L'];
@@ -10789,15 +10790,19 @@ body.ldm-on .note.note-cosmic {
             return keybinds[count]?.[getActiveLaneKeys().indexOf(lane)] || lane;
         }
         function showKeybindSettings(count = 4) {
+            const opening = !document.getElementById('keybind-status');
+            if (opening) keybindDraft = structuredClone(keybinds);
             const lang = currentLang;
             const title = lang === 'ja' ? 'キー設定' : lang === 'id' ? 'PENGATURAN TOMBOL' : 'KEY SETTINGS';
             const hint = lang === 'ja' ? 'レーンを選んで英字か数字を押してください。対戦の2人目は矢印キーを使います。' : lang === 'id' ? 'Pilih jalur, lalu tekan huruf atau angka. Pemain kedua dalam duel memakai tombol panah.' : 'Choose a lane, then press a letter or number. Player two in duels uses arrow keys.';
             const keys = count === 2 ? ['A', 'L'] : count === 3 ? ['A', 'D', 'L'] : ['A', 'D', 'J', 'L'];
             showMenu(`<h2>${title}</h2><p>${hint}</p>
                 <div style="display:flex;gap:8px;justify-content:center;flex-wrap:wrap">${[2,3,4].map(n => `<button class="btn btn-blue" onclick="showKeybindSettings(${n})">${n} ${lang === 'id' ? 'TOMBOL' : lang === 'ja' ? 'キー' : 'KEYS'}</button>`).join('')}</div>
-                <div class="rules-grid">${keys.map((key, index) => `<button class="btn btn-purple" onclick="captureKeybind(${count},${index})">${key} → ${keybinds[count][index]}</button>`).join('')}</div>
+                <div class="rules-grid">${keys.map((key, index) => `<button class="btn btn-purple" onclick="captureKeybind(${count},${index})">${key} → ${keybindDraft[count][index]}</button>`).join('')}</div>
                 <p id="keybind-status" role="status"></p>
-                <button class="btn btn-gold" onclick="resetKeybinds(${count})">${lang === 'ja' ? '初期設定' : lang === 'id' ? 'KEMBALIKAN BAWAAN' : 'RESET DEFAULT'}</button>`);
+                <button class="btn btn-gold" onclick="resetKeybinds(${count})">${lang === 'ja' ? '初期設定' : lang === 'id' ? 'KEMBALIKAN BAWAAN' : 'RESET DEFAULT'}</button>
+                <button class="btn btn-blue" onclick="confirmKeybinds()">${lang === 'ja' ? '保存して確定' : lang === 'id' ? 'SIMPAN & KONFIRMASI' : 'SAVE & CONFIRM'}</button>
+                <button class="btn btn-purple" onclick="goBack()">${lang === 'ja' ? 'キャンセル' : lang === 'id' ? 'BATAL' : 'CANCEL'}</button>`, opening);
         }
         function captureKeybind(count, index) {
             keybindCapture = { count, index };
@@ -10805,9 +10810,19 @@ body.ldm-on .note.note-cosmic {
         }
         function resetKeybinds(count) {
             keybindCapture = null;
-            keybinds[count] = [...DEFAULT_KEYBINDS[count]];
-            localStorage.setItem('rl_keybinds', JSON.stringify(keybinds));
+            keybindDraft[count] = [...DEFAULT_KEYBINDS[count]];
             showKeybindSettings(count);
+        }
+        function confirmKeybinds() {
+            keybindCapture = null;
+            try {
+                localStorage.setItem('rl_keybinds', JSON.stringify(keybindDraft));
+            } catch {
+                document.getElementById('keybind-status').textContent = currentLang === 'ja' ? 'キー設定を保存できませんでした。' : currentLang === 'id' ? 'Pengaturan tombol gagal disimpan.' : 'Could not save the key settings.';
+                return;
+            }
+            keybinds = keybindDraft;
+            goBack();
         }
         window.addEventListener('keydown', event => {
             if (!keybindCapture) return;
@@ -10817,12 +10832,11 @@ body.ldm-on .note.note-cosmic {
             if (event.key === 'Escape') { const count = keybindCapture.count; keybindCapture = null; showKeybindSettings(count); return; }
             if (!/^[A-Z0-9]$/.test(key) || event.repeat) return;
             const { count, index } = keybindCapture;
-            if (keybinds[count].includes(key)) {
+            if (keybindDraft[count].some((assigned, lane) => lane !== index && assigned === key)) {
                 document.getElementById('keybind-status').textContent = currentLang === 'ja' ? '使用中のキーです。' : currentLang === 'id' ? 'Tombol itu sudah dipakai.' : 'That key is already in use.';
                 return;
             }
-            keybinds[count][index] = key;
-            localStorage.setItem('rl_keybinds', JSON.stringify(keybinds));
+            keybindDraft[count][index] = key;
             keybindCapture = null;
             showKeybindSettings(count);
         }, true);
@@ -14268,6 +14282,7 @@ body.ldm-on .note.note-cosmic {
         }
 
         function goBack() {
+            keybindCapture = null;
             if (game.menuStack.length > 0) {
                 playSFX('click');
                 stopAccountMiniGames();

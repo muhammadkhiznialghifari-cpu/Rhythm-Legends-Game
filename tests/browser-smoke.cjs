@@ -42,14 +42,31 @@ async function run(){
  }
  await send('Emulation.clearDeviceMetricsOverride');
  if(process.env.RHYTHM_MENU_ONLY==='1'){assert.deepEqual(errors,[]);return;}
- for (const [count, lane] of [[2,'A'],[3,'D'],[4,'J']]) {
-   await ev(`showKeybindSettings(${count})`);
-   await ev(`captureKeybind(${count},${count===2?0:count===3?1:2})`);
+ for (const [count, lane, index, lang, label] of [[2,'A',0,'id','SIMPAN & KONFIRMASI'],[3,'D',1,'en','SAVE & CONFIRM'],[4,'J',2,'ja','保存して確定']]) {
+   await ev(`setLanguage('${lang}')`);
+   await act('showKeybindSettings()');
+   await act(`showKeybindSettings(${count})`);
+   await act(`captureKeybind(${count},${index})`);
    await ev("window.dispatchEvent(new KeyboardEvent('keydown',{key:'F',bubbles:true}))");
+   assert.equal(await ev(`readKeybinds()[${count}][${index}]`),lane);
+   assert.equal(await ev(`document.querySelector('[onclick="confirmKeybinds()"]').textContent`),label);
+   await act('confirmKeybinds()');
+   assert.ok(await ev("!!document.querySelector('.mode-entry')"));
    assert.equal(await ev(`(()=>{game.mode='classic';game.lanes=${count};return getBoundLane('F')})()`),lane);
-   assert.equal(await ev(`readKeybinds()[${count}][${count===2?0:count===3?1:2}]`),'F');
-   await ev(`resetKeybinds(${count})`);
+   assert.equal(await ev(`readKeybinds()[${count}][${index}]`),'F');
+   await act('showKeybindSettings()');
+   await act(`showKeybindSettings(${count})`);
+   await act(`resetKeybinds(${count})`);
+   await act('goBack()');
+   assert.equal(await ev(`readKeybinds()[${count}][${index}]`),'F');
+   await act('showKeybindSettings()');
+   await act(`showKeybindSettings(${count})`);
+   await act(`resetKeybinds(${count})`);
+   await act('confirmKeybinds()');
+   assert.equal(await ev(`readKeybinds()[${count}][${index}]`),lane);
  }
+ await ev("setLanguage('id')");
+ if(process.env.RHYTHM_KEYBINDS_ONLY==='1'){assert.deepEqual(errors,[]);return;}
  await ev('initMainMenu()');
  if(process.env.RHYTHM_LAYOUT_ONLY!=='1') {
  await act('showSongSetup()'); await act('prepareSong()');
