@@ -8770,6 +8770,12 @@ body.ldm-on .note.note-cosmic {
         .scanlines { display: none !important; }
         .menu-card::before { animation: none !important; }
         .menu-ambient-glow { animation: none !important; filter: blur(16px); }
+        #game-screen .lane > .note { position: absolute; }
+        #game-screen .note:not(.note-golden, .note-diamond, .note-cosmic, .note-ultrarare, .song-note) {
+            animation: none !important;
+            filter: none;
+            box-shadow: 0 0 10px currentColor;
+        }
     </style>
 </head>
 <body>
@@ -9303,10 +9309,10 @@ body.ldm-on .note.note-cosmic {
                     * Poin bintang: EXPERT 2key=+2★ 3key=+2★ 4key=+3★<br>
                     * INSANE 2key=+3★ 3key=+3★ 4key=+4★<br>
                     * IMPOSSIBLE 2key=+4★ 3key=+4★ 4key=+6★<br>
-                    * Rank: WARRIOR→ELITE→MASTER (3★ each) → MASTER→GRANDMASTER (4★) → GRANDMASTER→EPIC (5★) → EPIC→LEGEND (6★) → LEGEND→MYTHIC (8★) → MYTHIC→IMMORTAL (10★)<br>
-                    * <b>MYTHIC:</b> Kalah/Restart/Exit = <b style="color:#ff4d4d;">-2★</b> penalti!<br>
-                    * <b>IMMORTAL:</b> Menang: 2key=+5 | 3key=+8 | 4key=+12 💎 POIN (tak terbatas, bukan bintang)<br>
-                    * MYTHIC & IMMORTAL: Notes makin cepat seiring waktu match!<br>
+                    * Urutan rank: {rankLadder}. Angka di tiap panah menunjukkan bintang untuk naik rank.<br>
+                    * <b>{mythic}:</b> Kalah, mulai ulang, atau keluar mengurangi 2★.<br>
+                    * <b>{immortal}:</b> Menang memberi +5 poin (2 tombol), +8 (3 tombol), atau +12 (4 tombol).<br>
+                    * Di {mythic} dan {immortal}, note makin cepat seiring waktu.<br>
                     * SURVIVAL: Tanpa batas waktu, tempo otomatis naik sesuai menit bermain.<br>
                     * Miss limit survival: 2 key=50 | 3 key=75 | 4 key=125.<br>
                     * OVERCLOCK: 4 tombol wajib, pilih 5 atau 10 menit, lalu tempo terus naik.<br>
@@ -9476,10 +9482,10 @@ body.ldm-on .note.note-cosmic {
                     * Star points: EXPERT 2key=+2★ 3key=+2★ 4key=+3★<br>
                     * INSANE 2key=+3★ 3key=+3★ 4key=+4★<br>
                     * IMPOSSIBLE 2key=+4★ 3key=+4★ 4key=+6★<br>
-                    * Ranks: WARRIOR→ELITE→MASTER (3★ each) → MASTER→GRANDMASTER (4★) → GRANDMASTER→EPIC (5★) → EPIC→LEGEND (6★) → LEGEND→MYTHIC (8★) → MYTHIC→IMMORTAL (10★)<br>
-                    * <b>MYTHIC:</b> Lose/Restart/Exit = <b style="color:#ff4d4d;">-2★</b> penalty!<br>
-                    * <b>IMMORTAL:</b> Win: 2key=+5 | 3key=+8 | 4key=+12 💎 POIN (unlimited, not stars)<br>
-                    * MYTHIC & IMMORTAL: Notes accelerate over time during ranked matches!<br>
+                    * Rank order: {rankLadder}. Each arrow shows the stars needed to advance.<br>
+                    * <b>{mythic}:</b> Losing, restarting or leaving costs 2★.<br>
+                    * <b>{immortal}:</b> A win awards 5 points (2 keys), 8 (3 keys) or 12 (4 keys).<br>
+                    * Notes speed up over time in {mythic} and {immortal}.<br>
                     * SURVIVAL: No time limit, tempo rises automatically by survival time.<br>
                     * Survival miss limit: 2 keys=50 | 3 keys=75 | 4 keys=125.<br>
                     * OVERCLOCK: Fixed 4 keys, choose 5 or 10 minutes, then speed keeps ramping.<br>
@@ -9653,9 +9659,9 @@ body.ldm-on .note.note-cosmic {
                     * EXPERT 2key=+2★ 3key=+2★ 4key=+3★<br>
                     * INSANE 2key=+3★ 3key=+3★ 4key=+4★<br>
                     * IMPOSSIBLE 2key=+4★ 3key=+4★ 4key=+6★<br>
-                    * ランク: WARRIOR→ELITE→MASTER(3★) →GM(4★) →EPIC(5★) →LEGEND(6★) →MYTHIC(8★) →IMMORTAL(10★)<br>
-                    * <b>MYTHIC:</b> 敗北・リスタート・退出で星-2のペナルティ。<br>
-                    * <b>IMMORTAL:</b> 勝利で2キー+5 | 3キー+8 | 4キー+12 💎ポイント。<br>
+                    * ランク順: {rankLadder}。矢印の数字は昇格に必要なスター数です。<br>
+                    * <b>{mythic}:</b> 敗北・リスタート・退出で星-2のペナルティ。<br>
+                    * <b>{immortal}:</b> 勝利で2キー+5、3キー+8、4キー+12ポイント。<br>
                     * SURVIVAL: 時間制限なし、自動でテンポ上昇。<br>
                     * OVERCLOCK: 4キー固定、5分か10分、加速し続ける。<br>
                     * MULTIPLAYER: 2人でスコアを競います。開始前にミス上限を選択。レーンは各プレイヤーで別々にランダム選択され、同じレーンが続くこともあります。<br>
@@ -15352,7 +15358,7 @@ body.ldm-on .note.note-cosmic {
                     ${renderModeButton(t.overclock,   t.overclockSub, 'btn-red',    "pickMode('overclock')",  'RUSH')}
                     ${renderModeButton(t.multi,       t.multiSub,     'btn-blue',   "pickMode('multi')",      'PVP')}
                     ${renderModeButton(t.rules,       t.rulesTitle,   'btn-gold',   "showRules()",            'INFO')}
-                    ${renderModeButton(currentLang === 'id' ? 'SIMULASI GACHA' : currentLang === 'ja' ? 'ガチャゲーム' : 'GACHA GAMES', currentLang === 'id' ? 'Hasil item acak' : currentLang === 'ja' ? '運試し' : 'Try Your Luck', 'btn-purple', "showGachaGame()",        'BOARD')}
+                    ${renderModeButton(currentLang === 'id' ? 'SIMULASI GACHA' : currentLang === 'ja' ? 'ガチャゲーム' : 'GACHA GAMES', currentLang === 'id' ? 'Simulasi Klasik dan Koleksi Ritme' : currentLang === 'ja' ? '従来版とリズムコレクション' : 'Classic Simulation and Rhythm Collection', 'btn-purple', "showGachaChoices()", 'BOARD')}
                     ${renderModeButton(currentLang === 'id' ? 'MODE KLIK CEPAT' : currentLang === 'ja' ? 'スパムモード' : 'SPAM MODE', currentLang === 'id' ? 'Ketuk koin untuk skor' : currentLang === 'ja' ? 'ビットコインをクリック' : 'Click Bitcoin!', 'btn-gold', "showSpamMode()",        'ARCADE')}
                 </div>
 
@@ -15712,7 +15718,11 @@ body.ldm-on .note.note-cosmic {
             const isId = currentLang === 'id', isJa = currentLang === 'ja';
             const escHintText = t.rulesEscHint || (isJa ? 'プレイ中はESCで一時停止・再開。メニューではESCで前のメニューに戻れます。' : isId ? 'Saat bermain, ESC menjeda atau melanjutkan game. Di menu, ESC kembali ke halaman sebelumnya.' : 'ESC pauses or resumes play. In menus, ESC returns to the previous menu.');
             const okLabel = isJa ? 'OK' : isId ? 'OK' : 'OK';
-            const rulesCards = t.rulesText.split('<!-- rules-section -->').map((section, index) => {
+            const rankLadder = RANKS.map((rank, i) => `${i ? ` <span>→ ${RANK_STARS_NEEDED[i - 1]}★</span> ` : ''}<b>${getRankDisplayName(rank)}</b>`).join('');
+            const rulesText = t.rulesText.replace('{rankLadder}', rankLadder)
+                .replaceAll('{mythic}', getRankDisplayName('MYTHIC'))
+                .replaceAll('{immortal}', getRankDisplayName('IMMORTAL'));
+            const rulesCards = rulesText.split('<!-- rules-section -->').map((section, index) => {
                 const lines = section.split(/<br\s*\/?\s*>/i)
                     .map(line => line.trim().replace(/^\*\s*/, ''))
                     .filter(Boolean);
@@ -15728,6 +15738,18 @@ body.ldm-on .note.note-cosmic {
                 </div>
                 <button class="btn btn-blue" onclick="goBack()">${okLabel}</button>
             `);
+        }
+
+        function showGachaChoices() {
+            const labels = {
+                id: ['Simulasi Gacha', 'Simulasi Klasik', 'Koleksi Ritme', 'Kembali'],
+                en: ['Gacha Games', 'Classic Simulation', 'Rhythm Collection', 'Back'],
+                ja: ['ガチャゲーム', '従来のシミュレーション', 'リズムコレクション', '戻る']
+            };
+            const [title, classic, collection, back] = labels[currentLang] || labels.en;
+            showMenu(`<h2>${title}</h2><button class="btn btn-purple" onclick="showGachaGame()">${classic}</button>
+                <button class="btn btn-blue" onclick="showRhythmCollection()">${collection}</button>
+                <button class="btn btn-blue" onclick="goBack()">${back}</button>`);
         }
 
         function showRhythmCollection() {
@@ -16510,7 +16532,7 @@ body.ldm-on .note.note-cosmic {
             l.addEventListener('touchstart', function(e) {
                 e.preventDefault();
                 if (game.state !== 'INGAME' || game.isPaused) return;
-                handleGameplayKeyDown({ key: k, touchLane: true, preventDefault() {} });
+                handleGameplayKeyDown({ key: k, touchLane: true, timeStamp: e.timeStamp, preventDefault() {} });
             }, { passive: false });
             l.addEventListener('touchend', function(e) {
                 e.preventDefault();
@@ -16682,6 +16704,7 @@ body.ldm-on .note.note-cosmic {
                 lane.appendChild(note2);
                 let top2 = -50, lastTime2 = null, rafId2;
                 const pxPerMs2 = (speed + (Math.random()-0.5)*Math.max(4,speed*0.22)) / 20;
+                note2.pxPerMs = pxPerMs2;
                 function moveLDM(ts) {
                     if (!note2.parentNode || game.state !== 'INGAME' || game.sessionId !== sessionId) { note2.remove(); return; }
                     if (!game.isPaused) {
@@ -16691,7 +16714,8 @@ body.ldm-on .note.note-cosmic {
                             note2._rafId = rafId2 = requestAnimationFrame(moveLDM);
                             return;
                         }
-                        if (lastTime2 !== null) { const d = Math.min(ts-lastTime2,50); top2 += pxPerMs2*d; note2.laneTop = top2; note2.style.transform = `translateY(${top2+50}px)`; }
+                        if (lastTime2 !== null) { const d = Math.min(ts-lastTime2,50); top2 += pxPerMs2*d; note2.laneTop = top2; note2.style.transform = `translateY(${top2+50}px) translateY(-50%)`; }
+                        note2.frameTime = ts;
                         lastTime2 = ts;
                         if (top2 > window.innerHeight) {
                             if (note2.parentNode) {
@@ -16862,6 +16886,7 @@ body.ldm-on .note.note-cosmic {
             let actualSpeed = speed + (Math.random() - 0.5) * Math.max(4, speed * 0.22);
             // Convert px/frame (20ms) to px/ms for rAF
             const pxPerMs = actualSpeed / 20;
+            note.pxPerMs = pxPerMs;
             let lastTime = null;
             let rafId;
 
@@ -16881,8 +16906,9 @@ body.ldm-on .note.note-cosmic {
                         const delta = Math.min(timestamp - lastTime, 50); // cap at 50ms to avoid jumps
                         top += pxPerMs * delta;
                         note.laneTop = top;
-                        note.style.transform = `translateY(${top + 50}px)`;
+                        note.style.transform = `translateY(${top + 50}px) translateY(-50%)`;
                     }
+                    note.frameTime = timestamp;
                     lastTime = timestamp;
                     if (top > window.innerHeight) {
                         if (note.parentNode) {
@@ -16963,6 +16989,17 @@ body.ldm-on .note.note-cosmic {
             }
         }
 
+        let noteFeedbackAnimation;
+        function animateNoteFeedback(element, duration) {
+            element.style.animation = 'none';
+            noteFeedbackAnimation?.cancel();
+            noteFeedbackAnimation = element.animate([
+                { opacity: 1, transform: 'translate(-50%, -50%) scale(.92)', offset: 0 },
+                { opacity: 1, transform: 'translate(-50%, -55%) scale(1)', offset: 0.3 },
+                { opacity: 0, transform: 'translate(-50%, -85%) scale(1)' }
+            ], { duration, easing: 'ease-out' });
+        }
+
         function showFeedback(txtKey, soundName) {
             const f = document.getElementById('word-feedback');
             const t = _t();
@@ -16996,9 +17033,7 @@ body.ldm-on .note.note-cosmic {
                 f.style.cssText = '';
                 f.style.color = (txtKey === 'MISS' || txtKey === 'GHOST HIT') ? 'var(--miss-red)' : (txtKey === 'GOOD' ? '#fff' : 'var(--perfect-gold)');
                 f.style.fontSize = '5rem';
-                f.style.animation = 'none';
-                f.offsetHeight;
-                f.style.animation = 'feedbackPop 0.4s ease-out forwards';
+                animateNoteFeedback(f, 360);
                 if (txtKey !== 'MISS' && txtKey !== 'GHOST HIT') playSFX(soundName || 'hit');
                 else playSFX('miss');
                 return;
@@ -17045,15 +17080,7 @@ body.ldm-on .note.note-cosmic {
                 f.style.filter     = '';
             }
 
-            f.style.animation = 'none';
-            f.offsetHeight;
-            f.style.animation = (isUltraRare)
-                ? 'feedbackPop 1s cubic-bezier(0.175, 0.885, 0.32, 1.275) forwards, ultrarareTextShine 0.8s linear infinite'
-                : (isCosmic)
-                ? 'feedbackPop 0.8s cubic-bezier(0.175, 0.885, 0.32, 1.275) forwards'
-                : (isDiamond || isGold)
-                ? 'feedbackPop 0.65s cubic-bezier(0.175, 0.885, 0.32, 1.275) forwards'
-                : 'feedbackPop 0.5s cubic-bezier(0.175, 0.885, 0.32, 1.275) forwards';
+            animateNoteFeedback(f, isUltraRare ? 900 : isCosmic || isDiamond || isGold ? 600 : 400);
 
             if(txtKey !== 'MISS' && txtKey !== 'GHOST HIT') {
                 playSFX(soundName || 'hit');
@@ -17844,16 +17871,20 @@ body.ldm-on .note.note-cosmic {
                 // Prevent repeat events (key held down fires multiple keydown)
                 if (e.repeat || game.pressedKeys.has(actualKey)) return;
                 game.pressedKeys.add(actualKey);
-                if (game.mode === 'song') return hitSongNote(actualKey);
+                const now = performance.now();
+                const inputTime = e.timeStamp > 0 && now - e.timeStamp >= 0 && now - e.timeStamp <= 140 ? e.timeStamp : now;
+                if (game.mode === 'song') return hitSongNote(actualKey, now - inputTime);
                 const player = actualKey.startsWith('Arrow') ? 'p2' : 'p1';
 
                 const notes = lane.getElementsByClassName('note');
                 
                 if (notes.length > 0) {
-                    const target = window.innerHeight - 120;
+                    const line = document.getElementById('game-screen').querySelector?.('.target-line');
+                    const target = line ? line.offsetTop + line.offsetHeight / 2 - lane.parentNode.offsetTop : window.innerHeight - 120;
                     let n, dist = Infinity;
                     for (const candidate of notes) {
-                        const delta = Math.abs(candidate.laneTop - target);
+                        const frameAdjustment = candidate.frameTime == null ? 0 : Math.max(-50, Math.min(25, inputTime - candidate.frameTime));
+                        const delta = Math.abs(candidate.laneTop + frameAdjustment * (candidate.pxPerMs || 0) - target);
                         if (delta < dist) { n = candidate; dist = delta; }
                     }
 
@@ -18402,7 +18433,7 @@ body.ldm-on .note.note-cosmic {
     </script>
     <link rel="stylesheet" href="song-mode.css?v=6">
     <link rel="stylesheet" href="responsive-game.css?v=2">
-    <script src="song-mode.js?v=18"></script>
+    <script src="song-mode.js?v=19"></script>
     <script src="arcade-music.js?v=1"></script>
 </body>
 </html>

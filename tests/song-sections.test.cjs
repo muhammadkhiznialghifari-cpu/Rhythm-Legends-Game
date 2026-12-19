@@ -14,14 +14,15 @@ test('All 14 user sections cover the song, with exact speed boundaries',()=>{
     assert.equal(run('ISOLATION_SEGMENTS.at(-1).end'),199.24);
     assert.equal(run('ISOLATION_SEGMENTS.every((s,i,a)=>!i || s.start===a[i-1].end)'),true);
 });
-test('Chart follows section spacing and rests, with no playable notes in the closing silence',()=>{
+test('Chart fills long gaps and leaves the closing silence empty',()=>{
     const run=engine();run('globalThis.chart=makeSongChart()');
     assert.equal(run('chart.every((n,i,a)=>n.time>=0 && n.time+0.14<197 && (!i || n.time>=a[i-1].time))'),true);
     assert.equal(run('chart.every(n=>Math.abs(n.scroll-songScrollAt(n.time))<1e-9)'),true);
-    assert.equal(run(`chart.every(n=>{const s=songSegmentAt(n.time),t=n.time-s.start;return !(s.gaps==='short' && t%4.8>=3.6) && !(s.gaps==='bursts' && t%3.6>=2.4)})`),true);
+    assert.equal(run(`(()=>{const times=[...new Set(chart.map(n=>n.time))];
+        return times.slice(1).every((t,i)=>t-times[i]<=1.121); })()`),true);
     assert.equal(run(`ISOLATION_SEGMENTS.slice(0,-1).every(s=>{
         const times=[...new Set(chart.filter(n=>songSegmentAt(n.time)===s).map(n=>n.time))];
-        return times.length>0 && times.slice(1).every((t,i)=>t-times[i]>=(s.speed==='medium'?0.3:s.spacing)-0.025);
+        return times.length>0 && times.slice(1).every((t,i)=>t-times[i]>=0.275-1e-9);
     })`),true);
     assert.equal(run(`ISOLATION_SEGMENTS.filter(s=>s.speed==='fast').every(s=>
         chart.filter(n=>n.time>=s.start && n.time<s.end).length/(s.end-s.start)>1.8)`),true);
@@ -46,7 +47,7 @@ test('Each playable section has more notes while the outro stays empty',()=>{
         else assert.ok(count>old[i],'more notes in section '+i);
     });
     assert.equal(run(`(()=>{const c=randomizeSongLanes(makeSongChart()),last=new Map();for(const n of c){
-        if(n.time-(last.get(n.key)??-1)<0.299)return false;last.set(n.key,n.time);
+        if(n.time-(last.get(n.key)??-1)<0.299)return false;last.set(n.key,n.endTime ?? n.time);
     }return true})()`),true);
 });
 test('Random lanes preserve timestamps, spacing metadata, and distinct chord lanes',()=>{
@@ -60,11 +61,12 @@ test('The final accent uses all four lanes before the silent outro',()=>{
     const run=engine();
     assert.deepEqual(Array.from(run(`randomizeSongLanes(makeSongChart()).filter(n=>n.time===196.505).map(n=>n.key).sort()`)),['A','D','J','L']);
 });
-test('Exactly 850 notes are spread across every playable section',()=>{
+test('Exactly 1000 notes include every rarity and span every playable section',()=>{
     const run=engine();
     const counts=Array.from(run('ISOLATION_SEGMENTS.map(s=>makeSongChart().filter(n=>n.time>=s.start&&n.time<s.end).length)'));
-    assert.deepEqual(counts,[21,48,109,16,52,119,118,107,29,80,38,91,22,0]);
-    assert.equal(counts.reduce((sum,count)=>sum+count,0),850);
+    assert.deepEqual(counts,[22,63,130,16,69,134,143,120,34,94,45,108,22,0]);
+    assert.equal(counts.reduce((sum,count)=>sum+count,0),1000);
+    assert.equal(run(`Object.keys(SONG_RARITIES).every(r => makeSongChart().some(n=>n.rarity===r))`), true);
 });
 test('Long notes have a reachable tail inside their musical section',()=>{
     const run=engine();
@@ -81,7 +83,7 @@ test('Early hold release gives 500 points and full hold gives 10000',()=>{
         globalThis.recordPlayerMiss=(_,amount)=>calls.push(['miss',amount]);
         globalThis.recordPlayerHit=(_,judgment,points)=>calls.push([judgment,points]);
         globalThis.showFeedback=()=>{};
-        globalThis.updateHUD=()=>{};
+        globalThis._scheduleHUDUpdate=()=>{};
         const note=()=>({isConnected:true,remove(){this.isConnected=false}});
         songActive=[{key:'A',holding:true,endTime:1,node:note()}];
         songTime=()=>songLead+0.5;
@@ -92,6 +94,20 @@ test('Early hold release gives 500 points and full hold gives 10000',()=>{
         return calls;
     })()`);
     assert.deepEqual(Array.from(result, entry=>Array.from(entry)),[['good',500],['perfect',10000]]);
+});
+test('A queued keyboard input gets the special note score at its input time',()=>{
+    const run=engine();
+    assert.equal(run(`(()=>{
+        globalThis.game={state:'INGAME'};
+        globalThis.recordPlayerHit=(_,judgment,points)=>score=judgment==='perfect'?points:0;
+        globalThis._scheduleHUDUpdate=globalThis.showFeedback=globalThis.setTimeout=()=>{};
+        let score=0, removed=false;
+        songSource={}; songAudio={state:'running'}; songTime=()=>10.10;
+        songActive=[{key:'A',time:10,rarity:'diamond',node:{isConnected:true,
+            parentElement:{classList:{add(){}}},remove(){removed=true}}}];
+        hitSongNote('A',100);
+        return removed && score===5000;
+    })()`),true);
 });
 test('Every chart event can score Perfect through a full simulated song with all speed changes',()=>{
     const run=engine();
@@ -110,7 +126,7 @@ test('Every chart event can score Perfect through a full simulated song with all
         globalThis.recordPlayerHit=(p,judgment)=>{if(judgment==='perfect')perfect++};
         globalThis.recordPlayerMiss=()=>{miss++;game.miss1++};
         globalThis.applyGhostHitPenalty=()=>ghost++;
-        globalThis.showFeedback=globalThis.updateHUD=globalThis.updateIngameTimerBar=globalThis.checkGameOver=()=>{};
+        globalThis.showFeedback=globalThis._scheduleHUDUpdate=globalThis.updateIngameTimerBar=globalThis.checkGameOver=()=>{};
         globalThis.formatClock=String;
         globalThis.endGame=()=>{ended=true;game.state='ENDSCREEN'};
         songAudio={currentTime:0,baseLatency:0.01,outputLatency:0.07,

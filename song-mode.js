@@ -3,6 +3,13 @@ let songBuffer, songAudio, songSource, songGain, songFrame, songStart = 0, songO
 let songChart = [], songIndex = 0, songActive = [], songPreparing = false;
 const songLead = 2;
 const SONG_MISS_LIMITS = [25, 40, 65];
+const ISOLATION_NOTE_COUNT = 1000;
+const SONG_RARITIES = {
+    golden: { color: '#ffd84e', mark: '★', points: 3000, feedback: 'PERFECT_GOLD', miss: 2 },
+    diamond: { color: '#73d8ff', mark: '◇', points: 5000, feedback: 'PERFECT_DIAMOND', miss: 3 },
+    cosmic: { color: '#7dffd9', mark: '✦', points: 20000, feedback: 'PERFECT_COSMIC', miss: 5 },
+    ultrarare: { color: '#fff0a8', mark: '♛', points: 50000, feedback: 'PERFECT_ULTRARARE', miss: 10 }
+};
 // Segment boundaries are song seconds, excluding the pre-song countdown.
 const ISOLATION_SEGMENTS = [
     {start:0, end:10, speed:'slow', density:'few', spacing:0.6},
@@ -43,11 +50,13 @@ const lastSongMiss = new Map();
 let songDelay = 0;
 let songResuming = false, songResumeId = 0;
 function songTime() { return songSource ? songOffset + songAudio.currentTime - songStart : songOffset; }
+const SONG_HIT_WINDOW = 0.140000001;
 const songLaneColors = {A:'#53e5ff',D:'#bb91ff',J:'#ff80b5',L:'#ffd76b'};
 function renderSongRules() {
     const [first, second, third] = SONG_MISS_LIMITS;
     const rows = currentLang === 'id' ? [
-        `Isolation punya 850 note. Pilih batas miss ${first}, ${second}, atau ${third}. Ronde berakhir saat batas tercapai atau lagu selesai.`,
+        `Isolation punya ${ISOLATION_NOTE_COUNT} note. Pilih batas miss ${first}, ${second}, atau ${third}. Ronde berakhir saat batas tercapai atau lagu selesai.`,
+        'Perfect: biasa 1.000, Golden 3.000, Diamond 5.000, Cosmic 20.000, Ultra Rare 50.000 poin. Good memberi 500. Note spesial yang terlewat menambah 2, 3, 5, atau 10 miss sesuai urutan.',
         `Tekan ${keybinds[4].join('/')} di keyboard, atau sentuh jalur di layar. Note ◆ pada beberapa jalur harus ditekan bersamaan, termasuk keempat tombol di akhir lagu.`,
         'Note panjang ▰ mengikuti ketukan lagu. Tahan sampai ujung untuk Perfect 10.000 poin. Lepas lebih awal mendapat Good 500 poin. Note yang terlewat atau hold terputus saat jeda menambah 4 miss. Tombol bisa diatur di Atur Tombol.',
         'Tekan saat pusat note menyentuh garis. Untuk note biasa, Perfect sampai 60 ms dan Good sampai 140 ms. Note biasa terlewat menambah 1 miss; menekan tanpa note yang bisa dinilai menambah 2 miss.',
@@ -55,7 +64,8 @@ function renderSongRules() {
         'Jeda lewat tombol ⏸ atau ESC. Pindah tab, pindah jendela, atau audio terhenti juga menjeda permainan. Lanjutkan memulai hitung mundur 3 detik dengan arena tetap terlihat. ESC atau Tetap Jeda membatalkannya. Restart mempertahankan batas miss.',
         'Song Mode belum memiliki pilihan difficulty. Untuk memberi catatan beat, gunakan waktu lagu pada indikator ISOLATION setelah hitungan mundur.'
     ] : currentLang === 'ja' ? [
-        `Isolation は850ノート。ミス上限を ${SONG_MISS_LIMITS.join('・')} から選択。上限到達または曲の終了でラウンド終了。`,
+        `Isolation は${ISOLATION_NOTE_COUNT}ノート。ミス上限を ${SONG_MISS_LIMITS.join('・')} から選択。上限到達または曲の終了でラウンド終了。`,
+        'パーフェクトは通常1,000点、ゴールデン3,000点、ダイヤモンド5,000点、コズミック20,000点、ウルトラレア50,000点。グッドは500点。特殊ノートの見逃しは順にミス+2、+3、+5、+10。',
         `${keybinds[4].join('/')} キー、または画面のレーンをタッチ。複数レーンの ◆ は同時押し。曲の終盤には4キー同時押しがあります。`,
         '長押しノート ▰ は曲の拍に合わせます。終点まで押すとパーフェクト10,000点、早く離すとグッド500点。見逃しや長押し中の一時停止はミス+4。キー設定で操作キーを変更できます。',
         'ノート中心がラインに来たら入力。通常ノートのパーフェクトは60 ms以内、グッドは140 ms以内。通常ノートの見逃しはミス+1、空打ちは+2。',
@@ -63,7 +73,8 @@ function renderSongRules() {
         '⏸ または ESC で一時停止。別タブへの移動や音声の停止でも一時停止。再開を押すとレーンが見える状態で3秒カウントします。ESCまたは一時停止に戻るで取り消せます。リスタート時もミス上限は維持。',
         '難易度選択はありません。タイミングの報告にはカウントダウン後の ISOLATION 曲時間を使用。'
     ] : [
-        `Isolation has 850 notes. Choose a miss limit of ${first}, ${second} or ${third}. The round ends at the limit or when the song finishes.`,
+        `Isolation has ${ISOLATION_NOTE_COUNT} notes. Choose a miss limit of ${first}, ${second} or ${third}. The round ends at the limit or when the song finishes.`,
+        'Perfect awards 1,000 for a regular note, 3,000 for Golden, 5,000 for Diamond, 20,000 for Cosmic and 50,000 for Ultra Rare. Good awards 500. Missing a special note adds 2, 3, 5 or 10 misses respectively.',
         `Use ${keybinds[4].join('/')} or touch the screen lanes. ◆ notes on multiple lanes must be hit together, including all four keys near the end.`,
         'Long ▰ notes follow the song beat. Hold to the tail for Perfect and 10,000 points. Release early for Good and 500 points. Missing one or pausing mid-hold adds 4 misses. Change keys in Key Settings.',
         'Hit when the note center meets the line. For regular notes, Perfect is within 60 ms and Good within 140 ms. Missing a regular note adds 1 miss; an empty hit adds 2.',
@@ -158,6 +169,25 @@ function makeSongChart() {
         });
     }
     result.sort((a,b) => a.time - b.time);
+    // Use existing musical grid points to break up the longest rests.
+    const heads = result.filter((note, i) => i === 0 || result[i - 1].time !== note.time);
+    for (let i = 1; i < heads.length; i++) {
+        const start = heads[i - 1].time, end = heads[i].time;
+        if (end - start < 1.05) continue;
+        const middle = (start + end) / 2;
+        const pickup = candidates.filter(time => time >= start + 0.299 && time <= end - 0.299)
+            .sort((a, b) => Math.abs(a - middle) - Math.abs(b - middle))[0];
+        if (pickup !== undefined) result.push({time: pickup, scroll: songScrollAt(pickup), key: 'A', color: songLaneColors.A, pattern: 'tap'});
+    }
+    result.sort((a,b) => a.time - b.time);
+    const solo = result.filter(note => note.pattern === 'tap');
+    const extra = ISOLATION_NOTE_COUNT - result.length;
+    for (let i = 0; i < extra; i++) {
+        const note = solo[Math.floor((i + 0.5) * solo.length / extra)];
+        note.pattern = 'chord';
+        result.push({...note, key: 'J', color: songLaneColors.J});
+    }
+    result.sort((a,b) => a.time - b.time);
     const holdSections = [0, 1, 3, 4, 8, 10, 12];
     for (const index of holdSections) {
         const section = ISOLATION_SEGMENTS[index];
@@ -169,6 +199,15 @@ function makeSongChart() {
             note.endTime = note.time + 0.6;
         }
     }
+    const raritySlots = result.filter((note, i) => note.pattern !== 'hold' && note.time >= 10 && note.time < 196 &&
+        (i === 0 || result[i - 1].time !== note.time));
+    // Fixed chart accents keep rarity and scoring consistent between replays.
+    raritySlots.forEach((note, i) => {
+        if (i === Math.floor(raritySlots.length * 0.82)) note.rarity = 'ultrarare';
+        else if (i % 83 === 27) note.rarity = 'cosmic';
+        else if (i % 29 === 14) note.rarity = 'diamond';
+        else if (i % 7 === 3) note.rarity = 'golden';
+    });
     return result;
 }
 async function prepareSong() {
@@ -228,6 +267,8 @@ function startSongPlayback() {
     document.body.classList.add('song-playing');
     const badge=document.createElement('div');badge.id='song-now-playing';
     badge.setAttribute('aria-live','off');document.body.appendChild(badge);
+    const timer = document.getElementById('timer-display');
+    let badgeText, timerText;
     if (!game.isPaused) startSongSource();
     const session = game.sessionId;
     function frame() {
@@ -241,22 +282,30 @@ function startSongPlayback() {
             const section=songSegmentAt(position);
             const words=currentLang==='id'?{slow:'LAMBAT',medium:'SEDANG',fast:'CEPAT',none:'JEDA PENUTUP'}:currentLang==='ja'?{slow:'低速',medium:'中速',fast:'高速',none:'アウトロ'}:{slow:'SLOW',medium:'MEDIUM',fast:'FAST',none:'OUTRO'};
             const stage=words[section.density==='none'?'none':section.speed];
-            badge.dataset.speed=section.speed;
-            badge.dataset.section=String(section.start);
+            if (badge.dataset.section !== String(section.start)) {
+                badge.dataset.speed = section.speed;
+                badge.dataset.section = String(section.start);
+            }
             const scrollNow=songScrollAt(now-songLead-songDelay);
             const missLabel = currentLang === 'ja' ? 'ミス' : 'MISS';
-            badge.textContent=now<songLead?`♫ ISOLATION · ${Math.ceil(songLead-now)}`:`♫ ISOLATION · ${stage} · ${formatClock(Math.floor(position))} / 3:19 · ${missLabel} ${game.miss1}/${game.maxMiss}`;
+            const status = now<songLead?`♫ ISOLATION · ${Math.ceil(songLead-now)}`:`♫ ISOLATION · ${stage} · ${formatClock(Math.floor(position))} / 3:19 · ${missLabel} ${game.miss1}/${game.maxMiss}`;
+            if (status !== badgeText) badge.textContent = badgeText = status;
             const target = line.offsetTop + line.offsetHeight/2 - lanes.offsetTop;
             game.timeLeft = Math.max(0, Math.ceil(songLead + songBuffer.duration - now));
             game.elapsedTime = Math.floor(now);
-            document.getElementById('timer-display').textContent = formatClock(game.timeLeft);
+            if (timerText !== game.timeLeft) {
+                timerText = game.timeLeft;
+                timer.textContent = formatClock(timerText);
+            }
             while (songIndex < songChart.length && songChart[songIndex].scroll <= scrollNow+1) {
                 const entry = songChart[songIndex++], node = document.createElement('div');
                 node.className = `note song-note song-note-${entry.pattern}`;
                 node.dataset.pattern = entry.pattern;
                 node.dataset.key = entry.key;
-                node.textContent=entry.pattern==='chord'?'◆':entry.pattern==='hold'?'▰':entry.key;
-                node.style.cssText = `top:0;background:${entry.color};color:${entry.color};`;
+                const rarity = SONG_RARITIES[entry.rarity];
+                const color = rarity?.color ?? entry.color;
+                node.textContent = entry.pattern === 'chord' ? `◆${rarity?.mark ?? ''}` : (rarity?.mark ?? (entry.pattern === 'hold' ? '▰' : entry.key));
+                node.style.cssText = `top:0;background:${color};color:${color};`;
                 if (entry.pattern === 'hold') node.style.setProperty('--hold-height', `${(songScrollAt(entry.endTime)-entry.scroll)*(target+50)}px`);
                 document.getElementById('l-' + entry.key).appendChild(node);
                 songActive.push({...entry, time: entry.time + songLead + songDelay, node});
@@ -273,12 +322,13 @@ function startSongPlayback() {
                     if (now >= entry.endTime + songLead + songDelay) finishSongHold(entry.key);
                     return entry.node.isConnected;
                 }
-                if (delta < -0.140000001) {
+                // Leave a frame for queued input. Judging still uses the actual input time.
+                if (delta < -(SONG_HIT_WINDOW + 0.035)) {
                     lastSongMiss.set(entry.key, entry.time);
                     entry.node.remove();
-                    recordPlayerMiss('p1', entry.pattern === 'hold' ? 4 : 1);
+                    recordPlayerMiss('p1', entry.pattern === 'hold' ? 4 : (SONG_RARITIES[entry.rarity]?.miss ?? 1));
                     showFeedback('MISS');
-                    updateHUD();
+                    _scheduleHUDUpdate();
                     return false;
                 }
                 return true;
@@ -320,23 +370,28 @@ function reportSongAudioPause() {
     text.textContent=currentLang==='id'?'Audio terhenti. Tekan Lanjut untuk mengaktifkan suara kembali.':currentLang==='ja'?'音声が停止しました。再開を押して音声を有効にしてください。':'Audio stopped. Press Resume to enable sound again.';
     document.getElementById('menu-container').appendChild(text);
 }
-function hitSongNote(key) {
+function hitSongNote(key, inputDelay = 0) {
     if (!songSource || game.isPaused || game.state !== 'INGAME') return;
     if(songAudio.state && songAudio.state!=='running') { reportSongAudioPause();return; }
-    const now = songTime();
-    const closest = songActive.filter(x => x.key === key && x.node.isConnected).sort((a,b) => Math.abs(a.time-now)-Math.abs(b.time-now))[0];
-    const delta = closest ? Math.abs(closest.time - now) : Infinity;
-    if (delta <= 0.140000001) {
+    const now = songTime() - inputDelay / 1000;
+    let closest, delta = Infinity;
+    for (const note of songActive) {
+        if (note.key !== key || !note.node.isConnected || note.holding) continue;
+        const distance = Math.abs(note.time - now);
+        if (distance < delta) { closest = note; delta = distance; }
+    }
+    if (delta <= SONG_HIT_WINDOW) {
         if (closest.pattern === 'hold') {
             closest.holding = true;
             closest.node.classList.add('hold-active');
             return;
         }
         const perfect = delta <= 0.060000001;
-        recordPlayerHit('p1', perfect ? 'perfect' : 'good', perfect ? 1000 : 500);
+        const rarity = SONG_RARITIES[closest.rarity];
+        recordPlayerHit('p1', perfect ? 'perfect' : 'good', perfect ? (rarity?.points ?? 1000) : 500);
         const lane=closest.node.parentElement;
         lane.classList.add('hit-flash');setTimeout(()=>lane.classList.remove('hit-flash'),100);
-        showFeedback(perfect ? 'PERFECT' : 'GOOD', 'songHit');
+        showFeedback(perfect ? (rarity?.feedback ?? 'PERFECT') : 'GOOD', 'songHit');
         closest.node.remove();
     } else {
         // An input just after expiry may arrive before or after the miss frame.
@@ -344,7 +399,7 @@ function hitSongNote(key) {
         if (missedAt != null && now - missedAt <= 0.2) return;
         applyGhostHitPenalty(key);
     }
-    updateHUD();
+    _scheduleHUDUpdate();
 }
 function finishSongHold(key) {
     const hold = songActive.find(entry => entry.key === key && entry.holding && entry.node.isConnected);
@@ -354,5 +409,5 @@ function finishSongHold(key) {
     recordPlayerHit('p1', complete ? 'perfect' : 'good', complete ? 10000 : 500);
     showFeedback(complete ? 'PERFECT' : 'GOOD', 'songHit');
     hold.node.remove();
-    updateHUD();
+    _scheduleHUDUpdate();
 }

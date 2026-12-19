@@ -56,7 +56,7 @@ async function run(){
  await wait("!!document.querySelector('[onclick*=chooseSongMissLimit]')");
  assert.deepEqual(await ev(`Array.from(document.querySelectorAll('[onclick*=chooseSongMissLimit]'), b=>b.textContent.trim())`),['25 MISS','40 MISS','65 MISS']);
  assert.equal(await ev("document.querySelector('#song-trim')===null && !document.getElementById('menu-container').textContent.includes('DEBUT')"),true);
- assert.ok(await ev('songChart.length === 850 && songBuffer.duration > 190'));
+ assert.ok(await ev('songChart.length === 1000 && songBuffer.duration > 190'));
  assert.ok(await ev("songChart.some(n=>n.pattern==='chord') && songChart.filter(n=>n.pattern==='hold').length===14 && songChart.every(n=>n.color && n.pattern)"));
  await act('chooseSongMissLimit(25)'); await wait("game.state==='INGAME' && songSource && document.querySelector('.note')");
  assert.equal(await ev('new Set(songChart.map(n=>n.color)).size'),4);
@@ -229,11 +229,13 @@ async function run(){
  await click('#account-indicator');await click('[data-username="AlphaQA"]');await field('acc-login-pass','qa123');await click('#acc-login-btn');
  // Seed prerequisites only in the isolated QA profile. Exercise each mode through its menu.
  await ev("game.completedDiffs=['DEBUT','ELITE','EXPERT'];saveAccountData();initMainMenu()");
- await act('showGachaGame()'); await act('showRhythmCollection()');
+ await act('showGachaChoices()'); await act('showGachaGame()');
+ assert.ok(await ev("!!document.querySelector('#gachaLogs')"));
+ await ev('goBack()'); await act('showRhythmCollection()');
  assert.equal(await ev("document.querySelectorAll('[data-revealed]').length"),3);
  await ev("spinRhythmItem(document.querySelector('[data-revealed]'))");
  assert.equal(await ev("document.querySelector('[data-revealed]').textContent"),'Selesai');
- await ev('goBack()'); assert.ok(await ev("!!document.querySelector('#gachaLogs')"));
+ await ev('goBack()'); assert.ok(await ev("!!document.querySelector('[onclick=\"showGachaGame()\"]')"));
  await ev('goBack()');
  for(const [mode,actions] of Object.entries({classic:['pickDuration(2)','setDuration(30)',"startNow('DEBUT')",'setClassicMissLimit(25)'],multi:['setPlayerNames()', "pickDuration(2, 'DEBUT')",'setDuration(30)','setMaxMiss(20)'],rank:["pickRankedKeys('DEBUT')",'startRankedMatch(2)'],survival:['startSurvival(2)'],overclock:['startOverclock(300)']})){
  if(mode==='classic'){await click('#ldm-toggle-btn');await wait("!_ldmActive && !document.querySelector('#ldm-disable-loading-overlay')");}
@@ -264,7 +266,21 @@ async function run(){
      await delay(35);
    }
    assert.ok(await ev("game.score1>0 && game.timeLeft===0 && game.state==='ENDSCREEN'"));
- }else if(mode==='survival'||mode==='multi')await ev("for(let i=0;i<150 && game.state==='INGAME';i++) applyGhostHitPenalty('A')");
+ }else if(mode==='survival'||mode==='multi'){
+   if(mode==='multi') {
+     await wait("!!document.querySelector('#p1-lanes .note')");
+     assert.ok(await ev(`(()=>{
+     const note=document.querySelector('#p1-lanes .note');
+     if(!note)return false;
+     const key=note.parentElement.id.slice(2), before=game.score1;
+     note.dataset.hold=''; note.laneTop=innerHeight-120;
+     window.dispatchEvent(new KeyboardEvent('keydown',{key}));
+     window.dispatchEvent(new KeyboardEvent('keyup',{key}));
+     return game.score1>before && !note.isConnected;
+     })()`));
+   }
+   await ev("for(let i=0;i<150 && game.state==='INGAME';i++) applyGhostHitPenalty('A')");
+ }
  else await ev("game.clockStart -= game.duration * 1000");
  await wait("game.state==='ENDSCREEN'");assert.ok(await ev("document.querySelector('#menu-container').innerText.includes('Max combo')"));
  assert.equal(await ev('arcadeMusic'),null);
