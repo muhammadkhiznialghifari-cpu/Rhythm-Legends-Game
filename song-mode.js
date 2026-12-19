@@ -6,7 +6,7 @@ const SONG_MISS_LIMITS = [25, 40, 65, 999999];
 function songMissCapText() {
     return game.maxMiss >= 999999 ? (currentLang === 'ja' ? '無制限' : currentLang === 'id' ? 'Tanpa Batas' : 'No Limit') : game.maxMiss;
 }
-const ISOLATION_NOTE_COUNT = 1000;
+const ISOLATION_NOTE_COUNT = 700;
 const SONG_RARITIES = {
     golden: { color: '#ffd84e', mark: '★', points: 3000, feedback: 'PERFECT_GOLD', miss: 2 },
     diamond: { color: '#73d8ff', mark: '◇', points: 5000, feedback: 'PERFECT_DIAMOND', miss: 3 },
@@ -192,13 +192,32 @@ function makeSongChart() {
     }
     result.sort((a,b) => a.time - b.time);
     const solo = result.filter(note => note.pattern === 'tap');
-    const extra = ISOLATION_NOTE_COUNT - result.length;
+    const extra = Math.max(0, ISOLATION_NOTE_COUNT - result.length);
     for (let i = 0; i < extra; i++) {
         const note = solo[Math.floor((i + 0.5) * solo.length / extra)];
         note.pattern = 'chord';
         result.push({...note, key: 'J', color: songLaneColors.J});
     }
     result.sort((a,b) => a.time - b.time);
+    // Preserve the musical hit times, then favor single taps on most beats.
+    const pairs = [];
+    for (let i = 0; i < result.length;) {
+        let end = i + 1;
+        while (end < result.length && result[end].time === result[i].time) end++;
+        if (end - i !== 2) { i = end; continue; }
+        const section = songSegmentAt(result[i].time);
+        const weight = section.speed === 'fast' ? 0.48 : section.speed === 'medium' ? 0.32 : 0.16;
+        const fraction = Math.abs(Math.sin(result[i].time * 12.9898) * 43758.5453) % 1;
+        pairs.push({second:result[i + 1], priority:fraction / weight});
+        i = end;
+    }
+    const keep = new Set(pairs.sort((a,b)=>a.priority-b.priority)
+        .slice(0, ISOLATION_NOTE_COUNT - (result.length - pairs.length)).map(pair=>pair.second));
+    const remove = new Set(pairs.filter(pair=>!keep.has(pair.second)).map(pair=>pair.second));
+    for (let i=result.length-1; i>=0; i--) if (remove.has(result[i])) result.splice(i,1);
+    result.forEach((note, i) => {
+        if (note.time !== result[i - 1]?.time && note.time !== result[i + 1]?.time) note.pattern = 'tap';
+    });
     const holdSections = [0, 1, 3, 4, 8, 10, 12];
     for (const index of holdSections) {
         const section = ISOLATION_SEGMENTS[index];

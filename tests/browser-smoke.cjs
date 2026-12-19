@@ -101,7 +101,8 @@ async function run(){
  await wait("!!document.querySelector('[onclick*=chooseSongMissLimit]')");
  assert.deepEqual(await ev(`Array.from(document.querySelectorAll('[onclick*=chooseSongMissLimit]'), b=>b.textContent.trim())`),['25 MISS','40 MISS','65 MISS','∞ TANPA BATAS']);
  assert.equal(await ev("document.querySelector('#song-trim')===null && !document.getElementById('menu-container').textContent.includes('DEBUT')"),true);
- assert.ok(await ev('songChart.length === 1000 && songBuffer.duration > 190'));
+ assert.ok(await ev('songChart.length === 700 && songBuffer.duration > 190'));
+ assert.ok(await ev("songChart.filter(n=>n.pattern==='tap').length>songChart.filter(n=>n.pattern==='chord').length/2"));
  assert.ok(await ev("songChart.some(n=>n.pattern==='chord') && songChart.filter(n=>n.pattern==='hold').length===14 && songChart.every(n=>n.color && n.pattern)"));
  await act('chooseSongMissLimit(25)'); await wait("game.state==='INGAME' && songSource && document.querySelector('.note')");
  assert.equal(await ev('new Set(songChart.map(n=>n.color)).size'),4);

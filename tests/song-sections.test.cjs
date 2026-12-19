@@ -38,13 +38,12 @@ test('Scroll is continuous and increasing across every speed change',()=>{
         if(visible.some(n=>n.scroll<songScrollAt(t)))return false;
     }return true})()`),true);
 });
-test('Each playable section has more notes while the outro stays empty',()=>{
+test('Each playable section has notes while the outro stays empty',()=>{
     const run=engine();
     const counts=Array.from(run('ISOLATION_SEGMENTS.map(s=>makeSongChart().filter(n=>n.time>=s.start && n.time<s.end).length)'));
-    const old=[11,32,80,8,35,89,88,80,17,57,23,66,13,0];
     counts.forEach((count,i)=>{
         if(i===13)assert.equal(count,0);
-        else assert.ok(count>old[i],'more notes in section '+i);
+        else assert.ok(count>0,'notes in section '+i);
     });
     assert.equal(run(`(()=>{const c=randomizeSongLanes(makeSongChart()),last=new Map();for(const n of c){
         if(n.time-(last.get(n.key)??-1)<0.299)return false;last.set(n.key,n.endTime ?? n.time);
@@ -77,7 +76,7 @@ test('Doubles share lanes without locking into alternating pairs across replays'
                 if(a!==b && [...a].some(key=>b.includes(key)))shared++;
                 if(i>=3 && a===pairs[i-3] && b===pairs[i-2])return false;
             }
-            if(shared<100)return false;
+            if(shared<20)return false;
         }
         return true;
     })()`));
@@ -86,12 +85,19 @@ test('The final accent uses all four lanes before the silent outro',()=>{
     const run=engine();
     assert.deepEqual(Array.from(run(`randomizeSongLanes(makeSongChart()).filter(n=>n.time===196.505).map(n=>n.key).sort()`)),['A','D','J','L']);
 });
-test('Exactly 1000 notes include every rarity and span every playable section',()=>{
+test('700 notes include every rarity and span every playable section',()=>{
     const run=engine();
     const counts=Array.from(run('ISOLATION_SEGMENTS.map(s=>makeSongChart().filter(n=>n.time>=s.start&&n.time<s.end).length)'));
-    assert.deepEqual(counts,[22,63,130,16,69,134,143,120,34,94,45,108,22,0]);
-    assert.equal(counts.reduce((sum,count)=>sum+count,0),1000);
+    assert.deepEqual(counts,[12,41,98,12,41,104,100,86,17,72,28,75,14,0]);
+    assert.equal(counts.reduce((sum,count)=>sum+count,0),700);
     assert.equal(run(`Object.keys(SONG_RARITIES).every(r => makeSongChart().some(n=>n.rarity===r))`), true);
+    assert.equal(run(`(()=>{const chart=randomizeSongLanes(makeSongChart()),groups=new Map();
+        for(const note of chart)groups.set(note.time,(groups.get(note.time)||0)+1);
+        const sizes=[...groups.values()];
+        return sizes.filter(size=>size===1).length===304 &&
+            sizes.filter(size=>size===2).length===196 &&
+            sizes.filter(size=>size===4).length===1;
+    })()`),true);
 });
 test('Long notes have a reachable tail inside their musical section',()=>{
     const run=engine();
