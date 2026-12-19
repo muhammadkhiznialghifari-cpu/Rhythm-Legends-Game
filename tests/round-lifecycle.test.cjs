@@ -86,7 +86,7 @@ function fixture() {
         _hudRafId: null, _hudDirty: false, _domCache: {}, laneCooldowns: {}, laneLastHold: {},
         _lastGameConfig: null, _lbCache: { ranked: [], survival: [], ts: 10 },
         _t: () => ({ finished: 'FINISHED', limitMiss: 'FAILED', newHighScore: 'NEW RECORD' }),
-        _getCurrentUser: () => 'tester', _scheduleHUDUpdate: noop, checkGameOver: noop,
+        _getCurrentUser: () => 'tester', _getAccounts: () => ({tester: {completedDiffs: c.game.completedDiffs}}), _scheduleHUDUpdate: noop, checkGameOver: noop,
         playSFX: noop, showFeedback: noop, resetAmbientVisuals: noop,
         startArcadeMusic: noop, pauseArcadeMusic: noop, playArcadeMusic: noop, stopArcadeMusic: noop,
         getTempoProfile: () => ({ display: 'EXPERT' }), getModeLabel: x => x,
@@ -114,7 +114,7 @@ function fixture() {
         'getPlayerMultiplier','recordPlayerHit','recordPlayerMiss','getPlayerAccuracy','escapeGameText','renderPvpStats',
         'handleGameplayKeyDown','applyGhostHitPenalty','createLaneElement','renderPauseMenu','cancelResumeCountdown','togglePause',
         'cleanupAllNotes','stopGameplayActivity','saveLastGameConfig','endGame',
-        'isRankedUnlocked','isSurvivalUnlocked','calculateMaxMiss','validateGameplayAccess',
+        'hasEliteModeAccess','recordClassicEliteRound','calculateMaxMiss','validateGameplayAccess',
         'playAgain','resetRank','createNote','startTimer','startGameplaySession','resetIngame','exitToMenu']) {
         vm.runInContext(functionSource(name), c);
     }
@@ -194,8 +194,34 @@ test('Valid ranked replay recalculates miss cap', () => {
 test('Locked modes are checked at start, including legacy difficulty names', () => {
     const { c } = fixture(); c.game.mode = 'rank'; c.game.state = 'MENU';
     c.startGameplaySession(); assert.equal(c.loadingDone, undefined);
-    c.game.completedDiffs = ['NOOB','PRO','HACKER']; c.startGameplaySession();
+    c.game.completedDiffs = ['PRO']; c.startGameplaySession();
     assert.equal(c.game.state, 'LOADING');
+});
+test('One Classic ELITE result unlocks all three modes for its account only', () => {
+    const { c } = fixture();
+    const accounts = { tester: {}, other: {} };
+    let user = 'tester';
+    c._getCurrentUser = () => user;
+    c._getAccounts = () => structuredClone(accounts);
+    c._saveAccounts = value => Object.assign(accounts, value);
+    for (const mode of ['song', 'rank', 'survival']) {
+        c.game.mode = mode;
+        assert.equal(c.validateGameplayAccess(), false);
+    }
+    Object.assign(c.game, { state: 'INGAME', mode: 'classic', difficulty: 'ELITE', classicEliteRoundUser: 'tester' });
+    user = 'other';
+    c.recordClassicEliteRound();
+    assert.equal(c.hasEliteModeAccess(), false);
+    user = 'tester';
+    c.endGame('limitMiss');
+    for (const mode of ['song', 'rank', 'survival']) {
+        Object.assign(c.game, { mode, difficulty: 'DEBUT', lanes: 2 });
+        assert.equal(c.validateGameplayAccess(), true);
+    }
+    for (const account of ['other', null]) {
+        user = account;
+        assert.equal(c.hasEliteModeAccess(), false);
+    }
 });
 test('Double start and stale loading callback cannot start multiple rounds', () => {
     const { c } = fixture(); c.game.state = 'MENU'; c.startGameplaySession();

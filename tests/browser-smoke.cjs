@@ -77,7 +77,26 @@ async function run(){
  await ev("setLanguage('id')");
  if(process.env.RHYTHM_KEYBINDS_ONLY==='1'){assert.deepEqual(errors,[]);return;}
  await ev('initMainMenu()');
+ async function create(name){await click('#account-indicator');await click('#acc-tab-create');for(const [id,value] of [['acc-new-user',name],['acc-new-pass','qa123'],['acc-new-pass2','qa123']])await field(id,value);await click('#acc-create-btn');await wait('!!document.querySelector('+JSON.stringify('[data-username="'+name+'"]')+')');await click('[data-username="'+name+'"]');await field('acc-login-pass','qa123');await click('#acc-login-btn');await wait('_getCurrentUser()==='+JSON.stringify(name));await delay(650);await click('#tut-skip');}
  if(process.env.RHYTHM_LAYOUT_ONLY!=='1') {
+ const gatedModes=['showSongSetup()',"pickMode('rank')","pickMode('survival')"];
+ async function expectLocked(action){
+   await act(action);
+   assert.ok(await ev("document.querySelector('#menu-container').innerText.includes('ELITE')"));
+   await act('goBack()');
+ }
+ for(const action of gatedModes)await expectLocked(action);
+ await create('SongQA');
+ for(const action of gatedModes)await expectLocked(action);
+ await act("pickMode('classic')");
+ for(const action of ['pickDuration(2)','setDuration(30)',"startNow('ELITE')",'setClassicMissLimit(25)','_runPendingConfirm()'])await act(action);
+ await wait("game.state==='INGAME' && document.querySelector('.note')");
+ await ev('game.miss1=game.maxMiss;checkGameOver()');
+ await wait("game.state==='ENDSCREEN'");
+ assert.ok(await ev("_getAccounts().SongQA.playedClassicElite && !game.completedDiffs.includes('ELITE')"));
+ await ev('initMainMenu()');
+ for(const action of gatedModes){await act(action);assert.ok(await ev("!document.querySelector('#menu-container').innerText.includes('SYARAT BUKA MODE')"));await act('goBack()');}
+ console.log('One Classic ELITE round unlocks all three modes even on a loss');
  await act('showSongSetup()'); await act('prepareSong()');
  await wait("!!document.querySelector('[onclick*=chooseSongMissLimit]')");
  assert.deepEqual(await ev(`Array.from(document.querySelectorAll('[onclick*=chooseSongMissLimit]'), b=>b.textContent.trim())`),['25 MISS','40 MISS','65 MISS']);
@@ -243,7 +262,6 @@ async function run(){
  await send('Page.reload',{ignoreCache:true});await wait("typeof game==='object' && !!document.querySelector('.mode-entry')");
  assert.equal(await ev("_ldmActive && document.getElementById('ldm-status-text').innerText==='NYALA'"),true);
  await click('#wp-startbtn');await ev('document.querySelector("[onclick=\\"closeLDMWelcomePopup()\\"]")?.click()');
- async function create(name){await click('#account-indicator');await click('#acc-tab-create');for(const [id,value] of [['acc-new-user',name],['acc-new-pass','qa123'],['acc-new-pass2','qa123']])await field(id,value);await click('#acc-create-btn');await wait('!!document.querySelector('+JSON.stringify('[data-username="'+name+'"]')+')');await click('[data-username="'+name+'"]');await field('acc-login-pass','qa123');await click('#acc-login-btn');await wait('_getCurrentUser()==='+JSON.stringify(name));await delay(650);await click('#tut-skip');}
  await create('AlphaQA');await create('BetaQA');await click('#account-indicator');await click('[data-username="BetaQA"]');await click('#acc-edit-btn');await field('acc-edit-new-user','BetaRenamed');await field('acc-edit-user-pass','qa123');await click('#acc-edit-user-btn');await wait("_getCurrentUser()==='BetaRenamed'");await click('#acc-delete-btn');await field('acc-delete-pass','qa123');await click('#acc-delete-confirm-btn');assert.equal(await ev("_getCurrentUser()===null && !!_getAccounts().AlphaQA && !_getAccounts().BetaRenamed"),true);
  await click('#account-indicator');await click('[data-username="AlphaQA"]');await field('acc-login-pass','qa123');await click('#acc-login-btn');await click('#account-indicator');await click('[data-username="AlphaQA"]');await click('#acc-logout-btn');assert.equal(await ev('_getCurrentUser()'),null);
  console.log('Account creation, switch, rename, delete and logout passed in temporary Edge profile');

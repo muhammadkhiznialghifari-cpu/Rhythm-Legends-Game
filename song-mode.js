@@ -85,6 +85,7 @@ function renderSongRules() {
     return `<section id="song-rules" class="rules-card"><h3>${songModeTitle()} · Isolation</h3><ul>${rows.map(row=>`<li>${row}</li>`).join('')}</ul></section>`;
 }
 function showSongSetup() {
+    if (!hasEliteModeAccess()) return showEliteModeLock();
     const id = currentLang === 'id', ja = currentLang === 'ja';
     showMenu(`<h1>♫ ${songModeTitle()}</h1><h2>Isolation</h2><p>${keybinds[4].join(' ')} · 3:19</p>
         <p>${ja?'ラインにノートの中心を合わせよう':id?'Tekan saat tengah note menyentuh garis.':'Hit when the note center meets the line.'}</p>
@@ -218,9 +219,9 @@ function makeSongChart() {
     return result;
 }
 async function prepareSong() {
-    if (songPreparing) return;
-    songPreparing = true;
     const status = document.getElementById('song-status');
+    if (songPreparing || !status || !hasEliteModeAccess()) return;
+    songPreparing = true;
     status.textContent = currentLang === 'ja' ? '音声を読み込み中…' : currentLang === 'id' ? 'Memuat audio…' : 'Loading audio…';
     try {
         songAudio ??= new (window.AudioContext || window.webkitAudioContext)();
@@ -232,7 +233,7 @@ async function prepareSong() {
             songChart = makeSongChart();
         }
         if (!songChart.length) throw Error('No chart notes detected');
-        if (!status.isConnected) return;
+        if (!status.isConnected || !hasEliteModeAccess()) return;
         status.textContent = '';
         game.mode = 'song'; game.lanes = 4; game.difficulty = '';
         game.duration = Math.ceil(songBuffer.duration + songLead); game.timeLeft = game.duration;

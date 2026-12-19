@@ -11356,10 +11356,10 @@ body.ldm-on .note.note-cosmic {
 
             if (locked) {
                 return `
-                    <div class="mode-entry ${meta.cls} mode-entry-locked" onclick="showLockMessage('${chip}')" style="cursor:pointer;opacity:0.55;position:relative;" data-lock-msg="${(lockMsg||'').replace(/'/g,'&#39;')}">
+                    <div class="mode-entry ${meta.cls} mode-entry-locked" onclick="${onClick}" style="cursor:pointer;opacity:0.55;position:relative;">
                         <div class="mode-chip">${chipLabel}</div>
                         <div class="mode-entry-icon" style="filter:grayscale(0.6);">🔒</div>
-                        <button class="btn ${btnClass}" style="pointer-events:none;opacity:0.6;">${label}</button>
+                        <button class="btn ${btnClass}" style="opacity:0.75;">${label}</button>
                         <div class="mode-btn-sub" style="color:rgba(255,255,255,0.35);">${lockMsg || subtext}</div>
                         <div class="mode-entry-accent-bar" style="background:rgba(255,255,255,0.08);"></div>
                     </div>
@@ -11374,15 +11374,6 @@ body.ldm-on .note.note-cosmic {
                     <div class="mode-entry-accent-bar" style="background:${meta.accentGrad};"></div>
                 </div>
             `;
-        }
-
-        function showLockMessage(chip) {
-            const isId = currentLang === 'id', isJa = currentLang === 'ja';
-            let mode = chip === 'LADDER' ? 'rank' : chip === 'ENDLESS' ? 'survival' : '';
-            if (!mode) return;
-            const msg = getUnlockProgressText(mode);
-            const title = isJa ? '🔒 ロック中' : isId ? '🔒 TERKUNCI' : '🔒 LOCKED';
-            showToast(title + ' — ' + msg, '#ff8d42');
         }
 
         function formatClock(totalSeconds) {
@@ -11707,6 +11698,7 @@ body.ldm-on .note.note-cosmic {
         };
 
         function showRankedOverview() {
+            if (!hasEliteModeAccess()) return showEliteModeLock();
             const t = _t();
             const nextRank = getNextRank(game.rank);
             const currentCfg = getRankVisual(game.rank);
@@ -12302,6 +12294,7 @@ body.ldm-on .note.note-cosmic {
         }
 
         function showSurvivalSetup() {
+            if (!hasEliteModeAccess()) return showEliteModeLock();
             const t = _t();
             const laneButtons = getLaneOptions().map(option => {
                 const missLimit = option.count === 2 ? 50 : option.count === 3 ? 75 : 125;
@@ -12800,6 +12793,7 @@ body.ldm-on .note.note-cosmic {
             stopGameplayActivity();
             const sessionId = ++game.sessionId;
             game.state = 'INGAME';
+            game.classicEliteRoundUser = game.mode === 'classic' ? _getCurrentUser() : null;
             game.isPaused = false;
             // Add is-ingame class to pause all heavy decorative animations
             document.body.classList.add('is-ingame');
@@ -15046,110 +15040,47 @@ body.ldm-on .note.note-cosmic {
             toast._t = setTimeout(() => { toast.style.opacity = '0'; }, 2800);
         }
 
-        // Check if survival mode is unlocked (need DEBUT + ELITE classic completions)
-        function isSurvivalUnlocked() {
+        function hasEliteModeAccess() {
             const user = _getCurrentUser();
-            if (!user) return false;
-            const diffs = game.completedDiffs || [];
-            return (diffs.includes('NOOB') || diffs.includes('DEBUT')) && (diffs.includes('PRO') || diffs.includes('ELITE'));
+            const account = user && _getAccounts()[user];
+            if (!account) return false;
+            const clears = account.completedDiffs;
+            return account.playedClassicElite === true ||
+                (Array.isArray(clears) && (clears.includes('ELITE') || clears.includes('PRO')));
         }
 
-        // Check if ranked mode is unlocked (need DEBUT + ELITE + EXPERT classic completions)
-        function isRankedUnlocked() {
+        function recordClassicEliteRound() {
             const user = _getCurrentUser();
-            if (!user) return false;
-            const diffs = game.completedDiffs || [];
-            return (diffs.includes('NOOB') || diffs.includes('DEBUT')) && (diffs.includes('PRO') || diffs.includes('ELITE')) && (diffs.includes('HACKER') || diffs.includes('EXPERT'));
+            if (!user || user !== game.classicEliteRoundUser || game.mode !== 'classic' || !['ELITE', 'PRO'].includes(game.difficulty)) return;
+            const accounts = _getAccounts();
+            if (!accounts[user] || accounts[user].playedClassicElite === true) return;
+            accounts[user].playedClassicElite = true;
+            _saveAccounts(accounts);
         }
 
-        // Get unlock progress text for a mode
-        function getUnlockProgressText(mode) {
-            const isId = currentLang === 'id', isJa = currentLang === 'ja';
-            const user = _getCurrentUser();
-            const diffs = game.completedDiffs || [];
-            
-            if (!user) {
-                return isJa ? 'ログインまたはアカウント作成が必要です' 
-                     : isId ? 'Login atau buat akun dulu' 
-                     :        'Login or create an account first';
-            }
-            
-            if (mode === 'survival') {
-                const need = [];
-                if (!diffs.includes('NOOB') && !diffs.includes('DEBUT')) need.push('DEBUT');
-                if (!diffs.includes('PRO') && !diffs.includes('ELITE'))  need.push('ELITE');
-                if (need.length === 0) return '';
-                const prefix = isJa ? 'クラシックで先にクリアしてください: ' : isId ? 'Selesaikan Classic dulu: ' : 'Complete Classic first: ';
-                return prefix + need.join(' + ');
-            }
-            if (mode === 'rank') {
-                const need = [];
-                if (!diffs.includes('NOOB') && !diffs.includes('DEBUT'))     need.push('DEBUT');
-                if (!diffs.includes('PRO') && !diffs.includes('ELITE'))      need.push('ELITE');
-                if (!diffs.includes('HACKER') && !diffs.includes('EXPERT'))  need.push('EXPERT');
-                if (need.length === 0) return '';
-                const prefix = isJa ? 'クラシックで先にクリアしてください: ' : isId ? 'Selesaikan Classic dulu: ' : 'Complete Classic first: ';
-                return prefix + need.join(' + ');
-            }
-            return '';
+        function modeUnlockRule() {
+            return currentLang === 'ja' ? 'アカウントにログインし、クラシックのELITEで1ラウンドを終えると、楽曲・ランク・サバイバルが解放されます。勝利は不要です。'
+                : currentLang === 'id' ? 'Login ke akun dan mainkan satu ronde Klasik di tingkat ELITE sampai layar hasil untuk membuka Mode Lagu, Ranked, dan Survival. Menang tidak wajib.'
+                : 'Log in and play one Classic round on ELITE through to the results screen to unlock Song Mode, Ranked, and Survival. No win required.';
         }
 
-        // Require login for ranked mode
-        function requireLoginForRanked(callback) {
+        function getUnlockProgressText() {
             const user = _getCurrentUser();
-            if (user) { callback(); return; }
-            const t = _t();
-            const isId = currentLang === 'id'; const isJa = currentLang === 'ja';
-            const title   = isJa ? 'ログインが必要です' : isId ? 'Login Diperlukan' : 'Login Required';
-            const body    = isJa ? 'ランクモードをプレイするには<br>アカウントが必要です。<br>アカウントを作成またはログインしてください。'
-                          : isId ? 'Untuk bermain <b>Ranked Mode</b>, kamu harus login dulu.<br>Buat akun atau login untuk melanjutkan.'
-                          : 'To play <b>Ranked Mode</b>, you need to log in first.<br>Create an account or log in to continue.';
-            const btnLogin = isJa ? '👤 ログイン / アカウント作成' : isId ? '👤 LOGIN / BUAT AKUN' : '👤 LOGIN / CREATE ACCOUNT';
-            const btnBack  = isJa ? '← 戻る' : isId ? '← KEMBALI' : '← BACK';
-            showMenu(`
-                <div class="menu-eyebrow">🏆 RANKED MODE</div>
-                <div style="display:flex;flex-direction:column;align-items:center;gap:16px;padding:8px 0;">
-                    <div style="font-size:3rem;filter:drop-shadow(0 0 20px var(--perfect-gold));">🔐</div>
-                    <h2 style="color:var(--perfect-gold);margin:0;font-size:1.3rem;letter-spacing:5px;">${title}</h2>
-                    <div style="background:rgba(241,196,15,0.08);border:1px solid rgba(241,196,15,0.25);border-radius:16px;padding:16px 22px;text-align:center;font-size:0.82rem;line-height:1.8;color:rgba(255,255,255,0.8);max-width:380px;">
-                        ${body}
-                    </div>
-                    <div style="display:flex;flex-direction:column;gap:10px;width:100%;max-width:320px;">
-                        <button class="btn btn-gold" onclick="openAccountModal()" style="width:100%;min-width:0;padding:14px;font-size:0.82rem;letter-spacing:2px;">${btnLogin}</button>
-                        <button class="btn btn-red" onclick="goBack()" style="width:100%;min-width:0;padding:12px;font-size:0.75rem;opacity:0.7;">${btnBack}</button>
-                    </div>
-                </div>`);
+            const needsAccount = !user || !_getAccounts()[user];
+            return currentLang === 'ja' ? (needsAccount ? 'ログイン ＋ クラシックELITEを1回' : 'クラシックELITEを1回プレイ')
+                : currentLang === 'id' ? (needsAccount ? 'Login + 1 ronde Klasik ELITE' : 'Mainkan 1 ronde Klasik ELITE')
+                : (needsAccount ? 'Log in + play 1 Classic ELITE round' : 'Play 1 Classic ELITE round');
         }
 
-        // Generic login gate for any mode
-        function requireLoginForMode(modeName, callback) {
+        function showEliteModeLock() {
             const user = _getCurrentUser();
-            if (user) { callback(); return; }
-            const isId = currentLang === 'id', isJa = currentLang === 'ja';
-            const modeLabels = {
-                survival: { id: 'Survival Mode', en: 'Survival Mode', ja: 'サバイバルモード' }
-            };
-            const mLabel = (modeLabels[modeName] || {})[currentLang] || modeName.toUpperCase();
-            const title   = isJa ? 'ログインが必要です' : isId ? 'Login Diperlukan' : 'Login Required';
-            const body    = isJa ? `<b>${mLabel}</b>をプレイするにはアカウントが必要です。<br>アカウントを作成またはログインしてください。`
-                          : isId ? `Untuk bermain <b>${mLabel}</b>, kamu harus login dulu.<br>Buat akun atau login untuk melanjutkan.`
-                          : `To play <b>${mLabel}</b>, you need to log in first.<br>Create an account or log in to continue.`;
-            const btnLogin = isJa ? '👤 ログイン / アカウント作成' : isId ? '👤 LOGIN / BUAT AKUN' : '👤 LOGIN / CREATE ACCOUNT';
-            const btnBack  = isJa ? '← 戻る' : isId ? '← KEMBALI' : '← BACK';
-            const icon     = modeName === 'survival' ? '♾️' : '🔐';
-            const accentColor = modeName === 'survival' ? 'var(--neon-blue)' : 'var(--perfect-gold)';
-            showMenu(
-                '<div class="menu-eyebrow">' + icon + ' ' + mLabel.toUpperCase() + '</div>' +
-                '<div style="display:flex;flex-direction:column;align-items:center;gap:16px;padding:8px 0;">' +
-                    '<div style="font-size:3rem;filter:drop-shadow(0 0 20px ' + accentColor + ');">🔐</div>' +
-                    '<h2 style="color:' + accentColor + ';margin:0;font-size:1.3rem;letter-spacing:5px;">' + title + '</h2>' +
-                    '<div style="background:rgba(0,242,255,0.06);border:1px solid rgba(0,242,255,0.22);border-radius:16px;padding:16px 22px;text-align:center;font-size:0.82rem;line-height:1.8;color:rgba(255,255,255,0.8);max-width:380px;">' + body + '</div>' +
-                    '<div style="display:flex;flex-direction:column;gap:10px;width:100%;max-width:320px;">' +
-                        '<button class="btn btn-blue" onclick="openAccountModal()" style="width:100%;min-width:0;padding:14px;font-size:0.82rem;letter-spacing:2px;">' + btnLogin + '</button>' +
-                        '<button class="btn btn-red" onclick="goBack()" style="width:100%;min-width:0;padding:12px;font-size:0.75rem;opacity:0.7;">' + btnBack + '</button>' +
-                    '</div>' +
-                '</div>'
-            );
+            const needsAccount = !user || !_getAccounts()[user];
+            const title = currentLang === 'ja' ? 'モード解放条件' : currentLang === 'id' ? 'SYARAT BUKA MODE' : 'UNLOCK REQUIREMENTS';
+            const label = needsAccount
+                ? (currentLang === 'ja' ? 'ログイン / アカウント作成' : currentLang === 'id' ? 'LOGIN / BUAT AKUN' : 'LOG IN / CREATE ACCOUNT')
+                : (currentLang === 'ja' ? 'クラシックへ' : currentLang === 'id' ? 'BUKA MODE KLASIK' : 'OPEN CLASSIC');
+            showMenu(`<h2>🔒 ${title}</h2><p>${modeUnlockRule()}</p>
+                <button class="btn btn-blue" onclick="${needsAccount ? 'openAccountModal()' : "pickMode('classic')"}">${label}</button>`);
         }
 
         // Spawn enhanced menu background animations per theme
@@ -15310,6 +15241,7 @@ body.ldm-on .note.note-cosmic {
         }
 
         function initMainMenu() {
+            const eliteAccess = hasEliteModeAccess();
             game.menuStack = [];
             game.state = 'MENU';
             resetAmbientVisuals();
@@ -15400,10 +15332,10 @@ body.ldm-on .note.note-cosmic {
                 <div class="menu-separator"></div>
 
                 <div class="main-menu-grid">
-                    ${renderModeButton(songModeTitle(), 'Isolation · 4K', 'btn-blue', "showSongSetup()", 'MUSIC')}
+                    ${renderModeButton(songModeTitle(), 'Isolation · 4K', 'btn-blue', "showSongSetup()", 'MUSIC', !eliteAccess, getUnlockProgressText())}
                     ${renderModeButton(t.classic,     t.classicSub,   'btn-blue',   "pickMode('classic')",    'ARCADE')}
-                    ${renderModeButton(t.ranked,   t.rankedSub,   'btn-purple', "pickMode('rank')",     'LADDER',  !isRankedUnlocked(),   getUnlockProgressText('rank'))}
-                    ${renderModeButton(t.survival, t.survivalSub, 'btn-gold',   "pickMode('survival')", 'ENDLESS', !isSurvivalUnlocked(), getUnlockProgressText('survival'))}
+                    ${renderModeButton(t.ranked,   t.rankedSub,   'btn-purple', "pickMode('rank')",     'LADDER',  !eliteAccess, getUnlockProgressText())}
+                    ${renderModeButton(t.survival, t.survivalSub, 'btn-gold',   "pickMode('survival')", 'ENDLESS', !eliteAccess, getUnlockProgressText())}
                     ${renderModeButton(t.overclock,   t.overclockSub, 'btn-red',    "pickMode('overclock')",  'RUSH')}
                     ${renderModeButton(t.multi,       t.multiSub,     'btn-blue',   "pickMode('multi')",      'PVP')}
                     ${renderModeButton(t.rules,       t.rulesTitle,   'btn-gold',   "showRules()",            'INFO')}
@@ -15780,6 +15712,7 @@ body.ldm-on .note.note-cosmic {
             showMenu(`
                 <h2 style="color:var(--perfect-gold);">${t.rulesTitle}</h2>
                 <div class="rules-grid">${rulesCards}</div>
+                <section class="rules-card"><h3>${isJa ? 'モード解放条件' : isId ? 'Syarat Buka Mode' : 'Unlock Requirements'}</h3><p>${modeUnlockRule()}</p></section>
                 ${typeof renderSongRules === 'function' ? renderSongRules() : ''}
                 <div style="display:flex;align-items:center;gap:10px;padding:12px 16px;margin:0 0 14px;background:rgba(0,242,255,0.06);border:1px solid rgba(0,242,255,0.18);border-radius:12px;font-size:0.68rem;letter-spacing:2px;color:rgba(255,255,255,0.65);">
                     <span style="font-size:1.1rem;">💨</span>
@@ -16290,11 +16223,8 @@ body.ldm-on .note.note-cosmic {
 
         function pickMode(m) {
             game.mode = m;
-            if (m === 'rank') { requireLoginForRanked(() => showRankedOverview()); return; }
-            if (m === 'survival') {
-                requireLoginForMode('survival', () => showSurvivalSetup());
-                return;
-            }
+            if (m === 'rank') return showRankedOverview();
+            if (m === 'survival') return showSurvivalSetup();
             if (m === 'overclock') {
                 showOverclockSetup();
                 return;
@@ -17480,6 +17410,7 @@ body.ldm-on .note.note-cosmic {
                     saveResult(() => saveSurvivalToLeaderboard(lbUser, Math.floor(game.elapsedTime), game.score1));
                 }
             }
+            saveResult(recordClassicEliteRound);
             // Track classic difficulty completions for unlock system
             if (game.mode === 'classic' && reasonKey === 'finished' && game.score1 > 0) {
                 const lbUser = _getCurrentUser();
@@ -17594,12 +17525,12 @@ body.ldm-on .note.note-cosmic {
 
         // Validate at the start boundary as well as in menu buttons/replays.
         function validateGameplayAccess() {
+            if (['song', 'rank', 'survival'].includes(game.mode) && !hasEliteModeAccess()) {
+                showToast(getUnlockProgressText(), '#ff6b00');
+                initMainMenu();
+                return false;
+            }
             if (game.mode === 'rank') {
-                if (!isRankedUnlocked()) {
-                    showToast(getUnlockProgressText('rank'), '#ff6b00');
-                    initMainMenu();
-                    return false;
-                }
                 if (!getRankedDiffOptions(game.rank).includes(game.difficulty)) {
                     showRankedOverview();
                     return false;
@@ -17614,11 +17545,6 @@ body.ldm-on .note.note-cosmic {
                 game.dynamicDifficulty = false;
                 game.maxMiss = calculateMaxMiss();
             } else if (game.mode === 'survival') {
-                if (!isSurvivalUnlocked()) {
-                    showToast(getUnlockProgressText('survival'), '#ff6b00');
-                    initMainMenu();
-                    return false;
-                }
                 if (![2, 3, 4].includes(game.lanes)) {
                     showSurvivalSetup();
                     return false;
@@ -18108,9 +18034,7 @@ body.ldm-on .note.note-cosmic {
                 {
                     icon: '🏆',
                     title: isJa ? 'モードを解放しよう！' : isId ? 'BUKA MODE BARU!' : 'UNLOCK MODES!',
-                    body: isJa ? 'まずClassicモードでDEBUTとELITEをクリアすると\nSurvivalモードが解放されます！\nさらにEXPERTをクリアするとRankedが解放！'
-                        : isId ? 'Selesaikan Classic DEBUT & ELITE\nuntuk membuka Survival Mode!\nSelesaikan EXPERT untuk membuka Ranked!'
-                        : 'Complete Classic DEBUT & ELITE\nto unlock Survival Mode!\nComplete EXPERT to unlock Ranked!'
+                    body: modeUnlockRule()
                 },
                 {
                     icon: '👤',
@@ -18429,7 +18353,7 @@ body.ldm-on .note.note-cosmic {
     </script>
     <link rel="stylesheet" href="song-mode.css?v=6">
     <link rel="stylesheet" href="responsive-game.css?v=2">
-    <script src="song-mode.js?v=20"></script>
+    <script src="song-mode.js?v=21"></script>
     <script src="arcade-music.js?v=1"></script>
 </body>
 </html>
