@@ -17456,7 +17456,7 @@ body.ldm-on .note.note-cosmic {
                 scoreDisplay = `
                     <p style="font-size:1.8rem; color:var(--neon-blue);">${t.finalScore}: ${game.score1}</p>
                     ${game.mode === 'rank' ? `<div style="margin:10px 0 16px;">${renderRankBadge(game.rank, game.stars, true)}</div>` : ''}
-                    <p style="color:var(--perfect-gold);">${game.mode === 'song' ? `Isolation · ${t.miss} ${game.miss1}/${game.maxMiss}` : rankProgressText}</p>
+                    <p style="color:var(--perfect-gold);">${game.mode === 'song' ? `Isolation · ${t.miss} ${game.miss1}/${songMissCapText()}` : rankProgressText}</p>
                     ${extraInfo}
                     ${renderPvpStats()}
                 `;
@@ -18352,7 +18352,7 @@ body.ldm-on .note.note-cosmic {
     </script>
     <link rel="stylesheet" href="song-mode.css?v=6">
     <link rel="stylesheet" href="responsive-game.css?v=2">
-    <script src="song-mode.js?v=21"></script>
+    <script src="song-mode.js?v=22"></script>
     <script src="arcade-music.js?v=1"></script>
 </body>
 </html>

@@ -2,7 +2,10 @@
 let songBuffer, songAudio, songSource, songGain, songFrame, songStart = 0, songOffset = 0;
 let songChart = [], songIndex = 0, songActive = [], songPreparing = false;
 const songLead = 2;
-const SONG_MISS_LIMITS = [25, 40, 65];
+const SONG_MISS_LIMITS = [25, 40, 65, 999999];
+function songMissCapText() {
+    return game.maxMiss >= 999999 ? (currentLang === 'ja' ? '無制限' : currentLang === 'id' ? 'Tanpa Batas' : 'No Limit') : game.maxMiss;
+}
 const ISOLATION_NOTE_COUNT = 1000;
 const SONG_RARITIES = {
     golden: { color: '#ffd84e', mark: '★', points: 3000, feedback: 'PERFECT_GOLD', miss: 2 },
@@ -55,7 +58,7 @@ const songLaneColors = {A:'#53e5ff',D:'#bb91ff',J:'#ff80b5',L:'#ffd76b'};
 function renderSongRules() {
     const [first, second, third] = SONG_MISS_LIMITS;
     const rows = currentLang === 'id' ? [
-        `Isolation punya ${ISOLATION_NOTE_COUNT} note. Pilih batas miss ${first}, ${second}, atau ${third}. Ronde berakhir saat batas tercapai atau lagu selesai.`,
+        `Isolation punya ${ISOLATION_NOTE_COUNT} note. Pilih batas miss ${first}, ${second}, ${third}, atau Tanpa Batas. Tanpa Batas membuatmu tetap bermain meski miss bertambah sampai lagu selesai.`,
         'Perfect: biasa 1.000, Golden 3.000, Diamond 5.000, Cosmic 20.000, Ultra Rare 50.000 poin. Good memberi 500. Note spesial yang terlewat menambah 2, 3, 5, atau 10 miss sesuai urutan.',
         `Tekan ${keybinds[4].join('/')} di keyboard, atau sentuh jalur di layar. Note ◆ pada beberapa jalur harus ditekan bersamaan, termasuk keempat tombol di akhir lagu.`,
         'Note panjang ▰ mengikuti ketukan lagu. Tahan sampai ujung untuk Perfect 10.000 poin. Lepas lebih awal mendapat Good 500 poin. Note yang terlewat atau hold terputus saat jeda menambah 4 miss. Tombol bisa diatur di Atur Tombol.',
@@ -64,7 +67,7 @@ function renderSongRules() {
         'Jeda lewat tombol ⏸ atau ESC. Pindah tab, pindah jendela, atau audio terhenti juga menjeda permainan. Lanjutkan memulai hitung mundur 3 detik dengan arena tetap terlihat. ESC atau Tetap Jeda membatalkannya. Restart mempertahankan batas miss.',
         'Song Mode belum memiliki pilihan difficulty. Untuk memberi catatan beat, gunakan waktu lagu pada indikator ISOLATION setelah hitungan mundur.'
     ] : currentLang === 'ja' ? [
-        `Isolation は${ISOLATION_NOTE_COUNT}ノート。ミス上限を ${SONG_MISS_LIMITS.join('・')} から選択。上限到達または曲の終了でラウンド終了。`,
+        `Isolation は${ISOLATION_NOTE_COUNT}ノート。ミス上限は25・40・65・無制限から選択。無制限ではミスが増えても失敗せず、曲の終了でラウンド終了。`,
         'パーフェクトは通常1,000点、ゴールデン3,000点、ダイヤモンド5,000点、コズミック20,000点、ウルトラレア50,000点。グッドは500点。特殊ノートの見逃しは順にミス+2、+3、+5、+10。',
         `${keybinds[4].join('/')} キー、または画面のレーンをタッチ。複数レーンの ◆ は同時押し。曲の終盤には4キー同時押しがあります。`,
         '長押しノート ▰ は曲の拍に合わせます。終点まで押すとパーフェクト10,000点、早く離すとグッド500点。見逃しや長押し中の一時停止はミス+4。キー設定で操作キーを変更できます。',
@@ -73,7 +76,7 @@ function renderSongRules() {
         '⏸ または ESC で一時停止。別タブへの移動や音声の停止でも一時停止。再開を押すとレーンが見える状態で3秒カウントします。ESCまたは一時停止に戻るで取り消せます。リスタート時もミス上限は維持。',
         '難易度選択はありません。タイミングの報告にはカウントダウン後の ISOLATION 曲時間を使用。'
     ] : [
-        `Isolation has ${ISOLATION_NOTE_COUNT} notes. Choose a miss limit of ${first}, ${second} or ${third}. The round ends at the limit or when the song finishes.`,
+        `Isolation has ${ISOLATION_NOTE_COUNT} notes. Choose a miss limit of ${first}, ${second}, ${third}, or No Limit. No Limit keeps playing despite misses until the song ends.`,
         'Perfect awards 1,000 for a regular note, 3,000 for Golden, 5,000 for Diamond, 20,000 for Cosmic and 50,000 for Ultra Rare. Good awards 500. Missing a special note adds 2, 3, 5 or 10 misses respectively.',
         `Use ${keybinds[4].join('/')} or touch the screen lanes. ◆ notes on multiple lanes must be hit together, including all four keys near the end.`,
         'Long ▰ notes follow the song beat. Hold to the tail for Perfect and 10,000 points. Release early for Good and 500 points. Missing one or pausing mid-hold adds 4 misses. Change keys in Key Settings.',
@@ -240,8 +243,8 @@ async function prepareSong() {
         game.isEndless = false; game.dynamicDifficulty = false; game.maxMiss = SONG_MISS_LIMITS[0];
         const ja = currentLang === 'ja', id = currentLang === 'id';
         showMenu(`<h1>♫ Isolation</h1><p>${ja?'ミス上限を選択':id?'PILIH BATAS MISS':'CHOOSE MISS LIMIT'}</p>
-            <p>${ja?'ミスが上限に達するとラウンド終了。レーン配置は毎回変わります。':id?'Ronde selesai saat batas miss tercapai. Jalur note diacak setiap main.':'The round ends at the miss limit. Note lanes shuffle each round.'}</p>
-            ${SONG_MISS_LIMITS.map(n=>`<button class="btn btn-blue" onclick="chooseSongMissLimit(${n})">${ja?`${n}ミス`:`${n} MISS`}</button>`).join('')}`);
+            <p>${ja?'上限に達すると終了。無制限なら曲の終わりまで続きます。レーンは毎回ランダムです。':id?'Batas miss mengakhiri ronde. Tanpa Batas membuatmu tetap bermain sampai lagu selesai. Jalur note diacak setiap main.':'A miss limit ends the round. No Limit keeps you playing until the song ends. Note lanes shuffle each round.'}</p>
+            ${SONG_MISS_LIMITS.map(n=>`<button class="btn btn-blue" onclick="chooseSongMissLimit(${n})">${n >= 999999 ? (ja?'∞ 無制限':id?'∞ TANPA BATAS':'∞ NO LIMIT') : ja?`${n}ミス`:`${n} MISS`}</button>`).join('')}`);
     } catch (error) {
         console.error('Song audio load failed', error);
         if (status.isConnected) status.textContent = currentLang === 'ja' ? '音声を読み込めませんでした。もう一度お試しください。' : currentLang === 'id' ? 'Audio gagal dimuat. Coba lagi.' : 'Could not load audio. Try again.';
@@ -302,7 +305,7 @@ function startSongPlayback() {
             }
             const scrollNow=songScrollAt(now-songLead-songDelay);
             const missLabel = currentLang === 'ja' ? 'ミス' : 'MISS';
-            const status = now<songLead?`♫ ISOLATION · ${Math.ceil(songLead-now)}`:`♫ ISOLATION · ${stage} · ${formatClock(Math.floor(position))} / 3:19 · ${missLabel} ${game.miss1}/${game.maxMiss}`;
+            const status = now<songLead?`♫ ISOLATION · ${Math.ceil(songLead-now)}`:`♫ ISOLATION · ${stage} · ${formatClock(Math.floor(position))} / 3:19 · ${missLabel} ${game.miss1}/${songMissCapText()}`;
             if (status !== badgeText) badge.textContent = badgeText = status;
             game.timeLeft = Math.max(0, Math.ceil(songLead + songBuffer.duration - now));
             game.elapsedTime = Math.floor(now);
@@ -326,7 +329,7 @@ function startSongPlayback() {
             }
             songActive = songActive.filter(entry => {
                 if (!entry.node.isConnected) return false;
-                if (game.miss1 >= game.maxMiss) return true;
+                if (game.maxMiss < 999999 && game.miss1 >= game.maxMiss) return true;
                 const delta = entry.time - now;
                 entry.node.laneTop = target - (entry.scroll-scrollNow) * (target + 50);
                 if (entry.holding) {

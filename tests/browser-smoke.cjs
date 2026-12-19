@@ -99,7 +99,7 @@ async function run(){
  console.log('One Classic ELITE round unlocks all three modes even on a loss');
  await act('showSongSetup()'); await act('prepareSong()');
  await wait("!!document.querySelector('[onclick*=chooseSongMissLimit]')");
- assert.deepEqual(await ev(`Array.from(document.querySelectorAll('[onclick*=chooseSongMissLimit]'), b=>b.textContent.trim())`),['25 MISS','40 MISS','65 MISS']);
+ assert.deepEqual(await ev(`Array.from(document.querySelectorAll('[onclick*=chooseSongMissLimit]'), b=>b.textContent.trim())`),['25 MISS','40 MISS','65 MISS','∞ TANPA BATAS']);
  assert.equal(await ev("document.querySelector('#song-trim')===null && !document.getElementById('menu-container').textContent.includes('DEBUT')"),true);
  assert.ok(await ev('songChart.length === 1000 && songBuffer.duration > 190'));
  assert.ok(await ev("songChart.some(n=>n.pattern==='chord') && songChart.filter(n=>n.pattern==='hold').length===14 && songChart.every(n=>n.color && n.pattern)"));
@@ -190,7 +190,7 @@ async function run(){
    await ev('showSongSetup()');
    if(japanese) assert.equal(await ev("document.querySelector('#menu-container h1').textContent"),'♫ 楽曲モード');
    await ev('prepareSong()');
-   if(japanese) assert.deepEqual(await ev(`Array.from(document.querySelectorAll('[onclick*=chooseSongMissLimit]'), b=>b.textContent.trim())`),['25ミス','40ミス','65ミス']);
+   if(japanese) assert.deepEqual(await ev(`Array.from(document.querySelectorAll('[onclick*=chooseSongMissLimit]'), b=>b.textContent.trim())`),['25ミス','40ミス','65ミス','∞ 無制限']);
    await act('chooseSongMissLimit('+limit+')');
    await wait("game.state==='INGAME' && songSource");
    assert.equal(await ev('game.maxMiss'),limit);
@@ -218,6 +218,19 @@ async function run(){
    assert.equal(await ev('game.maxMiss'),limit);
    await ev('exitToMenu()');
  }
+ await ev("setLanguage('id')");
+ await act('showSongSetup()'); await act('prepareSong()');
+ assert.ok(await ev("!!document.querySelector('[onclick*=chooseSongMissLimit]')"));
+ await act('chooseSongMissLimit(999999)'); await wait("game.state==='INGAME' && songSource");
+ assert.equal(await ev('calculateMaxMiss()'),999999);
+ await ev('game.miss1=1000000;checkGameOver();updateHUD()');
+ assert.equal(await ev('game.state'),'INGAME');
+ assert.ok(await ev("document.getElementById('p1-miss-txt').textContent.includes('TANPA BATAS')"));
+ await ev('endGame("finished")'); await wait("game.state==='ENDSCREEN'");
+ assert.ok(await ev("document.getElementById('menu-container').innerText.includes('Tanpa Batas')"));
+ await ev('playAgain()'); await wait("game.state==='INGAME' && songSource");
+ assert.equal(await ev('game.maxMiss'),999999);
+ await ev('exitToMenu()');
  assert.equal(await ev("!!document.getElementById('song-now-playing') || document.body.classList.contains('song-playing')"),false);
  console.log('Song decode, chart, playback, pause, resume, restart and exit passed');
  }
