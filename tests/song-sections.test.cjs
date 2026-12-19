@@ -57,6 +57,31 @@ test('Random lanes preserve timestamps, spacing metadata, and distinct chord lan
             b.every((n,i)=>!i || n.time!==b[i-1].time || n.key!==b[i-1].key);
     })()`),true);
 });
+test('Doubles share lanes without locking into alternating pairs across replays',()=>{
+    const run=engine();
+    assert.ok(run(`(()=>{
+        const chart=makeSongChart();
+        for(let round=0;round<32;round++){
+            const groups=new Map(), last=new Map();
+            for(const n of randomizeSongLanes(chart)){
+                if(n.time-(last.get(n.key)??-1)<0.299)return false;
+                last.set(n.key,n.endTime??n.time);
+                if(!groups.has(n.time))groups.set(n.time,[]);
+                groups.get(n.time).push(n.key);
+            }
+            const pairs=[...groups.values()].map(keys=>keys.sort().join(''));
+            let shared=0;
+            for(let i=1;i<pairs.length;i++){
+                const a=pairs[i-1], b=pairs[i];
+                if(a.length!==2||b.length!==2)continue;
+                if(a!==b && [...a].some(key=>b.includes(key)))shared++;
+                if(i>=3 && a===pairs[i-3] && b===pairs[i-2])return false;
+            }
+            if(shared<100)return false;
+        }
+        return true;
+    })()`));
+});
 test('The final accent uses all four lanes before the silent outro',()=>{
     const run=engine();
     assert.deepEqual(Array.from(run(`randomizeSongLanes(makeSongChart()).filter(n=>n.time===196.505).map(n=>n.key).sort()`)),['A','D','J','L']);

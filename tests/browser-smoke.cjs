@@ -44,6 +44,15 @@ async function run(){
  if(process.env.RHYTHM_MENU_ONLY==='1'){assert.deepEqual(errors,[]);return;}
  for (const [count, lane, index, lang, label] of [[2,'A',0,'id','SIMPAN & KONFIRMASI'],[3,'D',1,'en','SAVE & CONFIRM'],[4,'J',2,'ja','保存して確定']]) {
    await ev(`setLanguage('${lang}')`);
+   await act("pickMode('multi')");
+   const back = 'button.menu-back-hint';
+   assert.equal(await ev("document.querySelector('button.menu-back-hint').ariaLabel"),{id:'KEMBALI',en:'BACK',ja:'戻る'}[lang]);
+   await field('p1-name','A & B');
+   await act('setPlayerNames()');
+   await click(back);
+   assert.equal(await ev("document.querySelector('#p1-name').value"),'A & B');
+   await click(back);
+   assert.ok(await ev("!!document.querySelector('.mode-entry') && !document.querySelector('.menu-back-hint')"));
    await act('showKeybindSettings()');
    await act(`showKeybindSettings(${count})`);
    await act(`captureKeybind(${count},${index})`);
@@ -289,7 +298,8 @@ async function run(){
      assert.ok(await ev(`(()=>{
      const note=document.querySelector('#p1-lanes .note');
      if(!note)return false;
-     const key=note.parentElement.id.slice(2), before=game.score1;
+     const lane=note.parentElement.id.slice(2), key=keybindLabel(lane), before=game.score1;
+     if(getBoundLane(key)!==lane)return false;
      note.dataset.hold=''; note.laneTop=innerHeight-120;
      window.dispatchEvent(new KeyboardEvent('keydown',{key}));
      window.dispatchEvent(new KeyboardEvent('keyup',{key}));

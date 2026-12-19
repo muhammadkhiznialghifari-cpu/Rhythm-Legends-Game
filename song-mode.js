@@ -93,24 +93,31 @@ function showSongSetup() {
 }
 function randomizeSongLanes(chart) {
     const usedAt = new Map(), result = [];
-    let previousKeys = new Set();
+    const lanes = Object.keys(songLaneColors);
+    const combinations = Array.from({length: 1 << lanes.length}, (_, mask) =>
+        lanes.filter((_, bit) => mask & (1 << bit)));
+    let previous = [], older = [];
     for (let index=0; index<chart.length;) {
         const group=[];
         const time=chart[index].time;
         while (index<chart.length && chart[index].time===time) group.push(chart[index++]);
-        let keys=Object.keys(songLaneColors);
+        // Draw a whole chord. A shared key is fine after a beat, even on doubles.
+        const available = combinations.filter(pair => pair.length === group.length &&
+            pair.every(key => time - (usedAt.get(key) ?? -1) >= 0.299));
+        const varied = available.filter(pair => pair !== previous && pair !== older);
+        const rested = varied.filter(pair => !pair.some(key => previous.includes(key) && older.includes(key)));
+        const pool = rested.length ? rested : varied.length ? varied : available;
+        const selected = pool[Math.floor(Math.random() * pool.length)];
+        older = previous;
+        previous = selected;
+        const keys = selected.slice();
         for (let i=keys.length-1;i>0;i--) {
             const j=Math.floor(Math.random()*(i+1));[keys[i],keys[j]]=[keys[j],keys[i]];
         }
-        keys.sort((a,b)=>{
-            const recent = key => Number(time - (usedAt.get(key) ?? -1) < 0.299);
-            return recent(a) - recent(b) || Number(previousKeys.has(a)) - Number(previousKeys.has(b));
-        });
         group.forEach((entry,i)=>{
             const key=keys[i];usedAt.set(key,entry.endTime ?? time);
             result.push({...entry,key,color:songLaneColors[key],pattern:entry.pattern==='hold'?'hold':group.length>1?'chord':'tap'});
         });
-        previousKeys = new Set(keys.slice(0,group.length));
     }
     return result;
 }
@@ -226,6 +233,7 @@ async function prepareSong() {
         }
         if (!songChart.length) throw Error('No chart notes detected');
         if (!status.isConnected) return;
+        status.textContent = '';
         game.mode = 'song'; game.lanes = 4; game.difficulty = '';
         game.duration = Math.ceil(songBuffer.duration + songLead); game.timeLeft = game.duration;
         game.isEndless = false; game.dynamicDifficulty = false; game.maxMiss = SONG_MISS_LIMITS[0];
@@ -268,7 +276,7 @@ function startSongPlayback() {
     const badge=document.createElement('div');badge.id='song-now-playing';
     badge.setAttribute('aria-live','off');document.body.appendChild(badge);
     const timer = document.getElementById('timer-display');
-    let badgeText, timerText;
+    let badgeText, timerText, target, width, height;
     if (!game.isPaused) startSongSource();
     const session = game.sessionId;
     function frame() {
@@ -277,6 +285,11 @@ function startSongPlayback() {
             reportSongAudioPause();
         }
         if (!game.isPaused && !songResuming) {
+            if (target == null || width !== globalThis.innerWidth || height !== globalThis.innerHeight) {
+                width = globalThis.innerWidth;
+                height = globalThis.innerHeight;
+                target = line.offsetTop + line.offsetHeight/2 - lanes.offsetTop;
+            }
             const now = songTime();
             const position=Math.max(0,now-songLead-songDelay);
             const section=songSegmentAt(position);
@@ -290,12 +303,12 @@ function startSongPlayback() {
             const missLabel = currentLang === 'ja' ? 'ミス' : 'MISS';
             const status = now<songLead?`♫ ISOLATION · ${Math.ceil(songLead-now)}`:`♫ ISOLATION · ${stage} · ${formatClock(Math.floor(position))} / 3:19 · ${missLabel} ${game.miss1}/${game.maxMiss}`;
             if (status !== badgeText) badge.textContent = badgeText = status;
-            const target = line.offsetTop + line.offsetHeight/2 - lanes.offsetTop;
             game.timeLeft = Math.max(0, Math.ceil(songLead + songBuffer.duration - now));
             game.elapsedTime = Math.floor(now);
             if (timerText !== game.timeLeft) {
                 timerText = game.timeLeft;
                 timer.textContent = formatClock(timerText);
+                updateIngameTimerBar();
             }
             while (songIndex < songChart.length && songChart[songIndex].scroll <= scrollNow+1) {
                 const entry = songChart[songIndex++], node = document.createElement('div');
@@ -315,7 +328,6 @@ function startSongPlayback() {
                 if (game.miss1 >= game.maxMiss) return true;
                 const delta = entry.time - now;
                 entry.node.laneTop = target - (entry.scroll-scrollNow) * (target + 50);
-                entry.node.style.transform = `translateY(${entry.node.laneTop}px) translateY(-50%)`;
                 if (entry.holding) {
                     entry.node.style.transform = `translateY(${target}px) translateY(-50%)`;
                     entry.node.style.setProperty('--hold-height', `${Math.max(0, songScrollAt(entry.endTime) - scrollNow) * (target + 50)}px`);
@@ -323,6 +335,7 @@ function startSongPlayback() {
                     return entry.node.isConnected;
                 }
                 // Leave a frame for queued input. Judging still uses the actual input time.
+                entry.node.style.transform = `translateY(${entry.node.laneTop}px) translateY(-50%)`;
                 if (delta < -(SONG_HIT_WINDOW + 0.035)) {
                     lastSongMiss.set(entry.key, entry.time);
                     entry.node.remove();
@@ -335,7 +348,6 @@ function startSongPlayback() {
             });
             checkGameOver();
             if (game.state !== 'INGAME') return;
-            updateIngameTimerBar();
             if (now >= songLead + songBuffer.duration && !songActive.length) { endGame('finished'); return; }
         }
         songFrame = requestAnimationFrame(frame);
