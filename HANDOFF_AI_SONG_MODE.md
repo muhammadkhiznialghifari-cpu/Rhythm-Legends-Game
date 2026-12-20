@@ -19,18 +19,18 @@ Sumber MP3 lokal bernama `Isolation - Copy.mp3` tidak disertakan di repository. 
 
 ## Perilaku aktif
 
-- Song Mode saat ini hanya berisi **Isolation**. Alurnya pilih lagu → pilih batas miss **25, 40, atau 65** → main. Tidak ada pilihan difficulty atau penggeser waktu note.
-- Chart memiliki **850 event note** dalam 13 bagian yang dimainkan dan satu bagian penutup tanpa note mulai **03:17**. Aksen akhir sekitar **03:16,5** memakai keempat jalur A/D/J/L bersamaan.
-- Waktu hit dan jumlah event tetap mengikuti chart. Posisi jalur diacak setiap mulai, restart, dan replay; note serentak memakai jalur berbeda.
+- Pilih Isolation → Elite atau Insane → batas miss **25, 40, atau 65** → main.
+- Elite berisi 850 note (150 pasangan, 75 hold, 475 tunggal). Insane berisi 1.150 note (225 pasangan, 100 hold, 600 tunggal). Penutup kosong mulai **03:17**.
+- Waktu hit tetap. Jalur diacak setiap mulai, restart, dan replay. Chart memakai hold 300 ms dan jeda minimal 150 ms dari ujung hold sampai input berikutnya. Lihat PETA_ISOLATION.md untuk format dan distribusi.
 - `ISOLATION_SEGMENTS` memuat batas bagian lagu. `SONG_TRAVEL` memberi waktu perjalanan ekuivalen lambat **2,4 detik**, sedang **1,8 detik**, cepat **1,2 detik**. `songScrollAt()` menjaga posisi note tetap kontinu saat kecepatan berubah. Musik tidak dipercepat.
 - `songLead` memberi dua detik sebelum audio dimulai. Posisi dan penilaian memakai waktu audio melalui `songTime()`. `songDelay` memperhitungkan perkiraan latensi keluaran audio, dibatasi 0,4 detik; ini bukan kalibrasi semua perangkat.
-- Perfect berlaku sampai selisih 60 ms dan Good sampai 140 ms. Note terlewat menambah satu miss; input tanpa note yang dapat dinilai menambah dua miss. Bunyi hit dan efek tombol sudah ada.
+- Perfect berlaku sampai selisih 60 ms dan Good sampai 140 ms. Note biasa terlewat menambah satu miss, hold empat miss, dan note spesial sesuai jenisnya. Input tanpa note yang dapat dinilai menambah dua miss. Bunyi hit dan efek tombol sudah ada.
 - Pause dapat dilakukan melalui tombol atau ESC. Kehilangan fokus atau audio yang terhenti juga menjeda ronde. Resume menampilkan hitung mundur tiga detik dengan arena tetap terlihat. Restart mempertahankan pilihan batas miss.
 - Rules untuk Song Mode tersedia dalam bahasa Indonesia, Inggris, dan Jepang. Mode arcade memakai musik latar sendiri dan note acak, bukan chart beat Isolation.
 
 ## Batas bukti musikal
 
-Peta waktu berasal dari rentang yang dipilih pemilik game, tetapi fase aksen dan waktu hit masih menggunakan pendekatan analisis sinyal. Nilai sekitar 100/200 BPM pernah menjadi hipotesis, bukan tempo yang terverifikasi. Lulus tes otomatis membuktikan konsistensi kode dan alur browser, **bukan** bahwa semua 850 hit sudah pas dengan bunyi yang terdengar. Dengarkan bagian awal, tengah, transisi, dan akhir di perangkat nyata sebelum mengubah chart. Catat timestamp hit yang terasa terlalu awal atau lambat; bedakan masalah waktu hit dari kecepatan jatuh dan kepadatan note.
+Peta waktu berasal dari rentang yang dipilih pemilik game, tetapi fase aksen dan waktu hit masih menggunakan pendekatan analisis sinyal. Nilai sekitar 100/200 BPM pernah menjadi hipotesis, bukan tempo yang terverifikasi. Lulus tes otomatis membuktikan konsistensi kode dan alur browser, **bukan** bahwa semua hit sudah pas dengan bunyi yang terdengar. Dengarkan bagian awal, tengah, transisi, dan akhir di perangkat nyata sebelum mengubah chart. Catat timestamp hit yang terasa terlalu awal atau lambat; bedakan masalah waktu hit dari kecepatan jatuh dan kepadatan note.
 
 ## Menjalankan pemeriksaan
 

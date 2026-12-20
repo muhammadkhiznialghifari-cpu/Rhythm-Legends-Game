@@ -14,25 +14,22 @@ const SONG_RARITIES = {
 };
 // Segment boundaries are song seconds, excluding the pre-song countdown.
 const ISOLATION_SEGMENTS = [
-    {start:0, end:10, speed:'slow', density:'few', spacing:0.6},
-    {start:10, end:23, speed:'medium', density:'medium', spacing:0.6},
-    {start:23, end:47, speed:'fast', density:'many', spacing:0.3, gaps:'short'},
-    {start:47, end:52, speed:'slow', density:'few', spacing:0.6},
-    {start:52, end:66, speed:'medium', density:'medium', spacing:0.6},
-    {start:66, end:86, speed:'fast', density:'many', spacing:0.3},
-    {start:86, end:115, speed:'fast', density:'many', spacing:0.3, gaps:'bursts'},
-    {start:115, end:133, speed:'fast', density:'many', spacing:0.3},
-    {start:133, end:143, speed:'slow', density:'few', spacing:0.6},
-    {start:143, end:162, speed:'fast', density:'many', spacing:0.3, gaps:'bursts'},
-    {start:162, end:171, speed:'medium', density:'medium', spacing:0.6},
-    {start:171, end:191, speed:'fast', density:'many', spacing:0.3, gaps:'short'},
-    {start:191, end:197, speed:'slow', density:'few', spacing:0.6},
-    {start:197, end:199.24, speed:'slow', density:'none', spacing:Infinity}
+    {start:0, end:10, speed:'slow', density:'few'},
+    {start:10, end:23, speed:'medium', density:'medium'},
+    {start:23, end:47, speed:'fast', density:'many'},
+    {start:47, end:52, speed:'slow', density:'few'},
+    {start:52, end:66, speed:'medium', density:'medium'},
+    {start:66, end:86, speed:'fast', density:'many'},
+    {start:86, end:115, speed:'fast', density:'many'},
+    {start:115, end:133, speed:'fast', density:'many'},
+    {start:133, end:143, speed:'slow', density:'few'},
+    {start:143, end:162, speed:'fast', density:'many'},
+    {start:162, end:171, speed:'medium', density:'medium'},
+    {start:171, end:191, speed:'fast', density:'many'},
+    {start:191, end:197, speed:'slow', density:'few'},
+    {start:197, end:199.24, speed:'slow', density:'none'}
 ];
 const SONG_TRAVEL = {slow:2.4, medium:1.8, fast:1.2};
-// One extra lane on evenly spaced existing hits in each playable section.
-const ISOLATION_EXTRA_ACCENTS = [4,6,12,4,6,12,12,10,4,10,6,11,4,0];
-const ISOLATION_ADDITIONAL_ACCENTS = [6,10,17,4,11,18,18,17,8,13,9,14,5,0];
 function songSegmentAt(time) {
     return ISOLATION_SEGMENTS.find(s=>time>=s.start && time<s.end) ||
         (time<0 ? ISOLATION_SEGMENTS[0] : ISOLATION_SEGMENTS.at(-1));
@@ -59,8 +56,8 @@ function renderSongRules() {
     const rows = currentLang === 'id' ? [
         `Isolation punya dua tingkat kesulitan. Elite berisi ${ISOLATION_ELITE_COUNT} note dan Insane berisi ${ISOLATION_NOTE_COUNT} note. Pilih batas miss ${first}, ${second}, atau ${third}. Ronde berakhir saat batas tercapai atau lagu selesai.`,
         'Perfect: biasa 1.000, Golden 3.000, Diamond 5.000, Cosmic 20.000, Ultra Rare 50.000 poin. Good memberi 500. Note spesial yang terlewat menambah 2, 3, 5, atau 10 miss sesuai urutan.',
-        `Tekan ${keybinds[4].join('/')} di keyboard, atau sentuh jalur di layar. Note ◆ pada beberapa jalur harus ditekan bersamaan,.`,
-        'Note panjang ▰ mengikuti ketukan lagu. Tahan sampai ujung untuk Perfect 10.000 poin. Lepas lebih awal mendapat Good 500 poin. Note yang terlewat atau hold terputus saat jeda menambah 4 miss. Tombol bisa diatur di Atur Tombol.',
+        `Tekan ${keybinds[4].join('/')} di keyboard, atau sentuh jalur di layar. Note ◆ pada beberapa jalur harus ditekan bersamaan.`,
+        'Note panjang ▰ berlangsung 0,3 detik. Ada jeda sebelum ketukan berikutnya. Tahan sampai ujung untuk Perfect 10.000 poin. Lepas lebih awal mendapat Good 500 poin. Note yang terlewat atau hold terputus saat jeda menambah 4 miss. Tombol bisa diatur di Atur Tombol.',
         'Tekan saat pusat note menyentuh garis. Untuk note biasa, Perfect sampai 60 ms dan Good sampai 140 ms. Note biasa terlewat menambah 1 miss; menekan tanpa note yang bisa dinilai menambah 2 miss.',
         'Jalur note diacak setiap mulai, restart, dan replay. Kecepatan jatuh, kepadatan dan jeda mengikuti bagian lagu. Tidak ada note pada 03:17 sampai lagu selesai.',
         'Jeda lewat tombol ⏸ atau ESC. Pindah tab, pindah jendela, atau audio terhenti juga menjeda permainan. Lanjutkan memulai hitung mundur 3 detik dengan arena tetap terlihat. ESC atau Tetap Jeda membatalkannya. Restart mempertahankan batas miss.',
@@ -69,7 +66,7 @@ function renderSongRules() {
         `Isolation の難易度はエリート（${ISOLATION_ELITE_COUNT}ノート）とインセイン（${ISOLATION_NOTE_COUNT}ノート）。ミス上限は25・40・65から選択。上限到達または曲の終了でラウンド終了。`,
         'パーフェクトは通常1,000点、ゴールデン3,000点、ダイヤモンド5,000点、コズミック20,000点、ウルトラレア50,000点。グッドは500点。特殊ノートの見逃しは順にミス+2、+3、+5、+10。',
         `${keybinds[4].join('/')} キー、または画面のレーンをタッチ。複数レーンの ◆ は同時押し。`,
-        '長押しノート ▰ は曲の拍に合わせます。終点まで押すとパーフェクト10,000点、早く離すとグッド500点。見逃しや長押し中の一時停止はミス+4。キー設定で操作キーを変更できます。',
+        '長押しノート ▰ は0.3秒間です。終点から次の入力まで少し間があります。終点まで押すとパーフェクト10,000点、早く離すとグッド500点。見逃しや長押し中の一時停止はミス+4。キー設定で操作キーを変更できます。',
         'ノート中心がラインに来たら入力。通常ノートのパーフェクトは60 ms以内、グッドは140 ms以内。通常ノートの見逃しはミス+1、空打ちは+2。',
         '開始・リスタート・リプレイごとにレーンをランダム化。落下速度・密度・休符は曲の区間に合わせて変化。03:17以降はノートなし。',
         '⏸ または ESC で一時停止。別タブへの移動や音声の停止でも一時停止。再開を押すとレーンが見える状態で3秒カウントします。ESCまたは一時停止に戻るで取り消せます。リスタート時もミス上限は維持。',
@@ -78,7 +75,7 @@ function renderSongRules() {
         `Isolation has two difficulties. Elite has ${ISOLATION_ELITE_COUNT} notes and Insane has ${ISOLATION_NOTE_COUNT} notes. Choose a miss limit of ${first}, ${second}, or ${third}. The round ends at the limit or when the song finishes.`,
         'Perfect awards 1,000 for a regular note, 3,000 for Golden, 5,000 for Diamond, 20,000 for Cosmic and 50,000 for Ultra Rare. Good awards 500. Missing a special note adds 2, 3, 5 or 10 misses respectively.',
         `Use ${keybinds[4].join('/')} or touch the screen lanes. ◆ notes on multiple lanes must be hit together.`,
-        'Long ▰ notes follow the song beat. Hold to the tail for Perfect and 10,000 points. Release early for Good and 500 points. Missing one or pausing mid-hold adds 4 misses. Change keys in Key Settings.',
+        'Each ▰ hold lasts 0.3 seconds, with a short break before the next hit. Hold to the tail for Perfect and 10,000 points. Release early for Good and 500 points. Missing one or pausing mid-hold adds 4 misses. Change keys in Key Settings.',
         'Hit when the note center meets the line. For regular notes, Perfect is within 60 ms and Good within 140 ms. Missing a regular note adds 1 miss; an empty hit adds 2.',
         'Lanes shuffle on every start, restart and replay. Scroll speed, density and breaks follow song sections. There are no notes from 03:17 to the end.',
         'Pause with ⏸ or ESC. Switching tabs or windows, or an audio interruption, also pauses play. Resume starts a three-second countdown with the playfield visible. ESC or Stay Paused cancels it. Restart keeps the miss limit.',
@@ -94,11 +91,15 @@ function showSongSetup() {
         <p>${ja?'色はレーンを示します。◆ は複数キーの同時押し。':id?'Warna menunjukkan jalur. ◆ berarti beberapa tombol bersamaan.':'Colors show lanes. ◆ means press multiple keys together.'}</p>
         <button class="btn btn-blue" onclick="prepareSong()">${ja?'Isolation を選択':id?'PILIH ISOLATION':'SELECT ISOLATION'}</button><p id="song-status" role="status"></p>`);
 }
+const lastSongPatterns = new Map();
 function randomizeSongLanes(chart) {
     const usedAt = new Map(), result = [];
     const lanes = Object.keys(songLaneColors);
     const combinations = Array.from({length: 1 << lanes.length}, (_, mask) =>
         lanes.filter((_, bit) => mask & (1 << bit)));
+    // Compare with the last run of this difficulty, including restarts.
+    const lastRun = lastSongPatterns.get(chart.length) ?? [];
+    const thisRun = [];
     let previous = [], older = [];
     for (let index=0; index<chart.length;) {
         const group=[];
@@ -109,8 +110,12 @@ function randomizeSongLanes(chart) {
             pair.every(key => time - (usedAt.get(key) ?? -1) >= 0.299));
         const varied = available.filter(pair => pair !== previous && pair !== older);
         const rested = varied.filter(pair => !pair.some(key => previous.includes(key) && older.includes(key)));
-        const pool = rested.length ? rested : varied.length ? varied : available;
+        const choices = rested.length ? rested : varied.length ? varied : available;
+        const avoid = lastRun[thisRun.length];
+        const changed = choices.filter(keys => keys.join('') !== avoid);
+        const pool = changed.length ? changed : choices;
         const selected = pool[Math.floor(Math.random() * pool.length)];
+        thisRun.push(selected.join(''));
         older = previous;
         previous = selected;
         const keys = selected.slice();
@@ -122,6 +127,7 @@ function randomizeSongLanes(chart) {
             result.push({...entry,key,color:songLaneColors[key],pattern:entry.pattern==='hold'?'hold':group.length>1?'chord':'tap'});
         });
     }
+    lastSongPatterns.set(chart.length, thisRun);
     return result;
 }
 function chooseSongMissLimit(value) {
@@ -129,131 +135,71 @@ function chooseSongMissLimit(value) {
     game.maxMiss = value;
     startGameplaySession();
 }
+// Authored against the Opus onsets and the existing phrase accents.
+// Each row is 4.8 seconds (32 x 150 ms), starting at 9.605. The final row
+// includes one extra slot. Columns are Elite and Insane, with no lane data.
+// x = single, D = two-key accent, H = 300 ms hold, . = rest.
+// Keep two empty slots after every H, including across phrase boundaries.
+const ISOLATION_PHRASES = [
+    ['x.x.D.x.x.H...Dxx.x.x.H..xD.x.x.', 'x.x.Dxx.DxH..xDxxxxxD.H..xDxxH..'], // 9.605
+    ['x.Dxxxx.H...D.x.x.D.x.x.H..D.x.x', 'xxDxxxx.H..xD.x.x.Dxx.D.H..xxDxx'], // 14.405
+    ['.x.x.H...D.xxx.x.x.D.x.H..xD.xxx', 'xDxH..xDxx.H..xDxx.D.x.H..xDxxxx'], // 19.205
+    ['xx.D.x.H..xD.x.x.xxD.x.Dxx.x.D.x', 'xxxDxD.H..xDxxxDxxxH..xDxDxH..xD'], // 24.005
+    ['.x.Dxx.H..xD.x.x.x.Dxx.H..xDxx.x', 'xxxDxx.H..xDxxxDxx.Dxx.H..xDxxxD'], // 28.805
+    ['.xxD.x.H..xD.x.x.x.xxD.H..xD.x.x', 'xxxDxx.H..xDxD.DxxxDxx.H..xDxxxD'], // 33.605
+    ['.xxD.x.H..xDxx.x.x.Dxx.H..xD.x.x', 'xxxH..xDxDxH..xDxxxDxx.H..xDxxxD'], // 38.405
+    ['.x.D.DxH...xxxxD.x.D.xxH...x.x.x', '.xxDxD.H..xxxxxDxxxDxxxH...D.x.D'], // 43.205
+    ['...x.D.H...x.x.x.x.x.D.H..x.x.x.', '.x.H..xDxx.H..xx.x.D.x.H..xxDxxx'], // 48.005
+    ['x.x.D.x.H...D.xxx.x.D.H..xD.x.xx', 'x.D.H..xDxDxH..xx.x.D.H..xDxxxxx'], // 52.805
+    ['.x.D.x.H..xD.x.x.x.xxD.H..xx.x.x', 'xxxDxx.H..xD.x.DxxxH..xDxx.H..xD'], // 57.605
+    ['.x.D.x.H..xD.x.x.x.D.x.xxx.D.x.x', '.xxDxx.H..xD.xxD.D.H..xxxxxD.xxD'], // 62.405
+    ['.x.D.x.H..xDxx.x.x.D.x.H..xDxx.x', 'xxxDxxxH..xDxxxDxxxH..xxxDxH..xD'], // 67.205
+    ['.x.D.x.H..xDxxxx.x.D.x.H..xD.xxx', 'xD.DxxxH..xDxxxD.xxDxxxH..xD.xxD'], // 72.005
+    ['.x.D.D.H..xxxxxD.x.D.x.H..xxxx.D', 'xDxH..xDxxxH..xDxD.DxxxH..xDxxxD'], // 76.805
+    ['.x.D.x.H..xDxx.x.x.Dxx.H..xDxx.x', '.xxDxD.H..xxxxxDxxxD.DxH..xDxxxD'], // 81.605
+    ['.x.D.xxx.H..xD.x.x.Dxx.H..xDxx.x', '.xxDxx.DxH..xDxxxDxxxD.H..xxxDxx'], // 86.405
+    ['.x.D.xxH...Dxx.x.D.xxx.D.H..xD.x', 'xDxH..xDxxxH..xDxx.DxxxD.H..xDxx'], // 91.205
+    ['x.Dxxxx.H...D.xxx.D.x.H..xx.D.xx', 'xxDxxxD.H..xxxDxxxD.DxH..xD.xxDx'], // 96.005
+    ['x.D.x.x.x.x.Dxx.x.D.x.H..xx.Dxx.', 'xxDxx.DxH..xDxxxDxH..xDxxxH..xDx'], // 100.805
+    ['xx.D.xxH..xxxD.x.x.D.xxxxH...x.D', 'xxxDxD.H..xDxxxDxx.D.xxDxH..xxxD'], // 105.605
+    ['.x.D.x.H..xDxx.D.x.D.x.H..xDxx.x', 'xxxD.D.H..xxxxxDxxxDxx.H..xDxxxD'], // 110.405
+    ['.x.D.x.H..xDxxxx.x.D.x.H..xDxx.x', 'xxxH..xDxDxH..xDxxxD.DxH..xDxxxD'], // 115.205
+    ['.x.D.x.H..xDxx.x.x.D.xxH..xDxx.x', 'xx.Dxx.H..xDxxxDxxxDxx.H..xDxxxD'], // 120.005
+    ['.D.x.D.H..xxxD.x.x.Dxx.H..xxxD.x', 'xxxH..xDxDxH..xDxx.DxD.H..xDxxxD'], // 124.805
+    ['.x.D.x.H..xxxD.x.x.xxD.H...x.x.x', 'xxxxxD.H..xDxxxD.xxDxxxH...x.x.D'], // 129.605
+    ['...D.x.H...x.x.x.x.x...D.x...x.x', '.x.H..xD.xxH...xxx.D.x.H..xx.x.D'], // 134.405
+    ['.x.D.x.H...x.x.x.x.x.D.H...x.x.x', '.x.Dxx.H...x.x.xxxxD.H..xxxD.H..'], // 139.205
+    ['x.x.D.H..xx.Dxxxx.x.D.H..xD.x.Dx', 'xxDxxxH..xDxxxD.xxDxxxH..xD.x.Dx'], // 144.005
+    ['x.D.x.x.H..xDxx.x.Dxx.H..xx.D.xx', 'x.DxxxDxH..xDxDxxxH..xDxxxDxH..x'], // 148.805
+    ['x.x.D.x.H...Dxxxx.xxD.H..xD.x.xx', 'DxxxDxxxH..xDxD.xxDxx.H..xD.xxD.'], // 153.605
+    ['x.x.D.x.H...Dxx.x.DxH...x.x.Dxxx', 'xxDxxxDxH..xDxxxx.DxH...Dxx.Dxxx'], // 158.405
+    ['.x.D.x.x.H..xD.x.x.D.x.x.H...Dxx', 'xH..xDxxxD.H..xDxx.Dxx.D.H..xDxx'], // 163.205
+    ['.x.H..xx.D.xxx.x.x.D.x.H..xDxx.x', 'xD.H..xx.xxxxD.xxDxx.DxH..xxxDxx'], // 168.005
+    ['x.D.x.H..xD.x.Dxx.x.D.xxx.x.D.xx', 'xxDxH..xDxxxH..xDxxxDxH...D.D.Dx'], // 172.805
+    ['x.x.D.x.H..xD.xxx.xxD.H...x.D.xx', 'xxxxxxDxH..xDxDxxxH..xDxxxD.H..x'], // 177.605
+    ['x.x.D.H..xx.Dxxxx.x.D.H..xx.D.xx', 'DxxxDxH..xDxxxDxxxD.xxH..xDxx.Dx'], // 182.405
+    ['x.D.x.x.H..xDxx.x.Dxx.H...x.D.x.', 'x.DxxxDxH..xDxDxx.Dxx.H..xxxD.x.'], // 187.205
+    ['x.x.D.H...x.x.x.x.x.x.x.D.H...x..', 'xxH...Dxx.DxH...xxx.x.x.D.H...x.x'], // 192.005
+];
 function makeSongChart(difficulty = 'INSANE') {
-    // Retain the previously measured accent phase in each musical phrase.
-    // User sections control speed, selection density and rests independently.
-    const phases = [[0,0],[4,150],[11,0],[12,150],[20,0],[22,150],[30,0],[34,150],[36,0]];
-    // Keep the intro's hand-timed accents and add pickups in the wider gaps.
-    const candidates=[2.165,2.83,3.495,4.15,4.8,5.48,6.155,7.26,8.38,9.0];
-    for(let base=9600;base<197000;base+=300) {
-        const phrase=Math.floor(base/4800);
-        const shift=phases.filter(p=>p[0]<=phrase).at(-1)[1];
-        candidates.push((base+shift+5)/1000);
-    }
-    const pairCount = difficulty === 'ELITE' ? 150 : 225;
-    const holdCount = difficulty === 'ELITE' ? 75 : 100;
-    const result=[];
-    let last=-Infinity, lastSection=null, lastChord=-Infinity;
-    for(const time of candidates) {
-        const section=songSegmentAt(time);
-        if(section.density==='none' || time+0.14>=197) continue;
-        const local=time-section.start;
-        if(section.gaps==='short' && local%4.8>=3.6) continue;
-        if(section.gaps==='bursts' && local%3.6>=2.4) continue;
-        const tick=Math.floor(time/0.3);
-        // Medium sections retain the main pulse with one extra pickup per
-        // eight slots. Fast sections keep their existing beat times and rests.
-        if(section.speed==='medium' && tick%4===3) continue;
-        const minimum=section===lastSection && section.speed!=='medium' ? section.spacing : 0.3;
-        if(time-last<minimum-0.025) continue;
-        const note={time,scroll:songScrollAt(time),key:'A',color:songLaneColors.A,pattern:'tap'};
+    const result = [];
+    function add(time, symbol) {
+        if (symbol === '.') return;
+        const pattern = symbol === 'D' ? 'chord' : symbol === 'H' ? 'hold' : 'tap';
+        const note = {time, scroll:songScrollAt(time), key:'A', color:songLaneColors.A, pattern};
+        if (pattern === 'hold') note.endTime = time + 0.3;
         result.push(note);
-        if(section.speed==='fast' && time-lastChord>=0.85 && tick%3===0) {
-            note.pattern='chord';
-            result.push({...note,key:'J',color:songLaneColors.J});
-            lastChord=time;
+        if (pattern === 'chord') result.push({...note, key:'J', color:songLaneColors.J});
+    }
+    // The free-time intro precedes the regular pulse.
+    [2.165,2.83,3.495,4.15,4.8,5.48,6.155,7.26,8.38,9.0]
+        .forEach((time,i) => add(time, i === 2 || i === 6 ? 'H' : 'x'));
+    let ms = 9605;
+    for (const phrase of ISOLATION_PHRASES) {
+        for (const symbol of phrase[difficulty === 'ELITE' ? 0 : 1]) {
+            add(ms / 1000, symbol);
+            ms += 150;
         }
-        last=time;lastSection=section;
-    }
-    for (const accents of [ISOLATION_EXTRA_ACCENTS, ISOLATION_ADDITIONAL_ACCENTS]) {
-        ISOLATION_SEGMENTS.forEach((section, index) => {
-            const solo = result.filter(note => note.time >= section.start && note.time < section.end && note.pattern === 'tap');
-            const extra = accents[index];
-            for (let accent = 0; accent < extra; accent++) {
-                const note = solo[Math.floor((accent + 1) * solo.length / (extra + 1))];
-                note.pattern = 'chord';
-                result.push({...note, key:'J', color:songLaneColors.J});
-            }
-        });
-    }
-    result.sort((a,b) => a.time - b.time);
-    // Use existing musical grid points to break up the longest rests.
-    const heads = result.filter((note, i) => i === 0 || result[i - 1].time !== note.time);
-    for (let i = 1; i < heads.length; i++) {
-        const start = heads[i - 1].time, end = heads[i].time;
-        if (end - start < 1.05) continue;
-        const middle = (start + end) / 2;
-        const pickup = candidates.filter(time => time >= start + 0.299 && time <= end - 0.299)
-            .sort((a, b) => Math.abs(a - middle) - Math.abs(b - middle))[0];
-        if (pickup !== undefined) result.push({time: pickup, scroll: songScrollAt(pickup), key: 'A', color: songLaneColors.A, pattern: 'tap'});
-    }
-    result.sort((a,b) => a.time - b.time);
-    // Preserve the musical hit times, then favor single taps on most beats.
-    const pairs = [];
-    for (let i = 0; i < result.length;) {
-        let end = i + 1;
-        while (end < result.length && result[end].time === result[i].time) end++;
-        if (end - i !== 2) { i = end; continue; }
-        const section = songSegmentAt(result[i].time);
-        const weight = section.speed === 'fast' ? 0.48 : section.speed === 'medium' ? 0.32 : 0.16;
-        const fraction = Math.abs(Math.sin(result[i].time * 12.9898) * 43758.5453) % 1;
-        pairs.push({second:result[i + 1], priority:fraction / weight});
-        i = end;
-    }
-    const keep = new Set(pairs.sort((a,b)=>a.priority-b.priority)
-        .slice(0, pairCount).map(pair=>pair.second));
-    const remove = new Set(pairs.filter(pair=>!keep.has(pair.second)).map(pair=>pair.second));
-    for (let i=result.length-1; i>=0; i--) if (remove.has(result[i])) result.splice(i,1);
-    result.forEach((note, i) => {
-        if (note.time !== result[i - 1]?.time && note.time !== result[i + 1]?.time) note.pattern = 'tap';
-    });
-    // Add single-key offbeats halfway between nearby accents. Keep musical rests.
-    const headsAfter = result.filter((note, i) => i === 0 || note.time !== result[i - 1].time);
-    const pickups = [];
-    for (let i = 0; i < headsAfter.length - 1; i++) {
-        const start = headsAfter[i].time, end = headsAfter[i + 1].time;
-        const section = songSegmentAt(start);
-        if (section !== songSegmentAt(end) || end - start > 1.05 || end - start < 0.299) continue;
-        const time = Math.round((start + end) * 500) / 1000;
-        if (time - start < 0.149 || end - time < 0.149) continue;
-        const weight = section.speed === 'fast' ? 0.95 : section.speed === 'medium' ? 0.85 : 0.35;
-        const fraction = Math.abs(Math.sin(time * 18.181) * 32768.331) % 1;
-        pickups.push({time, priority:fraction / weight});
-    }
-    const needed = (ISOLATION_DIFFICULTIES[difficulty] ?? ISOLATION_NOTE_COUNT) - result.length;
-    if (pickups.length < needed) throw Error('Isolation chart has too few safe pickups');
-    const insanePickups = pickups.sort((a,b)=>a.priority-b.priority).slice(0, ISOLATION_NOTE_COUNT - result.length);
-    insanePickups.sort((a,b)=>a.time-b.time);
-    for (let i = 0; i < needed; i++) {
-        const {time} = insanePickups[Math.floor((i + 0.5) * insanePickups.length / needed)];
-        result.push({time, scroll:songScrollAt(time), key:'A', color:songLaneColors.A, pattern:'tap'});
-    }
-    result.sort((a,b)=>a.time-b.time);
-    const eligibleHolds = result.filter((note, i) => note.time !== result[i-1]?.time &&
-        note.time !== result[i+1]?.time && note.time + 0.6 < songSegmentAt(note.time).end && note.time < 196);
-    // Reserve a lane until the tail passes, plus the standard reuse interval.
-    const reservedUntil = result.map(note => note.time + 0.299);
-    const indexes = new Map(result.map((note, i) => [note, i]));
-    for (let slot = 0; slot < holdCount; slot++) {
-        const target = eligibleHolds[Math.floor((slot + 0.5) * eligibleHolds.length / holdCount)].time;
-        const nearby = eligibleHolds.filter(note => note.pattern !== 'hold').sort((a,b) => Math.abs(a.time-target) - Math.abs(b.time-target));
-        const note = nearby.find(candidate => {
-            const index = indexes.get(candidate);
-            for (let i = index + 1; i < result.length && result[i].time - candidate.time < 0.899; i++) {
-                const time = result[i].time;
-                if (time < reservedUntil[index]) continue;
-                let occupied = 1;
-                for (let j = i - 1; j >= 0 && time - result[j].time < 0.9; j--) {
-                    if (j !== index && time < reservedUntil[j]) occupied++;
-                }
-                if (occupied >= 4) return false;
-            }
-            return true;
-        });
-        if (!note) throw Error('Isolation chart has too few playable holds');
-        note.pattern = 'hold';
-        note.endTime = note.time + 0.6;
-        reservedUntil[indexes.get(note)] = note.endTime + 0.299;
     }
     const raritySlots = result.filter((note, i) => note.pattern !== 'hold' && note.time >= 10 && note.time < 196 &&
         (i === 0 || result[i - 1].time !== note.time));

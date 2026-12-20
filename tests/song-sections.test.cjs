@@ -80,6 +80,26 @@ test('Doubles share lanes without locking into alternating pairs across replays'
     })()`));
 });
 for (const [level, count, pairs, holds, taps] of [['ELITE',850,150,75,475],['INSANE',1150,225,100,600]]) {
+    test(level + ' leaves release space and caps rolling density across section boundaries', () => {
+        const run = engine();
+        const chart = run('makeSongChart("' + level + '")');
+        const caps = level === 'ELITE' ? [7,12,27] : [9,16,36];
+        for (let i=0; i<chart.length; i++) {
+            const n = chart[i];
+            if (n.pattern === 'hold') {
+                assert.ok(Math.abs(n.endTime - n.time - 0.3) < 1e-8);
+                assert.ok(chart[i+1].time - n.endTime >= 0.15 - 1e-8);
+            }
+            [1,2,5].forEach((seconds,k) => {
+                const after = chart[i+caps[k]];
+                assert.ok(!after || after.time - n.time >= seconds - 1e-8);
+            });
+        }
+        const first = run('randomizeSongLanes(makeSongChart("' + level + '"))');
+        const second = run('randomizeSongLanes(makeSongChart("' + level + '"))');
+        assert.ok(first.filter((n,i)=>n.key !== second[i].key).length > count * 0.6);
+        assert.ok(first.every((n,i)=>n.time === second[i].time && n.pattern === second[i].pattern));
+    });
     test(level + ' matches the requested breakdown without overlapping lanes', () => {
         const run = engine();
         const expression = '(() => { const chart=makeSongChart(' + JSON.stringify(level) + ');' +

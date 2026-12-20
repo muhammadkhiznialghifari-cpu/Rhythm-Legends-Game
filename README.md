@@ -31,7 +31,7 @@ Then open http://127.0.0.1:8000/.
 - `PANDUAN_PENILAIAN_ISOLATION.md` provides a timestamp worksheet for manual speed, density and musical timing feedback.
 - `HANDOFF_AI_SONG_MODE.md` is the Indonesian handoff for another AI working on musical timing. Send it together with the audio and source code, or use the public repository links inside it.
 - `responsive-game.css` adapts rhythm lanes and the HUD to narrow screens. Song Mode rules are included in the Rules menu in all three languages.
-- Key Settings saves separate keyboard layouts for 2, 3 and 4 lanes in this browser. Long notes appear in Song Mode and arcade modes. Hold the key or touch lane until the tail, then release. The Rules menu explains this in Indonesian, English and Japanese.
+- Key Settings saves separate keyboard layouts for 2, 3 and 4 lanes in this browser. Holds last 300 ms in Song Mode and all arcade modes. Isolation leaves at least 150 ms after each hold before the next input. Hold the key or touch lane until the tail, then release. The Rules menu explains this in Indonesian, English and Japanese.
 - `Isolation - Game.opus` is the web audio asset. The local source is `Isolation - Copy.mp3`.
 
 Classic, Ranked, Survival, Overclock and Multiplayer have separate looping background tracks in `music/`. They pause and resume with gameplay and stop on restart, exit, or round end. The notes in these arcade modes remain randomly generated, so their background loops are not fixed beat charts.

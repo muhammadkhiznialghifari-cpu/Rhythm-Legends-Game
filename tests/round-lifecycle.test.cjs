@@ -16,20 +16,50 @@ function functionSource(name) {
     return rest.slice(0, end.index + end[0].length);
 }
 
-test('Multiplayer lanes can repeat independently while a recent hold blocks its lane', () => {
-    const c = vm.createContext({ game: { mode: 'multi' }, laneCooldowns: {}, laneLastHold: {},
-        Math: Object.assign(Object.create(Math), { random: () => 0 }), Date: { now: () => 1000 } });
-    vm.runInContext(functionSource('getAvailableLane'), c);
-    c.laneCooldowns.A = c.laneCooldowns.D = 500;
-    c.laneCooldowns.ArrowLeft = c.laneCooldowns.ArrowRight = 500;
-    assert.equal(vm.runInContext("getAvailableLane(['A','D'], {})", c), 'A');
-    assert.equal(vm.runInContext("getAvailableLane(['ArrowLeft','ArrowRight'], {})", c), 'ArrowLeft');
+test('Multiplayer lanes roll independently and a hold protects both lanes of its player', () => {
+    const { c } = fixture();
+    c.game.mode = 'multi';
+    const p1 = () => c.planArcadeSpawn(['A','D'], 20);
+    const p2 = () => c.planArcadeSpawn(['ArrowLeft','ArrowRight'], 20);
+    c.Math.random = () => 0;
+    assert.equal(p1().key, 'A');
+    assert.equal(p2().key, 'ArrowLeft');
+    c.createNote('A',20,'p1');
+    const hold = c.document.getElementById('l-A').children[0];
+    hold.laneTop = 250; // 300 ms ahead of the next note
+    assert.equal(p1().wait,150);
+    assert.equal(p2().wait,0);
+    hold.laneTop = 400;
+    assert.equal(p1().key,'D'); // same key needs extra time to release
+    hold.laneTop = 500;
+    assert.equal(p1().key,'A');
     c.Math.random = () => 0.99;
-    assert.equal(vm.runInContext("getAvailableLane(['A','D'], {})", c), 'D');
-    assert.equal(vm.runInContext("getAvailableLane(['ArrowLeft','ArrowRight'], {})", c), 'ArrowRight');
-    c.laneLastHold.A = true;
-    assert.equal(vm.runInContext("getAvailableLane(['A','D'], {})", c), 'D');
-    assert.equal(vm.runInContext("getAvailableLane(['ArrowLeft','ArrowRight'], {})", c), 'ArrowRight');
+    assert.equal(p1().key,'D');
+    assert.equal(p2().key,'ArrowRight');
+});
+
+test('Faster notes cannot overtake a hold after a tempo change or pause', () => {
+    for (const mode of ['classic','rank','survival','overclock','multi']) {
+        for (const ldm of [true,false]) {
+            const { c } = fixture();
+            c.game.mode = mode;
+            c._ldmActive = ldm;
+            c.Math.random = () => 0.2;
+            c.createNote('A',10,'p1');
+            const hold = c.document.getElementById('l-A').children[0];
+            const plan = () => c.planArcadeSpawn(['A','D'],20);
+            hold.laneTop = 380; // old arrival in 800 ms vs 830 ms for the faster note
+            assert.equal(plan().wait,420);
+            c.now = 5000;
+            assert.equal(plan().wait,420); // paused, the head hasn't moved
+            hold.laneTop = 590;
+            assert.equal(plan().key,'D');
+            c.startArcadeHold(hold,780,5000);
+            assert.equal(c.planArcadeSpawn(['A','D'],40).wait,35);
+            c.now = 5040;
+            assert.equal(c.planArcadeSpawn(['A','D'],40).key,'D');
+        }
+    }
 });
 
 function fixture() {
@@ -84,7 +114,7 @@ function fixture() {
         RANKED_STAR_POINTS: { DEBUT: { 2: 1 }, EXPERT: { 2: 2 }, INSANE: { 2: 3 } },
         IMMORTAL_POIN_TABLE: { 2: 5, 3: 8, 4: 12 }, IMMORTAL_POIN_PER_WIN: 5, MYTHIC_PENALTY_STARS: 2,
         currentLang: 'id', currentTheme: 'nebula', _ldmActive: true,
-        _hudRafId: null, _hudDirty: false, _domCache: {}, laneCooldowns: {}, laneLastHold: {},
+        _hudRafId: null, _hudDirty: false, _domCache: {},
         _lastGameConfig: null, _lbCache: { ranked: [], survival: [], ts: 10 },
         _t: () => ({ finished: 'FINISHED', limitMiss: 'FAILED', newHighScore: 'NEW RECORD' }),
         _getCurrentUser: () => 'tester', _getAccounts: () => ({tester: {completedDiffs: c.game.completedDiffs}}), _scheduleHUDUpdate: noop, checkGameOver: noop,
@@ -113,7 +143,7 @@ function fixture() {
     vm.createContext(c);
     for (const name of ['clearGameplayInput','pauseForLostFocus','resetRoundStats','getPlayerStats',
         'getPlayerMultiplier','recordPlayerHit','recordPlayerMiss','getPlayerAccuracy','escapeGameText','renderPvpStats',
-        'handleGameplayKeyDown','applyGhostHitPenalty','createLaneElement','renderPauseMenu','cancelResumeCountdown','togglePause',
+        'arcadeHitTarget','planArcadeSpawn','handleGameplayKeyDown','applyGhostHitPenalty','createLaneElement','renderPauseMenu','cancelResumeCountdown','togglePause',
         'cleanupAllNotes','stopGameplayActivity','saveLastGameConfig','endGame',
         'hasEliteModeAccess','recordClassicEliteRound','calculateMaxMiss','validateGameplayAccess',
         'playAgain','resetRank','createNote','arcadeHoldDuration','updateArcadeHoldTail','advanceArcadeHold','startArcadeHold','finishArcadeHold','startTimer','startGameplaySession','resetIngame','exitToMenu']) {
@@ -412,13 +442,13 @@ test('Arcade hold tails represent the same duration at different note speeds in 
             };
             c.now = 1000;
             c.startArcadeHold(note, 780, 1000);
-            assert.equal(lengths.at(-1), note.pxPerMs * 600);
+            assert.equal(lengths.at(-1), note.pxPerMs * 300);
+            c.now = 1150;
+            tick(1150);
+            assert.equal(lengths.at(-1), note.pxPerMs * 150);
+            const before = c.game.score1;
             c.now = 1300;
             tick(1300);
-            assert.equal(lengths.at(-1), note.pxPerMs * 300);
-            const before = c.game.score1;
-            c.now = 1600;
-            tick(1600);
             assert.equal(c.game.score1, before + 10000);
             assert.equal(note.parentNode, null);
         }

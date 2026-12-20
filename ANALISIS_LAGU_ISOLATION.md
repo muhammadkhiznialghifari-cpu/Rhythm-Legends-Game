@@ -1,6 +1,6 @@
 # Isolation · riwayat analisis Song Mode
 
-**Status aktif:** Isolation memakai 850 event note, batas miss 25/40/65, dan kecepatan jatuh per bagian 2,4/1,8/1,2 detik. Lihat `PETA_ISOLATION.md` untuk peta yang berlaku dan `HANDOFF_AI_SONG_MODE.md` untuk ringkasan mesin. Angka 559, 440, 417, 408 serta aturan lama di bawah adalah catatan versi terdahulu; jangan digunakan sebagai spesifikasi game sekarang.
+**Status aktif:** Isolation memakai 850 note di Elite atau 1.150 note di Insane, batas miss 25/40/65, dan kecepatan jatuh per bagian 2,4/1,8/1,2 detik. Lihat `PETA_ISOLATION.md` untuk peta yang berlaku dan `HANDOFF_AI_SONG_MODE.md` untuk ringkasan mesin. Angka 559, 440, 417, 408 serta aturan lama di bawah adalah catatan versi terdahulu; jangan digunakan sebagai spesifikasi game sekarang.
 
 ## Arsip versi terdahulu
 
