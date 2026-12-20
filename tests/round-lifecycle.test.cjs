@@ -62,6 +62,7 @@ function fixture() {
     const noop = () => {};
     const c = {
         document, console, Math: Object.assign(Object.create(Math), { random: () => 0.5 }),
+        SONG_MISS_LIMITS: [25, 40, 65],
         window: { innerHeight: 900 }, performance: { now: () => c.now || 0 },
         requestAnimationFrame(fn) { frames.set(++nextId, fn); return nextId; },
         cancelAnimationFrame(id) { frames.delete(id); },
@@ -115,7 +116,7 @@ function fixture() {
         'handleGameplayKeyDown','applyGhostHitPenalty','createLaneElement','renderPauseMenu','cancelResumeCountdown','togglePause',
         'cleanupAllNotes','stopGameplayActivity','saveLastGameConfig','endGame',
         'hasEliteModeAccess','recordClassicEliteRound','calculateMaxMiss','validateGameplayAccess',
-        'playAgain','resetRank','createNote','startTimer','startGameplaySession','resetIngame','exitToMenu']) {
+        'playAgain','resetRank','createNote','arcadeHoldDuration','updateArcadeHoldTail','advanceArcadeHold','startArcadeHold','finishArcadeHold','startTimer','startGameplaySession','resetIngame','exitToMenu']) {
         vm.runInContext(functionSource(name), c);
     }
     function tick(time) {
@@ -397,6 +398,32 @@ test('A storage error still presents the completed round with a save warning', (
     assert.ok(c.markup.includes('gagal disimpan'));
 });
 
+test('Arcade hold tails represent the same duration at different note speeds in both display modes', () => {
+    for (const lowDetail of [true, false]) {
+        for (const speed of [7, 28]) {
+            const { c, elements, tick } = fixture();
+            c._ldmActive = lowDetail;
+            c.Math.random = () => 0.2;
+            c.createNote('A', speed, 'p1');
+            const note = elements.get('l-A').children[0];
+            const lengths = [];
+            note.style.setProperty = (name, value) => {
+                if (name === '--hold-height') lengths.push(parseFloat(value));
+            };
+            c.now = 1000;
+            c.startArcadeHold(note, 780, 1000);
+            assert.equal(lengths.at(-1), note.pxPerMs * 600);
+            c.now = 1300;
+            tick(1300);
+            assert.equal(lengths.at(-1), note.pxPerMs * 300);
+            const before = c.game.score1;
+            c.now = 1600;
+            tick(1600);
+            assert.equal(c.game.score1, before + 10000);
+            assert.equal(note.parentNode, null);
+        }
+    }
+});
 test('A closer note can be hit before an older note on the same lane', () => {
     const { c, elements } = inputFixture();
     c.createNote('A', 7, 'p1'); c.createNote('A', 7, 'p1');

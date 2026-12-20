@@ -11384,11 +11384,8 @@ body.ldm-on .note.note-cosmic {
         }
 
         function getLaneOptions() {
-            return [
-                { count: 2, label: currentLang === 'id' ? '2 TOMBOL (A, L)' : '2 KEYS (A, L)' },
-                { count: 3, label: currentLang === 'id' ? '3 TOMBOL (A, D, L)' : '3 KEYS (A, D, L)' },
-                { count: 4, label: `${currentLang === 'id' ? '4 TOMBOL' : currentLang === 'ja' ? '4キー' : '4 KEYS'} (${keybinds[4].join(', ')})` }
-            ];
+            const unit = currentLang === 'id' ? ' TOMBOL' : currentLang === 'ja' ? 'キー' : ' KEYS';
+            return [2, 3, 4].map(count => ({ count, label: `${count}${unit} (${keybinds[count].join(', ')})` }));
         }
 
         function getStaticTempoProfile(diff) {
@@ -16263,9 +16260,7 @@ body.ldm-on .note.note-cosmic {
             
             } 
             else {
-                const label2 = currentLang === 'id' ? '2 TOMBOL (A, L)' : '2 KEYS (A, L)';
-                const label3 = currentLang === 'id' ? '3 TOMBOL (A, D, L)' : '3 KEYS (A, D, L)';
-                const label4 = `${currentLang === 'id' ? '4 TOMBOL' : currentLang === 'ja' ? '4キー' : '4 KEYS'} (${keybinds[4].join(', ')})`;
+                const [{label: label2}, {label: label3}, {label: label4}] = getLaneOptions();
                 showMenu(`
                     <h2 style="color:var(--neon-blue);">${t.btnCount}</h2>
                     <button class="btn btn-blue" onclick="pickDuration(2)">${label2}</button><br>
@@ -16685,12 +16680,12 @@ body.ldm-on .note.note-cosmic {
                 let top2 = -50, lastTime2 = null, rafId2;
                 const pxPerMs2 = (speed + (Math.random()-0.5)*Math.max(4,speed*0.22)) / 20;
                 note2.pxPerMs = pxPerMs2;
+                if (isHold) updateArcadeHoldTail(note2, arcadeHoldDuration());
                 function moveLDM(ts) {
                     if (!note2.parentNode || game.state !== 'INGAME' || game.sessionId !== sessionId) { note2.remove(); return; }
                     if (!game.isPaused) {
                         if (note2.dataset.holding === '1') {
-                            note2.style.setProperty('--hold-height', `${Math.max(0, Number(note2.dataset.holdUntil) - (performance.now() - game.clockStart)) / 600 * 90}px`);
-                            if (performance.now() - game.clockStart >= Number(note2.dataset.holdUntil)) finishArcadeHold(key);
+                            if (advanceArcadeHold(note2, key)) return;
                             note2._rafId = rafId2 = requestAnimationFrame(moveLDM);
                             return;
                         }
@@ -16867,6 +16862,7 @@ body.ldm-on .note.note-cosmic {
             // Convert px/frame (20ms) to px/ms for rAF
             const pxPerMs = actualSpeed / 20;
             note.pxPerMs = pxPerMs;
+            if (isHold) updateArcadeHoldTail(note, arcadeHoldDuration());
             let lastTime = null;
             let rafId;
 
@@ -16877,8 +16873,7 @@ body.ldm-on .note.note-cosmic {
                 }
                 if (!game.isPaused) {
                     if (note.dataset.holding === '1') {
-                        note.style.setProperty('--hold-height', `${Math.max(0, Number(note.dataset.holdUntil) - (performance.now() - game.clockStart)) / 600 * 90}px`);
-                        if (performance.now() - game.clockStart >= Number(note.dataset.holdUntil)) finishArcadeHold(key);
+                        if (advanceArcadeHold(note, key)) return;
                         note._rafId = rafId = requestAnimationFrame(moveNote);
                         return;
                     }
@@ -17456,7 +17451,7 @@ body.ldm-on .note.note-cosmic {
                 scoreDisplay = `
                     <p style="font-size:1.8rem; color:var(--neon-blue);">${t.finalScore}: ${game.score1}</p>
                     ${game.mode === 'rank' ? `<div style="margin:10px 0 16px;">${renderRankBadge(game.rank, game.stars, true)}</div>` : ''}
-                    <p style="color:var(--perfect-gold);">${game.mode === 'song' ? `Isolation · ${t.miss} ${game.miss1}/${game.maxMiss}` : rankProgressText}</p>
+                    <p style="color:var(--perfect-gold);">${game.mode === 'song' ? `Isolation · ${songDifficultyLabel(game.difficulty)} · ${t.miss} ${game.miss1}/${game.maxMiss}` : rankProgressText}</p>
                     ${extraInfo}
                     ${renderPvpStats()}
                 `;
@@ -17529,7 +17524,9 @@ body.ldm-on .note.note-cosmic {
                 initMainMenu();
                 return false;
             }
-            if (game.mode === 'rank') {
+            if (game.mode === 'song') {
+                game.maxMiss = calculateMaxMiss();
+            } else if (game.mode === 'rank') {
                 if (!getRankedDiffOptions(game.rank).includes(game.difficulty)) {
                     showRankedOverview();
                     return false;
@@ -17813,7 +17810,7 @@ body.ldm-on .note.note-cosmic {
                     setTimeout(() => lane.classList.remove('hit-flash'), 100);
 
                     if (dist < 60) {
-                        if (n.dataset.hold === '1') { startArcadeHold(n); return; }
+                        if (n.dataset.hold === '1') { startArcadeHold(n, target, inputTime); return; }
                         const multiplier = getPlayerMultiplier(player);
                         const isUltraRare = n.dataset.ultrarare === '1';
                         const isCosmic  = n.dataset.cosmic  === '1';
@@ -17825,7 +17822,7 @@ body.ldm-on .note.note-cosmic {
                         showFeedback(isUltraRare ? 'PERFECT_ULTRARARE' : (isCosmic ? 'PERFECT_COSMIC' : (isDiamond ? 'PERFECT_DIAMOND' : (isGolden ? 'PERFECT_GOLD' : 'PERFECT'))));
                         n.remove();
                     } else if (dist < 110) {
-                        if (n.dataset.hold === '1') { startArcadeHold(n); return; }
+                        if (n.dataset.hold === '1') { startArcadeHold(n, target, inputTime); return; }
                         const multiplier = getPlayerMultiplier(player);
                         // GOOD on special notes: no bonus, just base 500pts
                         // Special notes require PERFECT to get bonus
@@ -17854,10 +17851,28 @@ body.ldm-on .note.note-cosmic {
             else if (actualKey) finishArcadeHold(actualKey);
         });
 
-        function startArcadeHold(note) {
+        function arcadeHoldDuration() { return 600; }
+
+        function updateArcadeHoldTail(note, remainingMs) {
+            note.style.setProperty('--hold-height', `${Math.max(0, remainingMs) * note.pxPerMs}px`);
+        }
+
+        function advanceArcadeHold(note, key) {
+            const remaining = Number(note.dataset.holdUntil) - performance.now();
+            if (remaining <= 0) {
+                finishArcadeHold(key);
+                return true;
+            }
+            updateArcadeHoldTail(note, remaining);
+            return false;
+        }
+
+        function startArcadeHold(note, target, inputTime) {
             note.dataset.holding = '1';
-            note.dataset.holdUntil = String(performance.now() - game.clockStart + 600);
+            note.dataset.holdUntil = String(inputTime + arcadeHoldDuration());
+            note.style.transform = `translateY(${target + 50}px) translateY(-50%)`;
             note.classList.add('hold-active');
+            updateArcadeHoldTail(note, Number(note.dataset.holdUntil) - performance.now());
         }
         function finishArcadeHold(key) {
             if (game.state !== 'INGAME' || game.isPaused) return;
@@ -17865,7 +17880,7 @@ body.ldm-on .note.note-cosmic {
             const note = [...(lane?.getElementsByClassName('note') || [])].find(n => n.dataset.holding === '1');
             if (!note) return;
             const player = key.startsWith('Arrow') ? 'p2' : 'p1';
-            const remaining = Number(note.dataset.holdUntil) - (performance.now() - game.clockStart);
+            const remaining = Number(note.dataset.holdUntil) - performance.now();
             const complete = remaining <= 0;
             recordPlayerHit(player, complete ? 'perfect' : 'good', complete ? 10000 : 500);
             showFeedback(complete ? 'PERFECT' : 'GOOD');
@@ -18352,7 +18367,7 @@ body.ldm-on .note.note-cosmic {
     </script>
     <link rel="stylesheet" href="song-mode.css?v=6">
     <link rel="stylesheet" href="responsive-game.css?v=2">
-    <script src="song-mode.js?v=24"></script>
+    <script src="song-mode.js?v=25"></script>
     <script src="arcade-music.js?v=1"></script>
 </body>
 </html>

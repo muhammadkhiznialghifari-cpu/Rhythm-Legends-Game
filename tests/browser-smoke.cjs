@@ -98,6 +98,9 @@ async function run(){
  for(const action of gatedModes){await act(action);assert.ok(await ev("!document.querySelector('#menu-container').innerText.includes('SYARAT BUKA MODE')"));await act('goBack()');}
  console.log('One Classic ELITE round unlocks all three modes even on a loss');
  await act('showSongSetup()'); await act('prepareSong()');
+ await wait("!!document.querySelector('[onclick*=chooseSongDifficulty]')");
+ assert.ok(await ev("document.getElementById('menu-container').textContent.includes('850') && document.getElementById('menu-container').textContent.includes('1150')"));
+ await act("chooseSongDifficulty('INSANE')");
  await wait("!!document.querySelector('[onclick*=chooseSongMissLimit]')");
  assert.deepEqual(await ev(`Array.from(document.querySelectorAll('[onclick*=chooseSongMissLimit]'), b=>b.textContent.trim())`),['25 MISS','40 MISS','65 MISS']);
  assert.equal(await ev("document.querySelector('#song-trim')===null && !document.getElementById('menu-container').textContent.includes('DEBUT')"),true);
@@ -191,11 +194,13 @@ async function run(){
    await ev('showSongSetup()');
    if(japanese) assert.equal(await ev("document.querySelector('#menu-container h1').textContent"),'♫ 楽曲モード');
    await ev('prepareSong()');
+   await act("chooseSongDifficulty('ELITE')");
    if(japanese) assert.deepEqual(await ev(`Array.from(document.querySelectorAll('[onclick*=chooseSongMissLimit]'), b=>b.textContent.trim())`),['25ミス','40ミス','65ミス']);
    await act('chooseSongMissLimit('+limit+')');
    await wait("game.state==='INGAME' && songSource");
    assert.equal(await ev('game.maxMiss'),limit);
    assert.equal(await ev('calculateMaxMiss()'),limit);
+   assert.equal(await ev('songChart.length'),850);
    if(japanese) {
      await wait("document.getElementById('song-now-playing')?.textContent.includes('ミス')");
      assert.match(await ev("document.getElementById('p1-miss-txt').textContent"),/ミス.*\/65/);
@@ -217,6 +222,7 @@ async function run(){
    assert.equal(await ev('songSource'),null);
    await ev('playAgain()');await wait("game.state==='INGAME' && songSource");
    assert.equal(await ev('game.maxMiss'),limit);
+   assert.equal(await ev('songChart.length'),850);
    await ev('exitToMenu()');
  }
  assert.equal(await ev("!!document.getElementById('song-now-playing') || document.body.classList.contains('song-playing')"),false);

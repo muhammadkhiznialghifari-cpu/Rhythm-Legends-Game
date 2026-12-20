@@ -138,7 +138,8 @@ test('A queued keyboard input gets the special note score at its input time',()=
         return removed && score===5000;
     })()`),true);
 });
-test('Every chart event can score Perfect through a full simulated song with all speed changes',()=>{
+for(const [difficulty,count] of [['ELITE',850],['INSANE',1150]]) {
+test(`Every ${difficulty} event can score Perfect through a full simulated song`,()=>{
     const run=engine();
     const result=run(`(()=>{
         let perfect=0,miss=0,ghost=0,ended=false,nextFrame;
@@ -147,7 +148,7 @@ test('Every chart event can score Perfect through a full simulated song with all
             appendChild(n){n.parentElement=this;n.isConnected=true},setAttribute(){},remove(){this.isConnected=false}}}
         globalThis.document={body:element(),getElementById(id){if(!elements.has(id))elements.set(id,element());return elements.get(id)},
             createElement:element,querySelector:()=>({offsetTop:600,offsetHeight:18})};
-        globalThis.game={mode:'song',state:'INGAME',sessionId:1,isPaused:false,maxMiss:999999,miss1:0};
+        globalThis.game={mode:'song',difficulty:'${difficulty}',state:'INGAME',sessionId:1,isPaused:false,maxMiss:65,miss1:0};
         globalThis.currentLang='id';
         globalThis.requestAnimationFrame=fn=>{nextFrame=fn;return 1};
         globalThis.cancelAnimationFrame=()=>{};
@@ -169,9 +170,11 @@ test('Every chart event can score Perfect through a full simulated song with all
         }
         return {perfect,miss,ghost,ended,count:chart.length};
     })()`);
+    assert.equal(result.count,count);
     assert.equal(result.perfect,result.count);
     assert.equal(result.miss,0);assert.equal(result.ghost,0);assert.equal(result.ended,true);
 });
+}
 test('Pending audio resume cannot restart playback after a pause or exit',async()=>{
     const run=engine();
     const result=await run(`(async()=>{
