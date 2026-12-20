@@ -15720,14 +15720,25 @@ body.ldm-on .note.note-cosmic {
 
         function showGachaChoices() {
             const labels = {
-                id: ['Simulasi Gacha', 'Simulasi Klasik', 'Koleksi Ritme', 'Kembali'],
-                en: ['Gacha Games', 'Classic Simulation', 'Rhythm Collection', 'Back'],
-                ja: ['ガチャゲーム', '従来のシミュレーション', 'リズムコレクション', '戻る']
+                id: ['Simulasi Gacha', 'Simulasi Klasik', 'Koleksi Ritme', 'Gacha Item Ritme', 'Kembali'],
+                en: ['Gacha Games', 'Classic Simulation', 'Rhythm Collection', 'Rhythm Item Gacha', 'Back'],
+                ja: ['ガチャゲーム', '従来のシミュレーション', 'リズムコレクション', 'リズムアイテムガチャ', '戻る']
             };
-            const [title, classic, collection, back] = labels[currentLang] || labels.en;
+            const [title, classic, collection, itemGacha, back] = labels[currentLang] || labels.en;
             showMenu(`<h2>${title}</h2><button class="btn btn-purple" onclick="showGachaGame()">${classic}</button>
                 <button class="btn btn-blue" onclick="showRhythmCollection()">${collection}</button>
+                <button class="btn btn-gold" onclick="showRhythmItemGacha()">${itemGacha}</button>
                 <button class="btn btn-blue" onclick="goBack()">${back}</button>`);
+        }
+
+        function showRhythmItemGacha() {
+            const labels = {
+                id: ['Gacha Item Ritme', 'Putaran item Koleksi Ritme masih dalam persiapan.'],
+                en: ['Rhythm Item Gacha', 'Spins for Rhythm Collection items are in development.'],
+                ja: ['リズムアイテムガチャ', 'リズムコレクションのアイテムガチャは準備中です。']
+            };
+            const [title, message] = labels[currentLang] || labels.en;
+            showMenu(`<h2>${title}</h2><p>${message}</p>`);
         }
 
         function showRhythmCollection() {
@@ -18367,7 +18378,7 @@ body.ldm-on .note.note-cosmic {
     </script>
     <link rel="stylesheet" href="song-mode.css?v=6">
     <link rel="stylesheet" href="responsive-game.css?v=2">
-    <script src="song-mode.js?v=25"></script>
+    <script src="song-mode.js?v=26"></script>
     <script src="arcade-music.js?v=1"></script>
 </body>
 </html>

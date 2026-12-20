@@ -106,7 +106,7 @@ async function run(){
  assert.equal(await ev("document.querySelector('#song-trim')===null && !document.getElementById('menu-container').textContent.includes('DEBUT')"),true);
  assert.ok(await ev('songChart.length === 1150 && songBuffer.duration > 190'));
  assert.ok(await ev("songChart.filter(n=>n.pattern==='tap').length>songChart.filter(n=>n.pattern==='chord').length/2"));
- assert.ok(await ev("songChart.some(n=>n.pattern==='chord') && songChart.filter(n=>n.pattern==='hold').length===14 && songChart.every(n=>n.color && n.pattern)"));
+ assert.ok(await ev("songChart.some(n=>n.pattern==='chord') && songChart.filter(n=>n.pattern==='hold').length===100 && songChart.every(n=>n.color && n.pattern)"));
  await act('chooseSongMissLimit(25)'); await wait("game.state==='INGAME' && songSource && document.querySelector('.note')");
  assert.equal(await ev('new Set(songChart.map(n=>n.color)).size'),4);
  const firstLanes=await ev('songChart.map(n=>n.key).join(\"\")');
@@ -280,7 +280,7 @@ async function run(){
  await click('#account-indicator');await click('[data-username="AlphaQA"]');await field('acc-login-pass','qa123');await click('#acc-login-btn');
  // Seed prerequisites only in the isolated QA profile. Exercise each mode through its menu.
  await ev("game.completedDiffs=['DEBUT','ELITE','EXPERT'];saveAccountData();initMainMenu()");
- await act('showGachaChoices()'); await act('showGachaGame()');
+ await act('showGachaChoices()'); await act('showRhythmItemGacha()'); await act('goBack()'); await act('showGachaGame()');
  assert.ok(await ev("!!document.querySelector('#gachaLogs')"));
  await ev('goBack()'); await act('showRhythmCollection()');
  assert.equal(await ev("document.querySelectorAll('[data-revealed]').length"),3);

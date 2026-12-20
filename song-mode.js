@@ -59,7 +59,7 @@ function renderSongRules() {
     const rows = currentLang === 'id' ? [
         `Isolation punya dua tingkat kesulitan. Elite berisi ${ISOLATION_ELITE_COUNT} note dan Insane berisi ${ISOLATION_NOTE_COUNT} note. Pilih batas miss ${first}, ${second}, atau ${third}. Ronde berakhir saat batas tercapai atau lagu selesai.`,
         'Perfect: biasa 1.000, Golden 3.000, Diamond 5.000, Cosmic 20.000, Ultra Rare 50.000 poin. Good memberi 500. Note spesial yang terlewat menambah 2, 3, 5, atau 10 miss sesuai urutan.',
-        `Tekan ${keybinds[4].join('/')} di keyboard, atau sentuh jalur di layar. Note ◆ pada beberapa jalur harus ditekan bersamaan, termasuk keempat tombol di akhir lagu.`,
+        `Tekan ${keybinds[4].join('/')} di keyboard, atau sentuh jalur di layar. Note ◆ pada beberapa jalur harus ditekan bersamaan,.`,
         'Note panjang ▰ mengikuti ketukan lagu. Tahan sampai ujung untuk Perfect 10.000 poin. Lepas lebih awal mendapat Good 500 poin. Note yang terlewat atau hold terputus saat jeda menambah 4 miss. Tombol bisa diatur di Atur Tombol.',
         'Tekan saat pusat note menyentuh garis. Untuk note biasa, Perfect sampai 60 ms dan Good sampai 140 ms. Note biasa terlewat menambah 1 miss; menekan tanpa note yang bisa dinilai menambah 2 miss.',
         'Jalur note diacak setiap mulai, restart, dan replay. Kecepatan jatuh, kepadatan dan jeda mengikuti bagian lagu. Tidak ada note pada 03:17 sampai lagu selesai.',
@@ -68,7 +68,7 @@ function renderSongRules() {
     ] : currentLang === 'ja' ? [
         `Isolation の難易度はエリート（${ISOLATION_ELITE_COUNT}ノート）とインセイン（${ISOLATION_NOTE_COUNT}ノート）。ミス上限は25・40・65から選択。上限到達または曲の終了でラウンド終了。`,
         'パーフェクトは通常1,000点、ゴールデン3,000点、ダイヤモンド5,000点、コズミック20,000点、ウルトラレア50,000点。グッドは500点。特殊ノートの見逃しは順にミス+2、+3、+5、+10。',
-        `${keybinds[4].join('/')} キー、または画面のレーンをタッチ。複数レーンの ◆ は同時押し。曲の終盤には4キー同時押しがあります。`,
+        `${keybinds[4].join('/')} キー、または画面のレーンをタッチ。複数レーンの ◆ は同時押し。`,
         '長押しノート ▰ は曲の拍に合わせます。終点まで押すとパーフェクト10,000点、早く離すとグッド500点。見逃しや長押し中の一時停止はミス+4。キー設定で操作キーを変更できます。',
         'ノート中心がラインに来たら入力。通常ノートのパーフェクトは60 ms以内、グッドは140 ms以内。通常ノートの見逃しはミス+1、空打ちは+2。',
         '開始・リスタート・リプレイごとにレーンをランダム化。落下速度・密度・休符は曲の区間に合わせて変化。03:17以降はノートなし。',
@@ -77,7 +77,7 @@ function renderSongRules() {
     ] : [
         `Isolation has two difficulties. Elite has ${ISOLATION_ELITE_COUNT} notes and Insane has ${ISOLATION_NOTE_COUNT} notes. Choose a miss limit of ${first}, ${second}, or ${third}. The round ends at the limit or when the song finishes.`,
         'Perfect awards 1,000 for a regular note, 3,000 for Golden, 5,000 for Diamond, 20,000 for Cosmic and 50,000 for Ultra Rare. Good awards 500. Missing a special note adds 2, 3, 5 or 10 misses respectively.',
-        `Use ${keybinds[4].join('/')} or touch the screen lanes. ◆ notes on multiple lanes must be hit together, including all four keys near the end.`,
+        `Use ${keybinds[4].join('/')} or touch the screen lanes. ◆ notes on multiple lanes must be hit together.`,
         'Long ▰ notes follow the song beat. Hold to the tail for Perfect and 10,000 points. Release early for Good and 500 points. Missing one or pausing mid-hold adds 4 misses. Change keys in Key Settings.',
         'Hit when the note center meets the line. For regular notes, Perfect is within 60 ms and Good within 140 ms. Missing a regular note adds 1 miss; an empty hit adds 2.',
         'Lanes shuffle on every start, restart and replay. Scroll speed, density and breaks follow song sections. There are no notes from 03:17 to the end.',
@@ -140,6 +140,8 @@ function makeSongChart(difficulty = 'INSANE') {
         const shift=phases.filter(p=>p[0]<=phrase).at(-1)[1];
         candidates.push((base+shift+5)/1000);
     }
+    const pairCount = difficulty === 'ELITE' ? 150 : 225;
+    const holdCount = difficulty === 'ELITE' ? 75 : 100;
     const result=[];
     let last=-Infinity, lastSection=null, lastChord=-Infinity;
     for(const time of candidates) {
@@ -160,10 +162,6 @@ function makeSongChart(difficulty = 'INSANE') {
             note.pattern='chord';
             result.push({...note,key:'J',color:songLaneColors.J});
             lastChord=time;
-        }
-        if (time >= 196.5 && time < 196.8) {
-            note.pattern = 'chord';
-            for (const key of ['D','J','L']) result.push({...note,key,color:songLaneColors[key]});
         }
         last=time;lastSection=section;
     }
@@ -203,31 +201,11 @@ function makeSongChart(difficulty = 'INSANE') {
         i = end;
     }
     const keep = new Set(pairs.sort((a,b)=>a.priority-b.priority)
-        .slice(0, 196).map(pair=>pair.second));
+        .slice(0, pairCount).map(pair=>pair.second));
     const remove = new Set(pairs.filter(pair=>!keep.has(pair.second)).map(pair=>pair.second));
     for (let i=result.length-1; i>=0; i--) if (remove.has(result[i])) result.splice(i,1);
     result.forEach((note, i) => {
         if (note.time !== result[i - 1]?.time && note.time !== result[i + 1]?.time) note.pattern = 'tap';
-    });
-    const holdSections = [0, 1, 3, 4, 8, 10, 12];
-    for (const index of holdSections) {
-        const section = ISOLATION_SEGMENTS[index];
-        const candidates = result.filter(note => note.time >= section.start + 0.5 && note.time < section.end - 0.9)
-            .filter((note, index, notes) => index === 0 || note.time !== notes[index - 1].time);
-        for (let i = 0; i < Math.min(2, candidates.length); i++) {
-            const note = candidates[Math.floor((i + 1) * candidates.length / 3)];
-            note.pattern = 'hold';
-            note.endTime = note.time + 0.6;
-        }
-    }
-    const raritySlots = result.filter((note, i) => note.pattern !== 'hold' && note.time >= 10 && note.time < 196 &&
-        (i === 0 || result[i - 1].time !== note.time));
-    // Fixed chart accents keep rarity and scoring consistent between replays.
-    raritySlots.forEach((note, i) => {
-        if (i === Math.floor(raritySlots.length * 0.82)) note.rarity = 'ultrarare';
-        else if (i % 83 === 27) note.rarity = 'cosmic';
-        else if (i % 29 === 14) note.rarity = 'diamond';
-        else if (i % 7 === 3) note.rarity = 'golden';
     });
     // Add single-key offbeats halfway between nearby accents. Keep musical rests.
     const headsAfter = result.filter((note, i) => i === 0 || note.time !== result[i - 1].time);
@@ -251,6 +229,41 @@ function makeSongChart(difficulty = 'INSANE') {
         result.push({time, scroll:songScrollAt(time), key:'A', color:songLaneColors.A, pattern:'tap'});
     }
     result.sort((a,b)=>a.time-b.time);
+    const eligibleHolds = result.filter((note, i) => note.time !== result[i-1]?.time &&
+        note.time !== result[i+1]?.time && note.time + 0.6 < songSegmentAt(note.time).end && note.time < 196);
+    // Reserve a lane until the tail passes, plus the standard reuse interval.
+    const reservedUntil = result.map(note => note.time + 0.299);
+    const indexes = new Map(result.map((note, i) => [note, i]));
+    for (let slot = 0; slot < holdCount; slot++) {
+        const target = eligibleHolds[Math.floor((slot + 0.5) * eligibleHolds.length / holdCount)].time;
+        const nearby = eligibleHolds.filter(note => note.pattern !== 'hold').sort((a,b) => Math.abs(a.time-target) - Math.abs(b.time-target));
+        const note = nearby.find(candidate => {
+            const index = indexes.get(candidate);
+            for (let i = index + 1; i < result.length && result[i].time - candidate.time < 0.899; i++) {
+                const time = result[i].time;
+                if (time < reservedUntil[index]) continue;
+                let occupied = 1;
+                for (let j = i - 1; j >= 0 && time - result[j].time < 0.9; j--) {
+                    if (j !== index && time < reservedUntil[j]) occupied++;
+                }
+                if (occupied >= 4) return false;
+            }
+            return true;
+        });
+        if (!note) throw Error('Isolation chart has too few playable holds');
+        note.pattern = 'hold';
+        note.endTime = note.time + 0.6;
+        reservedUntil[indexes.get(note)] = note.endTime + 0.299;
+    }
+    const raritySlots = result.filter((note, i) => note.pattern !== 'hold' && note.time >= 10 && note.time < 196 &&
+        (i === 0 || result[i - 1].time !== note.time));
+    // Fixed chart accents keep rarity and scoring consistent between replays.
+    raritySlots.forEach((note, i) => {
+        if (i === Math.floor(raritySlots.length * 0.82)) note.rarity = 'ultrarare';
+        else if (i % 83 === 27) note.rarity = 'cosmic';
+        else if (i % 29 === 14) note.rarity = 'diamond';
+        else if (i % 7 === 3) note.rarity = 'golden';
+    });
     return result;
 }
 async function prepareSong() {

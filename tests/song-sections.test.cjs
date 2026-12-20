@@ -79,31 +79,18 @@ test('Doubles share lanes without locking into alternating pairs across replays'
         return true;
     })()`));
 });
-test('The final accent uses all four lanes before the silent outro',()=>{
-    const run=engine();
-    assert.deepEqual(Array.from(run(`randomizeSongLanes(makeSongChart()).filter(n=>n.time===196.505).map(n=>n.key).sort()`)),['A','D','J','L']);
-});
-test('1150 notes favor singles and cover every playable section',()=>{
-    const run=engine();
-    const counts=Array.from(run('ISOLATION_SEGMENTS.map(s=>makeSongChart().filter(n=>n.time>=s.start&&n.time<s.end).length)'));
-    assert.deepEqual(counts,[17,68,161,16,72,170,171,144,23,116,48,127,17,0]);
-    assert.equal(counts.reduce((sum,count)=>sum+count,0),1150);
-    assert.equal(run(`Object.keys(SONG_RARITIES).every(r => makeSongChart().some(n=>n.rarity===r))`), true);
-    assert.equal(run(`(()=>{const chart=randomizeSongLanes(makeSongChart()),groups=new Map();
-        for(const note of chart)groups.set(note.time,(groups.get(note.time)||0)+1);
-        const sizes=[...groups.values()];
-        return sizes.filter(size=>size===1).length===754 &&
-            sizes.filter(size=>size===2).length===196 &&
-            sizes.filter(size=>size===4).length===1;
-    })()`),true);
-});
-test('Long notes have a reachable tail inside their musical section',()=>{
-    const run=engine();
-    assert.equal(run(`(()=>{const holds=makeSongChart().filter(n=>n.pattern==='hold');
-        return holds.length===14 && holds.every(n=>n.endTime>n.time &&
-            n.endTime<songSegmentAt(n.time).end);
-    })()`),true);
-});
+for (const [level, count, pairs, holds, taps] of [['ELITE',850,150,75,475],['INSANE',1150,225,100,600]]) {
+    test(level + ' matches the requested breakdown without overlapping lanes', () => {
+        const run = engine();
+        const expression = '(() => { const chart=makeSongChart(' + JSON.stringify(level) + ');' +
+            'for(let i=0;i<64;i++){const last=new Map();for(const n of randomizeSongLanes(chart)){' +
+            'if(n.time-(last.get(n.key)??-1)<0.299)throw Error("Lane overlap");last.set(n.key,n.endTime??n.time);}}' +
+            'const hold=chart.filter(n=>n.pattern==="hold");' +
+            'if(hold.some(n=>n.endTime>=songSegmentAt(n.time).end))throw Error("Hold crosses a section");' +
+            'return [chart.length,chart.filter(n=>n.pattern==="chord").length/2,hold.length,chart.filter(n=>n.pattern==="tap").length];})()';
+        assert.deepEqual(Array.from(run(expression)), [count, pairs, holds, taps]);
+    });
+}
 test('Early hold release gives 500 points and full hold gives 10000',()=>{
     const run=engine();
     const result=run(`(()=>{
