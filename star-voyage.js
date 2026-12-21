@@ -1,5 +1,5 @@
 // Canvas scene for Harmonic Summon.
-function drawStarVoyage(canvas,{banner=false,lite=false,tone='#ffd884',duration=10000}={}){
+function drawStarVoyage(canvas,{banner=false,lite=false,tone='#ffd884',duration=14000}={}){
     const ctx=canvas.getContext('2d');
     if(!ctx)return ()=>{};
     const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -92,6 +92,30 @@ function drawStarVoyage(canvas,{banner=false,lite=false,tone='#ffd884',duration=
         const py=banner?h*.50:h*(.32+.12*t-.52*twist);
         ctx.drawImage(planet,px-radius,py-radius,radius*2,radius*2);
         if(banner)return;
+        // Three orbiting trails converge on the gate. The release fans out on the final chord.
+        if(!reduce){
+            ctx.save();
+            ctx.translate(cx,cy);
+            const release=smooth((t-12/14)*7);
+            const orbit=m*(.65-.54*smooth(t*1.3));
+            ctx.rotate(-.32);
+            for(let j=0;j<3;j++){
+                const angle=t*tau*(1.4+j*.12)+j*tau/3;
+                for(let k=0;k<(lite?7:25);k++){
+                    const a=angle-k*(lite?.08:.025);
+                    ctx.globalAlpha=(1-release)*(.8-k/(lite?9:32));
+                    disk(ctx,Math.cos(a)*orbit,Math.sin(a)*orbit*.44,k?1.4:3.5,j===0?'#fff':ink);
+                }
+            }
+            if(release>0){
+                ctx.globalAlpha=(1-release)*.9;
+                for(const [angle,z] of particles){
+                    const d=m*(.12+release*(.3+z*.58));
+                    disk(ctx,Math.cos(angle)*d,Math.sin(angle)*d,1+z*2,ink);
+                }
+            }
+            ctx.restore();
+        }
         glow(ctx,cx,cy,.57*m,ink,.37*twist);
         // Trace a curved flight path, then bank around the centre and dive into it.
         function point(v){

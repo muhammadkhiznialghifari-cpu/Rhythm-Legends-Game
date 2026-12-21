@@ -9136,9 +9136,9 @@ body.ldm-on .note.note-cosmic {
 
     <link rel="stylesheet" href="resonance.css?v=3">
     <script src="resonance.js?v=2"></script>
-    <script src="star-voyage.js?v=2"></script>
-    <script src="resonance-ui.js?v=5"></script>
-    <script src="deck.js?v=1"></script><link rel="stylesheet" href="deck.css?v=1">
+    <script src="star-voyage.js?v=3"></script>
+    <script src="resonance-ui.js?v=6"></script>
+    <script src="deck.js?v=2"></script><link rel="stylesheet" href="deck.css?v=1">
     <script>
         // --- FIREBASE CONFIG & ONLINE LEADERBOARD ---
         // Firebase Realtime Database for cross-device leaderboard
@@ -9350,9 +9350,9 @@ body.ldm-on .note.note-cosmic {
                     * OVERCLOCK: 4 tombol wajib, pilih 5 atau 10 menit, lalu tempo terus naik.<br>
                     * MULTIPLAYER: Bersaing untuk skor tertinggi. Pilih batas miss sebelum mulai. Jalur note kedua pemain diacak terpisah; jalur yang sama bisa muncul lagi.<br>
                     <!-- rules-section -->* <b>MUSIK MODE ARKADE:</b> Classic, Ranked, Survival, Overclock, dan Multiplayer masing-masing punya musik latar berbeda yang berulang selama ronde.<br>
-                    * <b>KONTROL & NOTE PANJANG:</b> Atur tombol untuk 2, 3, atau 4 jalur. Di mode arcade, sekitar 35% note adalah hold berdurasi 0,3 detik. Tahan sampai ujung untuk Perfect 10.000 poin; lepas lebih awal mendapat Good 500 poin. Note hold terlewat atau terputus saat jeda menambah 4 miss.<br>
+                    * <b>KONTROL & NOTE PANJANG:</b> Atur tombol untuk 2, 3, atau 4 jalur. Di mode arcade, peluang hold pada ketukan tunggal yang tersedia adalah 35% dengan durasi 0,3 detik. Tahan sampai ujung untuk Perfect 10.000 poin; lepas lebih awal mendapat Good 500 poin. Note hold terlewat atau terputus saat jeda menambah 4 miss.<br>
                     * Musik ikut jeda dan lanjut setelah hitung mundur 3 detik. Saat restart, musik mulai dari awal. Saat keluar atau ronde selesai, musik berhenti.<br>
-                    * Note pada lima mode tersebut muncul acak, sehingga ketukannya tidak selalu mengikuti musik. Di Song Mode, waktu note mengikuti chart lagu Isolation.<br>
+                    * Note pada lima mode tersebut muncul acak, sehingga ketukannya tidak selalu mengikuti musik. Di Song Mode, waktu note mengikuti chart masing-masing lagu. Di Arcade, ketuk note sejajar bersamaan. Survival mencapai tempo maksimum pada menit 15.<br>
                     <!-- rules-section -->* <b>SIMULASI GACHA:</b> Menampilkan hasil item acak dan catatan saldo simulasi. Angka Rp di sini hanya bagian dari permainan, bukan uang sungguhan.<br>
                     * <b>KOLEKSI RITME:</b> Selesaikan tingkat Klasik di profilmu untuk membuka item yang tertera. Tombol Putar menampilkan animasi item tersebut.<br>
                     * <b>MODE KLIK CEPAT:</b> Ketuk koin di layar atau tekan SPASI/ENTER untuk menaikkan skor. Menahan tombol tidak menghitung klik berulang.<br>
@@ -9523,9 +9523,9 @@ body.ldm-on .note.note-cosmic {
                     * OVERCLOCK: Fixed 4 keys, choose 5 or 10 minutes, then speed keeps ramping.<br>
                     * MULTIPLAYER: Compete for the highest score. Choose a miss limit before starting. Both players' lanes shuffle independently, and a lane can repeat.<br>
                     <!-- rules-section -->* <b>ARCADE MODE MUSIC:</b> Classic, Ranked, Survival, Overclock, and Multiplayer each have a different looping background track.<br>
-                    * <b>KEYS & LONG NOTES:</b> Choose keys for 2, 3, or 4 lanes. About 35% of arcade notes are 0.3-second holds. Hold to the tail for Perfect and 10,000 points; release early for Good and 500 points. Missing a hold or pausing mid-hold adds 4 misses.<br>
+                    * <b>KEYS & LONG NOTES:</b> Choose keys for 2, 3, or 4 lanes. Eligible single beats have a 35% chance of a 0.3-second hold. Hold to the tail for Perfect and 10,000 points; release early for Good and 500 points. Missing a hold or pausing mid-hold adds 4 misses.<br>
                     * Music pauses with the game and resumes after the 3-second countdown. Restart begins the track again. Leaving or finishing a round stops it.<br>
-                    * Notes in these five modes appear randomly, so they do not always match the music beat. In Song Mode, note times follow the Isolation song chart.<br>
+                    * Notes in these five modes appear randomly, so they do not always match the music beat. In Song Mode, note times follow each song’s chart. In Arcade, hit aligned notes together. Survival tempo caps at 15 minutes.<br>
                     <!-- rules-section -->* <b>GACHA GAMES:</b> Shows random item results and a simulated balance. The Rp figures are part of the game, not real money.<br>
                     * <b>RHYTHM COLLECTION:</b> Clear Classic difficulties on your profile to unlock the listed items. Spin plays an animation for that item.<br>
                     * <b>SPAM MODE:</b> Tap the coin or press SPACE/ENTER to raise your score. Holding a key does not count as repeated clicks.<br>
@@ -9698,9 +9698,9 @@ body.ldm-on .note.note-cosmic {
                     * OVERCLOCK: 4キー固定、5分か10分、加速し続ける。<br>
                     * MULTIPLAYER: 2人でスコアを競います。開始前にミス上限を選択。レーンは各プレイヤーで別々にランダム選択され、同じレーンが続くこともあります。<br>
                     <!-- rules-section -->* <b>アーケードモードのBGM:</b> クラシック・ランク・サバイバル・オーバークロック・マルチプレイヤーには、それぞれ異なるループ曲があります。<br>
-                    * <b>キー設定と長押しノート:</b> 2・3・4レーンのキーを変更できます。アーケードでは約35%のノートが0.3秒の長押しです。終点まで押すとパーフェクト10,000点、早く離すとグッド500点。見逃しや長押し中の一時停止はミス+4。<br>
+                    * <b>キー設定と長押しノート:</b> 2・3・4レーンのキーを変更できます。単押し可能な拍では35%の確率で0.3秒の長押しです。終点まで押すとパーフェクト10,000点、早く離すとグッド500点。見逃しや長押し中の一時停止はミス+4。<br>
                     * BGMはゲームと一緒に一時停止し、3秒のカウントダウン後に再開します。リスタート時は曲の最初から、退出・ラウンド終了時は停止します。<br>
-                    * この5モードのノート位置と出現はランダムで、曲の拍と常に一致するわけではありません。楽曲モードのノート時刻はIsolationの譜面に沿います。<br>
+                    * この5モードのノート位置と出現はランダムで、曲の拍と常に一致するわけではありません。楽曲モードのノート時刻は各曲の譜面に沿います。同じ高さのノートは同時に押してください。サバイバルは15分で最高速度になります。<br>
                     <!-- rules-section -->* <b>ガチャゲーム:</b> ランダムなアイテム結果とゲーム内の仮想収支を表示します。Rpの数字は実際のお金ではありません。<br>
                     * <b>リズムコレクション:</b> プロフィールでクラシックの各難易度をクリアすると、対応するアイテムが開放されます。「回す」でそのアイテムの演出を再生できます。<br>
                     * <b>スパムモード:</b> コインをタップするかSPACE/ENTERキーを押すとスコアが上がります。キーを押し続けても連続クリックにはなりません。<br>
@@ -10889,7 +10889,7 @@ body.ldm-on .note.note-cosmic {
             NOOB: {
                 display: 'DEBUT',
                 noteSpeed: 7,
-                spawnBase: 800,
+                spawnBase: 665,
                 fxSpeed: 0.86,
                 energy: 0.95,
                 primaryGlow: 'rgba(0, 242, 255, 0.22)',
@@ -10903,7 +10903,7 @@ body.ldm-on .note.note-cosmic {
             PRO: {
                 display: 'ELITE',
                 noteSpeed: 11,
-                spawnBase: 500,
+                spawnBase: 410,
                 fxSpeed: 1.08,
                 energy: 1.15,
                 primaryGlow: 'rgba(0, 242, 255, 0.26)',
@@ -10917,7 +10917,7 @@ body.ldm-on .note.note-cosmic {
             HACKER: {
                 display: 'EXPERT',
                 noteSpeed: 15,
-                spawnBase: 350,
+                spawnBase: 295,
                 fxSpeed: 1.34,
                 energy: 1.42,
                 primaryGlow: 'rgba(188, 19, 254, 0.26)',
@@ -10931,7 +10931,7 @@ body.ldm-on .note.note-cosmic {
             GOD: {
                 display: 'INSANE',
                 noteSpeed: 20,
-                spawnBase: 280,
+                spawnBase: 228,
                 fxSpeed: 1.74,
                 energy: 1.86,
                 primaryGlow: 'rgba(241, 196, 15, 0.24)',
@@ -10945,7 +10945,7 @@ body.ldm-on .note.note-cosmic {
             IMPOSSIBLE: {
                 display: 'IMPOSSIBLE',
                 noteSpeed: 28,
-                spawnBase: 120,
+                spawnBase: 165,
                 fxSpeed: 2.2,
                 energy: 2.3,
                 primaryGlow: 'rgba(255, 77, 77, 0.28)',
@@ -11161,7 +11161,7 @@ body.ldm-on .note.note-cosmic {
             const t = _t();
             return {
                 classic: t.classic,
-                song: `${songModeTitle()} · Isolation`,
+                song: `${songModeTitle()} · ${songTitle()}`,
                 rank: t.ranked,
                 survival: t.survival,
                 overclock: t.overclock,
@@ -11413,13 +11413,13 @@ body.ldm-on .note.note-cosmic {
                 if (elapsed < 300) return { ...getStaticTempoProfile('HACKER'), meta: '03:00 - 05:00' };
                 if (elapsed < 480) return { ...getStaticTempoProfile('GOD'), meta: '05:00 - 08:00' };
 
-                const extraStage = Math.floor((elapsed - 480) / 60) + 1;
+                const extraStage = Math.min(8, Math.floor((elapsed - 480) / 60) + 1);
                 return {
                     ...TEMPO_PRESETS.GOD,
                     display: `INSANE+${extraStage}`,
                     phase: `GOD+${extraStage}`,
-                    noteSpeed: TEMPO_PRESETS.GOD.noteSpeed + Math.min(12, extraStage * 0.8),
-                    spawnBase: Math.max(92, TEMPO_PRESETS.GOD.spawnBase - extraStage * 10),
+                    noteSpeed: TEMPO_PRESETS.GOD.noteSpeed + Math.min(8, extraStage),
+                    spawnBase: Math.max(165, TEMPO_PRESETS.GOD.spawnBase - extraStage * 10),
                     fxSpeed: Math.min(3.2, TEMPO_PRESETS.GOD.fxSpeed + extraStage * 0.06),
                     energy: Math.min(3.35, TEMPO_PRESETS.GOD.energy + extraStage * 0.08),
                     primaryGlow: 'rgba(241, 196, 15, 0.3)',
@@ -11442,8 +11442,8 @@ body.ldm-on .note.note-cosmic {
                     ...TEMPO_PRESETS.GOD,
                     display: phaseNames[phaseIndex],
                     phase: phaseNames[phaseIndex],
-                    noteSpeed: 15 + progress * 16,
-                    spawnBase: Math.max(95, 340 - progress * 220),
+                    noteSpeed: 15 + progress * 13,
+                    spawnBase: Math.max(165, 320 - progress * 155),
                     fxSpeed: 1.1 + progress * 1.65,
                     energy: 1.18 + progress * 1.9,
                     primaryGlow: 'rgba(255, 77, 77, 0.28)',
@@ -11469,7 +11469,7 @@ body.ldm-on .note.note-cosmic {
             const base = TEMPO_PRESETS[diffKey] || TEMPO_PRESETS.GOD;
             const rankIdx = RANKS.indexOf(game.rank);
             const isMythicPlus = rankIdx >= RANKS.indexOf('MYTHIC');
-            if (!isMythicPlus) return { ...base, phase: game.difficulty, meta: _t().tempoStable };
+            if (!isMythicPlus) return { ...base, spawnBase:base.spawnBase/(1+Math.max(0,rankIdx)*.035), phase: game.difficulty, meta: _t().tempoStable };
 
             // Scale speed over the match duration (0→1)
             const elapsed = game.rankedElapsedTime || 0;
@@ -11485,7 +11485,7 @@ body.ldm-on .note.note-cosmic {
                 ...base,
                 display: phaseNames[phaseIndex],
                 phase: phaseNames[phaseIndex],
-                noteSpeed: base.noteSpeed * (1 + progress * scaleFactor * 0.6),
+                noteSpeed: Math.min(28,base.noteSpeed * (1 + progress * scaleFactor * 0.35)),
                 spawnBase: Math.max(70, base.spawnBase * (1 - progress * scaleFactor * 0.45)),
                 fxSpeed: Math.min(3.8, base.fxSpeed * (1 + progress * scaleFactor * 0.35)),
                 energy: Math.min(3.5, base.energy * (1 + progress * scaleFactor * 0.25)),
@@ -15338,7 +15338,7 @@ ${Deck.panels()}<div class="match-confirm-btns">
                 <div class="menu-separator"></div>
 
                 <div class="main-menu-grid">
-                    ${renderModeButton(songModeTitle(), 'Isolation · 4K', 'btn-blue', "showSongSetup()", 'MUSIC', !eliteAccess, getUnlockProgressText())}
+                    ${renderModeButton(songModeTitle(), 'Isolation / Bossfight · 4K', 'btn-blue', "showSongSetup()", 'MUSIC', !eliteAccess, getUnlockProgressText())}
                     ${renderModeButton(t.classic,     t.classicSub,   'btn-blue',   "pickMode('classic')",    'ARCADE')}
                     ${renderModeButton(t.ranked,   t.rankedSub,   'btn-purple', "pickMode('rank')",     'LADDER',  !eliteAccess, getUnlockProgressText())}
                     ${renderModeButton(t.survival, t.survivalSub, 'btn-gold',   "pickMode('survival')", 'ENDLESS', !eliteAccess, getUnlockProgressText())}
@@ -16585,7 +16585,8 @@ ${Deck.panels()}<div class="match-confirm-btns">
             return group?.hitTarget ?? window.innerHeight - 120;
         }
 
-        function planArcadeSpawn(keys, speed) {
+        function planArcadeSpawn(keys, speed, overlap = false) {
+            let busyUntil = 0;
             // Compare arrivals at the line, not spawn timestamps. Live positions
             // stay valid across pauses and tempo changes in Survival/Overclock.
             const ready = [];
@@ -16602,14 +16603,15 @@ ${Deck.panels()}<div class="match-confirm-btns">
                     const tail = holding ? Number(note.dataset.holdUntil) - performance.now()
                         : head + (hold ? arcadeHoldDuration() : 0);
                     // Leave time to release even when the next press is on another lane.
-                    wait = Math.max(wait, tail + (hold ? 150 : 85) - travel);
+                    if (hold && tail + 150 > travel) busyUntil = Math.max(busyUntil,tail + 150 - travel);
+                    wait = Math.max(wait, overlap && hold ? head + 140 - travel : tail + (hold ? 150 : 85) - travel);
                     laneWait = Math.max(laneWait, tail + (hold ? 240 : 180) - travel);
                 }
                 earliest = Math.min(earliest, laneWait);
                 if (!laneWait) ready.push(key);
             }
             wait = Math.max(wait, earliest);
-            return wait > 0 ? {wait} : {wait:0, key:ready[Math.floor(Math.random() * ready.length)]};
+            return wait > 0 ? {wait} : {wait:0, key:ready[Math.floor(Math.random() * ready.length)], ready, busyUntil};
         }
 
         function spawnNotes() {
@@ -16627,7 +16629,7 @@ ${Deck.panels()}<div class="match-confirm-btns">
             // Throttle applyTempoProfile: only update CSS vars every 3 spawns to reduce overhead
             if (!spawnNotes._callCount) spawnNotes._callCount = 0;
             if (++spawnNotes._callCount % 3 === 0) applyTempoProfile(profile);
-            let speed = profile.noteSpeed;
+            let speed = Math.min(28,profile.noteSpeed);
             let baseInterval = profile.spawnBase;
 
             // ── Variance per difficulty — rhythmic feel, no machine-gun ──
@@ -16649,23 +16651,44 @@ ${Deck.panels()}<div class="match-confirm-btns">
             interval = Math.max(minInterval, interval);
 
             const keys1 = game.mode === 'multi' ? ['A', 'D'] : (game.lanes === 2 ? ['A', 'L'] : (game.lanes === 3 ? ['A', 'D', 'L'] : ['A', 'D', 'J', 'L']));
-            const p1 = planArcadeSpawn(keys1, speed);
+            const intensity = speed >= 26 ? 4 : speed >= 20 ? 3 : speed >= 15 ? 2 : speed >= 11 ? 1 : 0;
+            const overlap = intensity >= 2 && keys1.length >= 3;
+            const p1 = planArcadeSpawn(keys1, speed, overlap);
             const p2 = game.mode === 'multi' ? planArcadeSpawn(['ArrowLeft', 'ArrowRight'], speed) : null;
             const wait = Math.max(p1.wait, p2?.wait ?? 0);
             if (wait > 0) {
                 // Retry both players together without skipping a note or forcing a blocked lane.
                 interval = Math.max(16, Math.ceil(wait));
             } else {
-                game.notesShown = (game.notesShown || 0) + 1;
-                createNote(p1.key, speed, 'p1');
-                if (p2) createNote(p2.key, speed, 'p2');
+                // Keep the next input free during a hold. Both duel players get equal chord sizes.
+                const roll = Math.random();
+                const doubleChance = [0,.06,.12,.17,.21][intensity] * (keys1.length===2?.55:1);
+                const available = Math.min(p1.ready.length,p2?.ready.length ?? 4);
+                const triple = keys1.length===4 && intensity===4 && roll<.035;
+                const count = p1.busyUntil ? 1 : Math.min(available,triple?3:roll<doubleChance?2:1);
+                game.notesShown = (game.notesShown || 0) + count;
+                const hold = count===1 && !p1.busyUntil && Math.random()<.35;
+                function emit(plan,player){
+                    let key=plan.key;
+                    for(let i=0;i<count;i++){
+                        createNote(key,speed,player,hold);
+                        plan.ready.splice(plan.ready.indexOf(key),1);
+                        key=plan.ready[Math.floor(Math.random()*plan.ready.length)];
+                    }
+                }
+                emit(p1,'p1');
+                if(p2)emit(p2,'p2');
+                const burst = intensity>=2 && count===1 && Math.random()<.18;
+                const floor = keys1.length===2?185:keys1.length===3?170:150;
+                interval=Math.max(floor,burst?baseInterval*.72:interval);
+                if(count>1)interval=Math.max(interval,210);
             }
             game.spawnTimer = setTimeout(() => {
                 if (game.sessionId === sessionId) spawnNotes();
             }, interval);
         }
 
-        function createNote(key, speed, player) {
+        function createNote(key, speed, player, plannedHold) {
             const lane = document.getElementById(`l-${key}`);
             if (!lane) return;
             const sessionId = game.sessionId;
@@ -16678,7 +16701,7 @@ ${Deck.panels()}<div class="match-confirm-btns">
             if (_ldmActive) {
                 const ldmPal = { nebula:['#00f2ff','#ff0077'], cyberpunk:['#ff6b00','#ffe600'], fantasy:['#9d4edd','#34d399'] };
                 const lc = (ldmPal[currentTheme]||ldmPal.nebula)[player==='p1'?0:1];
-                const isHold = Math.random() < 0.35;
+                const isHold = plannedHold ?? (Math.random() < 0.35);
                 const rand2 = isHold ? 1 : Math.random();
                 const note2 = document.createElement('div');
                 note2.className = 'note';
@@ -16772,7 +16795,7 @@ ${Deck.panels()}<div class="match-confirm-btns">
             const p2Color = palette[1] || palette[0];
 
             // ═══ SPECIAL NOTES — Ultra Rare 0.00000001% (50.000pts) | Cosmic 0.1% (20.000pts) | Diamond 1% (5.000pts) | Golden 25% (3.000pts) ═══
-            const isHold = Math.random() < 0.35;
+            const isHold = plannedHold ?? (Math.random() < 0.35);
             const rand = isHold ? 1 : Math.random();
             const isUltraRare = rand < 0.0000000001;                 // 0.00000001% — SUPER LANGKA!
             const isCosmic  = !isUltraRare && rand < 0.001;          // 0.1%
@@ -16832,7 +16855,7 @@ ${Deck.panels()}<div class="match-confirm-btns">
                 note.appendChild(innerRing);
                 // Ultra Rare sparkle particles (rainbow)
                 const ultrarareSparkleColors = ['#ff0000','#ff7700','#ffff00','#00ff00','#0000ff','#8b00ff','#ff0077','#ffd700','#ffffff','#00ffcc'];
-                for (let i = 0; i < 10; i++) {
+                for (let i = 0; i < (_ldmActive ? 0 : speed >= 20 ? 5 : 10); i++) {
                     const sp = document.createElement('div');
                     sp.className = 'ultrarare-sparkle';
                     const r = 45 + (i % 4) * 15;
@@ -16851,7 +16874,7 @@ ${Deck.panels()}<div class="match-confirm-btns">
                 note.appendChild(innerRing);
                 // Cosmic sparkle particles
                 const cosmicSparkleColors = ['#ffffff','#00ffcc','#bc13fe','#ff0077','#f1c40f','#00f2ff','#ffffff','#00ffcc'];
-                for (let i = 0; i < 8; i++) {
+                for (let i = 0; i < (_ldmActive ? 0 : speed >= 20 ? 4 : 8); i++) {
                     const sp = document.createElement('div');
                     sp.className = 'cosmic-sparkle';
                     const r = 38 + (i % 3) * 12;
@@ -16873,7 +16896,7 @@ ${Deck.panels()}<div class="match-confirm-btns">
                     fantasy:   ['#9d4edd','#34d399','#fbbf24','#f472b6','#ffffff'],
                 };
                 const spCols = sparkleColors[currentTheme] || sparkleColors.nebula;
-                for (let i = 0; i < 5; i++) {
+                for (let i = 0; i < (_ldmActive ? 0 : speed >= 20 ? 3 : 5); i++) {
                     const sp = document.createElement('div');
                     sp.className = 'diamond-sparkle';
                     const r = 30 + (i % 2) * 10;
@@ -17480,7 +17503,7 @@ ${Deck.panels()}<div class="match-confirm-btns">
                 scoreDisplay = `
                     <p style="font-size:1.8rem; color:var(--neon-blue);">${t.finalScore}: ${game.score1}</p>
                     ${game.mode === 'rank' ? `<div style="margin:10px 0 16px;">${renderRankBadge(game.rank, game.stars, true)}</div>` : ''}
-                    <p style="color:var(--perfect-gold);">${game.mode === 'song' ? `Isolation · ${songDifficultyLabel(game.difficulty)} · ${t.miss} ${game.miss1}/${game.deckCap1??game.maxMiss}` : rankProgressText}</p>
+                    <p style="color:var(--perfect-gold);">${game.mode === 'song' ? `${songTitle()} · ${songDifficultyLabel(game.difficulty)} · ${t.miss} ${game.miss1}/${game.deckCap1??game.maxMiss}` : rankProgressText}</p>
                     ${extraInfo}
                     ${renderPvpStats()}
                 `;
@@ -18407,7 +18430,7 @@ ${Deck.panels()}<div class="match-confirm-btns">
     </script>
     <link rel="stylesheet" href="song-mode.css?v=6">
     <link rel="stylesheet" href="responsive-game.css?v=2">
-    <script src="song-mode.js?v=30"></script>
+    <script src="song-mode.js?v=31"></script>
     <script src="arcade-music.js?v=1"></script>
 </body>
 </html>

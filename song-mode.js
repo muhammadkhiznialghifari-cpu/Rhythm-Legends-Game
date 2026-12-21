@@ -30,20 +30,48 @@ const ISOLATION_SEGMENTS = [
     {start:197, end:199.24, speed:'slow', density:'none'}
 ];
 const SONG_TRAVEL = {slow:2.4, medium:1.8, fast:1.2};
+let selectedSong = 'isolation';
+const bossTitle = "Dr. Finkelfracken's Cure";
+function songTitle(){return selectedSong==='boss'?bossTitle:'Isolation'}
+const bossSections = [
+    [5.9,'slow'],[17.6,'medium'],[41.1,'fast'],[43.9,'slow'],
+    [67.3,'medium'],[79,'medium'],[99.5,'fast'],[114.2,'fast'],
+    [125.8,'slow'],[127.408,'slow']
+].map(([end,speed],i,all)=>({start:i?all[i-1][0]:0,end,speed,density:i===9?'none':speed}));
+function sections(){return selectedSong==='boss'?bossSections:ISOLATION_SEGMENTS}
+function bossChart(level,add){
+    const hard=level==='INSANE';
+    // Eighth notes at 164 BPM. Leave space at the ends of phrases.
+    for(let tick=4;tick<688;tick++){
+        const time=.02+tick*30/164;
+        const part=bossSections.findIndex(s=>time<s.end);
+        if(part>=9)break;
+        const step=tick%16;
+        const slow=bossSections[part].speed==='slow';
+        const fast=bossSections[part].speed==='fast';
+        if(slow && tick%(hard?3:4))continue;
+        if(!slow&&!fast && tick%2 && !(hard&&step%4===3 || part===5&&step>=13))continue;
+        if(part===2&&tick%32>=30 || part===7&&step>=13)continue;
+        if(fast&&!hard&&[3,9,15].includes(step))continue;
+        const hold=slow?tick%12===0:step===4&&tick%32===4;
+        const double=fast?(hard?[0,3,8,11,14]:[0,8]).includes(step):!slow&&step===0&&hard;
+        add(time,hold?'H':double?'D':'x');
+    }
+}
 function songSegmentAt(time) {
-    return ISOLATION_SEGMENTS.find(s=>time>=s.start && time<s.end) ||
-        (time<0 ? ISOLATION_SEGMENTS[0] : ISOLATION_SEGMENTS.at(-1));
+    return sections().find(s=>time>=s.start && time<s.end) ||
+        (time<0 ? sections()[0] : sections().at(-1));
 }
 // Integral of scroll speed. Every note shares this coordinate, so changing
 // section changes velocity without jumping position or reordering notes.
 function songScrollAt(time) {
     if (time<0) return time / SONG_TRAVEL.slow;
     let distance=0;
-    for(const s of ISOLATION_SEGMENTS) {
+    for(const s of sections()) {
         if(time<=s.start) break;
         distance+=(Math.min(time,s.end)-s.start)/SONG_TRAVEL[s.speed];
     }
-    return distance+Math.max(0,time-ISOLATION_SEGMENTS.at(-1).end)/SONG_TRAVEL.slow;
+    return distance+Math.max(0,time-sections().at(-1).end)/SONG_TRAVEL.slow;
 }
 const lastSongMiss = new Map();
 let songDelay = 0;
@@ -61,7 +89,7 @@ function renderSongRules() {
         'Tekan saat pusat note menyentuh garis. Untuk note biasa, Perfect sampai 60 ms dan Good sampai 140 ms. Note biasa terlewat menambah 1 miss; menekan tanpa note yang bisa dinilai menambah 2 miss.',
         'Jalur note diacak setiap mulai, restart, dan replay. Kecepatan jatuh, kepadatan dan jeda mengikuti bagian lagu. Tidak ada note pada 03:17 sampai lagu selesai.',
         'Jeda lewat tombol ⏸ atau ESC. Pindah tab, pindah jendela, atau audio terhenti juga menjeda permainan. Lanjutkan memulai hitung mundur 3 detik dengan arena tetap terlihat. ESC atau Tetap Jeda membatalkannya. Restart mempertahankan batas miss.',
-        'Untuk memberi catatan beat, gunakan waktu lagu pada indikator ISOLATION setelah hitungan mundur.'
+        'Untuk memberi catatan beat, gunakan waktu lagu pada indikator lagu setelah hitungan mundur.'
     ] : currentLang === 'ja' ? [
         `Isolation の難易度はエリート（${ISOLATION_ELITE_COUNT}ノート）とインセイン（${ISOLATION_NOTE_COUNT}ノート）。ミス上限は${SONG_MISS_LIMITS.join('・')}から選択。上限到達または曲の終了でラウンド終了。`,
         'パーフェクトは通常1,000点、ゴールデン3,000点、ダイヤモンド5,000点、コズミック20,000点、ウルトラレア50,000点。グッドは500点。特殊ノートの見逃しは順にミス+2、+3、+5、+10。',
@@ -70,7 +98,7 @@ function renderSongRules() {
         'ノート中心がラインに来たら入力。通常ノートのパーフェクトは60 ms以内、グッドは140 ms以内。通常ノートの見逃しはミス+1、空打ちは+2。',
         '開始・リスタート・リプレイごとにレーンをランダム化。落下速度・密度・休符は曲の区間に合わせて変化。03:17以降はノートなし。',
         '⏸ または ESC で一時停止。別タブへの移動や音声の停止でも一時停止。再開を押すとレーンが見える状態で3秒カウントします。ESCまたは一時停止に戻るで取り消せます。リスタート時もミス上限は維持。',
-        'タイミングの報告にはカウントダウン後の ISOLATION 曲時間を使用。'
+        'タイミングの報告にはカウントダウン後の曲時間を使用。'
     ] : [
         `Isolation has two difficulties. Elite has ${ISOLATION_ELITE_COUNT} notes and Insane has ${ISOLATION_NOTE_COUNT} notes. Choose a miss limit of ${first}, ${second}, ${third}, or ${fourth}. The round ends at the limit or when the song finishes.`,
         'Perfect awards 1,000 for a regular note, 3,000 for Golden, 5,000 for Diamond, 20,000 for Cosmic and 50,000 for Ultra Rare. Good awards 500. Missing a special note adds 2, 3, 5 or 10 misses respectively.',
@@ -79,17 +107,20 @@ function renderSongRules() {
         'Hit when the note center meets the line. For regular notes, Perfect is within 60 ms and Good within 140 ms. Missing a regular note adds 1 miss; an empty hit adds 2.',
         'Lanes shuffle on every start, restart and replay. Scroll speed, density and breaks follow song sections. There are no notes from 03:17 to the end.',
         'Pause with ⏸ or ESC. Switching tabs or windows, or an audio interruption, also pauses play. Resume starts a three-second countdown with the playfield visible. ESC or Stay Paused cancels it. Restart keeps the miss limit.',
-        'Use the ISOLATION song clock after the countdown when reporting musical timing.'
+        'Use the song clock after the countdown when reporting musical timing.'
     ];
-    return `<section id="song-rules" class="rules-card"><h3>${songModeTitle()} · Isolation</h3><ul>${rows.map(row=>`<li>${row}</li>`).join('')}</ul></section>`;
+    rows.push(`Bossfight · ${bossTitle} · 2:07 · 4K · Elite 450 / Insane 637 · ${currentLang==='ja'?'最後の1.6秒は休み':currentLang==='id'?'Jeda penutup 1,6 detik':'Final 1.6 seconds are silent on the lanes'}`);
+    return `<section id="song-rules" class="rules-card"><h3>${songModeTitle()} · Isolation / Bossfight</h3><ul>${rows.map(row=>`<li>${row}</li>`).join('')}</ul></section>`;
 }
 function showSongSetup() {
     if (!hasEliteModeAccess()) return showEliteModeLock();
     const id = currentLang === 'id', ja = currentLang === 'ja';
-    showMenu(`<h1>♫ ${songModeTitle()}</h1><h2>Isolation</h2><p>${keybinds[4].join(' ')} · 3:19</p>
+    showMenu(`<h1>♫ ${songModeTitle()}</h1><h2>Isolation · Nighthawk22</h2><p>${keybinds[4].join(' ')} · 3:19</p>
         <p>${ja?'ラインにノートの中心を合わせよう':id?'Tekan saat tengah note menyentuh garis.':'Hit when the note center meets the line.'}</p>
         <p>${ja?'色はレーンを示します。◆ は複数キーの同時押し。':id?'Warna menunjukkan jalur. ◆ berarti beberapa tombol bersamaan.':'Colors show lanes. ◆ means press multiple keys together.'}</p>
-        <button class="btn btn-blue" onclick="prepareSong()">${ja?'Isolation を選択':id?'PILIH ISOLATION':'SELECT ISOLATION'}</button><p id="song-status" role="status"></p>`);
+        <button class="btn btn-blue" onclick="prepareSong()">${ja?'Isolation を選択':id?'PILIH ISOLATION':'SELECT ISOLATION'}</button>
+        <h2>${bossTitle}</h2><p>Bossfight · 4K · 2:07</p>
+        <button class="btn btn-purple" onclick="prepareSong('boss')">${ja?'選択':id?'PILIH':'SELECT'} · BOSSFIGHT</button><p id="song-status" role="status"></p>`);
 }
 const lastSongPatterns = new Map();
 function randomizeSongLanes(chart) {
@@ -192,6 +223,8 @@ function makeSongChart(difficulty = 'INSANE') {
         if (pattern === 'chord') result.push({...note, key:'J', color:songLaneColors.J});
     }
     // The free-time intro precedes the regular pulse.
+    if(selectedSong==='boss')bossChart(difficulty,add);
+    else {
     [2.165,2.83,3.495,4.15,4.8,5.48,6.155,7.26,8.38,9.0]
         .forEach((time,i) => add(time, i === 2 || i === 6 ? 'H' : 'x'));
     let ms = 9605;
@@ -200,6 +233,7 @@ function makeSongChart(difficulty = 'INSANE') {
             add(ms / 1000, symbol);
             ms += 150;
         }
+    }
     }
     const raritySlots = result.filter((note, i) => note.pattern !== 'hold' && note.time >= 10 && note.time < 196 &&
         (i === 0 || result[i - 1].time !== note.time));
@@ -212,7 +246,7 @@ function makeSongChart(difficulty = 'INSANE') {
     });
     return result;
 }
-async function prepareSong() {
+async function prepareSong(track='isolation') {
     const status = document.getElementById('song-status');
     if (songPreparing || !status || !hasEliteModeAccess()) return;
     songPreparing = true;
@@ -220,15 +254,17 @@ async function prepareSong() {
     try {
         songAudio ??= new (window.AudioContext || window.webkitAudioContext)();
         await songAudio.resume();
-        if (!songBuffer) {
-            const response = await fetch('./Isolation%20-%20Game.opus');
+        if (!songBuffer || selectedSong!==track) {
+            const response = await fetch(track==='boss'?"./Bossfight%20-%20Dr.%20Finkelfracken%27s%20Cure.mp3":'./Isolation%20-%20Game.opus');
             if (!response.ok) throw Error('Audio HTTP ' + response.status);
-            songBuffer = await songAudio.decodeAudioData(await response.arrayBuffer());
+            const decoded = await songAudio.decodeAudioData(await response.arrayBuffer());
+            if(!status.isConnected)return;
+            songBuffer=decoded;selectedSong=track;
         }
         if (!status.isConnected || !hasEliteModeAccess()) return;
         status.textContent = '';
-        showMenu(`<h1>♫ Isolation</h1><h2>${currentLang === 'ja' ? '難易度を選択' : currentLang === 'id' ? 'PILIH TINGKAT KESULITAN' : 'CHOOSE DIFFICULTY'}</h2>
-            ${Object.entries(ISOLATION_DIFFICULTIES).map(([level, count]) =>
+        showMenu(`<h1>♫ ${songTitle()}</h1><h2>${currentLang === 'ja' ? '難易度を選択' : currentLang === 'id' ? 'PILIH TINGKAT KESULITAN' : 'CHOOSE DIFFICULTY'}</h2>
+            ${Object.entries(track==='boss'?{ELITE:makeSongChart('ELITE').length,INSANE:makeSongChart('INSANE').length}:ISOLATION_DIFFICULTIES).map(([level, count]) =>
                 `<button class="btn btn-blue" onclick="chooseSongDifficulty('${level}')">${songDifficultyLabel(level)} · ${count} ${currentLang === 'ja' ? 'ノート' : currentLang === 'id' ? 'NOTE' : 'NOTES'}</button>`).join('')}`);
     } catch (error) {
         console.error('Song audio load failed', error);
@@ -249,7 +285,7 @@ function chooseSongDifficulty(level) {
     game.duration = Math.ceil(songBuffer.duration + songLead); game.timeLeft = game.duration;
     game.isEndless = false; game.dynamicDifficulty = false; game.maxMiss = SONG_MISS_LIMITS[0];
     const ja = currentLang === 'ja', id = currentLang === 'id';
-    showMenu(`<h1>♫ Isolation · ${songDifficultyLabel(level)}</h1><p>${ja?'ミス上限を選択':id?'PILIH BATAS MISS':'CHOOSE MISS LIMIT'}</p>
+    showMenu(`<h1>♫ ${songTitle()} · ${songDifficultyLabel(level)}</h1><p>${ja?'ミス上限を選択':id?'PILIH BATAS MISS':'CHOOSE MISS LIMIT'}</p>
         <p>${ja?'ミスが上限に達するとラウンド終了。レーン配置は毎回変わります。':id?'Ronde selesai saat batas miss tercapai. Jalur note diacak setiap main.':'The round ends at the miss limit. Note lanes shuffle each round.'}</p>
         ${Deck.panels()}${SONG_MISS_LIMITS.map(n=>`<button class="btn btn-blue" onclick="chooseSongMissLimit(${n})">${ja?`${n}ミス`:`${n} MISS`}</button>`).join('')}`);
 }
@@ -282,7 +318,7 @@ function startSongPlayback() {
     const badge=document.createElement('div');badge.id='song-now-playing';
     badge.setAttribute('aria-live','off');document.body.appendChild(badge);
     const timer = document.getElementById('timer-display');
-    let badgeText, timerText, target, width, height;
+    let lastClock, lastMiss, badgeText, timerText, target, width, height;
     if (!game.isPaused) startSongSource();
     const session = game.sessionId;
     function frame() {
@@ -299,16 +335,21 @@ function startSongPlayback() {
             const now = songTime();
             const position=Math.max(0,now-songLead-songDelay);
             const section=songSegmentAt(position);
-            const words=currentLang==='id'?{slow:'LAMBAT',medium:'SEDANG',fast:'CEPAT',none:'JEDA PENUTUP'}:currentLang==='ja'?{slow:'低速',medium:'中速',fast:'高速',none:'アウトロ'}:{slow:'SLOW',medium:'MEDIUM',fast:'FAST',none:'OUTRO'};
-            const stage=words[section.density==='none'?'none':section.speed];
-            if (badge.dataset.section !== String(section.start)) {
-                badge.dataset.speed = section.speed;
-                badge.dataset.section = String(section.start);
-            }
             const scrollNow=songScrollAt(now-songLead-songDelay);
-            const missLabel = currentLang === 'ja' ? 'ミス' : 'MISS';
-            const status = now<songLead?`♫ ISOLATION · ${Math.ceil(songLead-now)}`:`♫ ISOLATION · ${stage} · ${formatClock(Math.floor(position))} / 3:19 · ${missLabel} ${game.miss1}/${game.deckCap1??game.maxMiss}`;
-            if (status !== badgeText) badge.textContent = badgeText = status;
+            const clock = Math.floor(now-songLead);
+            if (clock!==lastClock || lastMiss!==game.miss1 || badge.dataset.section!==String(section.start)) {
+                lastClock=clock;
+                lastMiss=game.miss1;
+                const words=currentLang==='id'?{slow:'LAMBAT',medium:'SEDANG',fast:'CEPAT',none:'JEDA PENUTUP'}:currentLang==='ja'?{slow:'低速',medium:'中速',fast:'高速',none:'アウトロ'}:{slow:'SLOW',medium:'MEDIUM',fast:'FAST',none:'OUTRO'};
+                const stage=words[section.density==='none'?'none':section.speed];
+                if (badge.dataset.section !== String(section.start)) {
+                    badge.dataset.speed = section.speed;
+                    badge.dataset.section = String(section.start);
+                }
+                const missLabel = currentLang === 'ja' ? 'ミス' : 'MISS';
+                const status = now<songLead?`♫ ${selectedSong==='boss'?'BOSSFIGHT':'ISOLATION'} · ${Math.ceil(songLead-now)}`:`♫ ${selectedSong==='boss'?'BOSSFIGHT':'ISOLATION'} · ${stage} · ${formatClock(Math.floor(position))} / ${formatClock(Math.floor(songBuffer.duration))} · ${missLabel} ${game.miss1}/${game.deckCap1??game.maxMiss}`;
+                if (status !== badgeText) badge.textContent = badgeText = status;
+            }
             game.timeLeft = Math.max(0, Math.ceil(songLead + songBuffer.duration - now));
             game.elapsedTime = Math.floor(now);
             if (timerText !== game.timeLeft) {

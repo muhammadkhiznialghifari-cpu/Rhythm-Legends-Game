@@ -185,24 +185,29 @@ const Deck=(()=>{
  function report(reason){
     const multi=game.mode==='multi',rows=teams.slice(0,multi?2:1);
     if(user&&HR.owner()===user){
-      const entry={time:Date.now(),mode:game.mode,diff:game.difficulty||'',score:game.score1,acc:getPlayerAccuracy('p1').toFixed(1),ids:rows[0].ids,seconds:Math.floor(game.elapsedTime),p2:multi?[game.score2,rows[1].ids]:null,win:reason==='finished'};
+      const entry={time:Date.now(),mode:game.mode,track:game.mode==='song'?selectedSong:null,diff:game.difficulty||'',score:game.score1,acc:getPlayerAccuracy('p1').toFixed(1),ids:rows[0].ids,seconds:Math.floor(game.elapsedTime),p2:multi?[game.score2,rows[1].ids]:null,win:reason==='finished'};
       HR.write(user,p=>{
         p.matches=[entry,...(p.matches||[])].slice(0,20);
         if(entry.ids.length&&!multi&&entry.score>0){
            p.records??={};
-           const old=p.records[entry.mode];
-           if(!old||(entry.mode==='survival'?entry.seconds>old.seconds:entry.score>old.score))p.records[entry.mode]=entry;
+           const recordKey=entry.track==='boss'?'boss':entry.mode;
+           const old=p.records[recordKey];
+           if(!old||(entry.mode==='survival'?entry.seconds>old.seconds:entry.score>old.score))p.records[recordKey]=entry;
         }
       }).catch(()=>showToast(T('Riwayat gagal disimpan','History save failed','履歴保存失敗')));
     }
     return '<div class="rd">'+rows.map((z,i)=>'<details><summary>P'+(i+1)+' · '+T('Skor dasar','Base score','基本点')+' '+z.base+' + '+z.bonus+'</summary>'+z.list.map(q=>'<p>'+(q.id?R.byId[q.id].name:z.synergy)+' · '+(q.earned?'+'+q.earned:q.id?desc(q.id,z.rank):T(...labels[q.key])+' +'+q.value)+'</p>').join('')+'</details>'+button(name()+' P'+(i+1),'edit('+i+')')).join('')+'</div>';
+ }
+ function matchLabel(r){
+   if(r.mode!=='song')return getModeLabel(r.mode);
+   return r.track==='boss'?bossTitle:'Isolation';
  }
  function board(){
     const rows=[];
     for(const u of Object.keys(_getAccounts()))try{
       for(const r of Object.values(HR.read(u).records||{}))rows.push({...r,u});
     }catch{}
-    open(T('Rekor dengan item · lokal','Item records · local','装備記録・ローカル'),['rank','survival','classic','song','overclock'].map(m=>'<h3>'+getModeLabel(m)+'</h3>'+rows.filter(r=>r.mode===m).sort((a,b)=>m==='survival'?b.seconds-a.seconds:b.score-a.score).slice(0,20).map((r,i)=>'<p>'+(i+1)+' · '+escapeGameText(r.u)+' · '+(m==='survival'?formatClock(r.seconds):r.score)+'</p>').join('')).join(''));
+    open(T('Rekor dengan item · lokal','Item records · local','装備記録・ローカル'),['rank','survival','classic','song','boss','overclock'].map(m=>'<h3>'+(m==='boss'?bossTitle:matchLabel({mode:m}))+'</h3>'+rows.filter(r=>(r.track==='boss'?'boss':r.mode)===m).sort((a,b)=>m==='survival'?b.seconds-a.seconds:b.score-a.score).slice(0,20).map((r,i)=>'<p>'+(i+1)+' · '+escapeGameText(r.u)+' · '+(m==='survival'?formatClock(r.seconds):r.score)+'</p>').join('')).join(''));
  }
  function tools(){
    return '<div class="rd">'+button(archive(),'hub()')+button(T('Latihan','Practice','練習'),'practice()')+'</div>';
@@ -217,7 +222,7 @@ const Deck=(()=>{
        const names=i?[T('10 kemenangan','10 wins','10勝')+' +50','3000 Perfect +50']:[T('Masuk','Login','ログイン')+' +5',T('Menang','Win','勝利')+' +10','300 Perfect +15',T('3 item berbeda','3 unique items','3種類の装備')+' +10',T('Semua','All','全達成')+' +10'];
        return '<h4>'+title+' · Dust</h4><p>'+T('Menang','Wins','勝利')+' '+(q.wins||0)+' · Perfect '+(q.hits||0)+'</p>'+names.map((s,j)=>'<div>'+(q.paid?.includes(j)?'✓ ':'○ ')+s+'</div>').join('');
     }).join('')+'<h3>'+T('20 pertandingan terakhir','Last 20 matches','直近20試合')+'</h3>'+
-    (p.matches||[]).map(r=>'<p>'+escapeGameText(new Date(r.time).toLocaleString()+' · '+getModeLabel(r.mode)+' '+r.diff+' · '+r.score+' · '+r.acc+'% · '+r.ids.map(id=>R.byId[id].name).join(', ')+(r.p2?' / P2 '+r.p2[0]+' '+r.p2[1].map(id=>R.byId[id].name).join(', '):''))+'</p>').join(''));
+    (p.matches||[]).map(r=>'<p>'+escapeGameText(new Date(r.time).toLocaleString()+' · '+matchLabel(r)+' '+r.diff+' · '+r.score+' · '+r.acc+'% · '+r.ids.map(id=>R.byId[id].name).join(', ')+(r.p2?' / P2 '+r.p2[0]+' '+r.p2[1].map(id=>R.byId[id].name).join(', '):''))+'</p>').join(''));
  }
  const fields=['rank','stars','immortalPoin','highScore','allTimeBest','bestSurvivalTime','bestRankedScore','completedDiffs'];
  function backup(){

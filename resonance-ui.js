@@ -275,9 +275,9 @@ const HR = (()=>{
     }
     function badges(p){
         const categories=tr('Perjalanan|Lagu|Peringkat|Bertahan|Overclock|Keahlian|Gacha|Kolektor','Journey|Song|Ranked|Survival|Overclock|Skill|Gacha|Collector','旅路|楽曲|ランク|サバイバル|オーバークロック|スキル|ガチャ|コレクター').split('|');
-        const metrics=tr('Kemenangan|Menang Klasik|Isolation Elite|Isolation Insane|Insane · batas 25|Lagu tanpa miss|Lagu semua Perfect|Menang Ranked|Rank|Menang Survival|Menit diamankan|Overclock 5 menit|Overclock 10 menit|Kombo tertinggi|Jumlah Perfect|Crystal ditukar|Jumlah gacha|Item ★5|Koleksi',
-            'Wins|Classic wins|Isolation Elite|Isolation Insane|Insane · limit 25|No-miss songs|All-Perfect songs|Ranked wins|Rank|Survival wins|Minutes secured|Overclock 5 min|Overclock 10 min|Best combo|Perfect hits|Crystals exchanged|Pulls|★5 drops|Items owned',
-            '勝利数|クラシック勝利|Isolation エリート|Isolation インセイン|インセイン・上限25|ノーミス楽曲|全パーフェクト楽曲|ランク勝利|ランク|サバイバル勝利|確保した分数|オーバークロック5分|オーバークロック10分|最高コンボ|パーフェクト数|交換したCrystal|ガチャ回数|★5獲得数|所持数').split('|');
+        const metrics=tr('Kemenangan|Menang Klasik|Song Elite|Song Insane|Insane · batas 25|Lagu tanpa miss|Lagu semua Perfect|Menang Ranked|Rank|Menang Survival|Menit diamankan|Overclock 5 menit|Overclock 10 menit|Kombo tertinggi|Jumlah Perfect|Crystal ditukar|Jumlah gacha|Item ★5|Koleksi',
+            'Wins|Classic wins|Song Elite|Song Insane|Insane · limit 25|No-miss songs|All-Perfect songs|Ranked wins|Rank|Survival wins|Minutes secured|Overclock 5 min|Overclock 10 min|Best combo|Perfect hits|Crystals exchanged|Pulls|★5 drops|Items owned',
+            '勝利数|クラシック勝利|楽曲エリート|楽曲インセイン|インセイン・上限25|ノーミス楽曲|全パーフェクト楽曲|ランク勝利|ランク|サバイバル勝利|確保した分数|オーバークロック5分|オーバークロック10分|最高コンボ|パーフェクト数|交換したCrystal|ガチャ回数|★5獲得数|所持数').split('|');
         const keys='wins classic ELITE INSANE tight clean flawless rank tier survival minutes short long combo perfect converted pulls star5 owned'.split(' ');
         const tiers=tr('Perunggu|Perak|Emas|Platinum|Legendaris|Rahasia','Bronze|Silver|Gold|Platinum|Legendary|Secret','ブロンズ|シルバー|ゴールド|プラチナ|伝説|秘密').split('|');
         const states=tr('Semua|Bisa diklaim|Berlangsung|Diklaim','All|Ready|In progress|Claimed','すべて|受取可能|進行中|受取済み').split('|');
@@ -323,7 +323,7 @@ const HR = (()=>{
         }catch(e){showToast(e.message==='funds'?tr('Saldo kurang','Insufficient balance','残高不足'):errorMsg())}
         finally{busy=false}
     }
-    const openingMs=10000;
+    const openingMs=14000;
     const cardMs={3:1800,4:2400,5:3200};
     let audio;
     function tone(level,opening){
@@ -332,18 +332,18 @@ const HR = (()=>{
             audio??=new AudioContext();
             if(audio.state==='suspended')audio.resume().catch(()=>{});
             const ctx=audio;
-            if(opening)for(const [delay,from,to] of [[0,82,110],[2.8,98,494],[5.1,64,330],[8,165,55]]){
+            if(opening)for(const [delay,from,to] of [[0,110,110],[2,82.4,82.4],[4,87.3,87.3],[6,98,98],[8,73.4,73.4],[10,82.4,110],[12,110,55]]){
                 const o=ctx.createOscillator(),g=ctx.createGain(),t=ctx.currentTime+delay;
                 o.frequency.setValueAtTime(from,t);o.frequency.exponentialRampToValueAtTime(to,t+1.8);
                 g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(.028,t+.86);g.gain.linearRampToValueAtTime(0,t+1.85);
                 o.connect(g).connect(ctx.destination);o.start(t);o.stop(t+1.9);reveal.voices.push(o);
             }
-            for(const [i,n] of (opening?[0,7,12,9,16,19,12,16,19,24,level===5?31:26,24]:[0,level===5?12:7,level===5?16:12]).entries()){
+            for(const [i,n] of (opening?[0,7,12,15,7,14,19,8,12,15,10,17,22,5,12,17,7,11,14,19,12,level===5?27:level===4?24:19,19,12]:[0,level===5?12:7,level===5?16:12]).entries()){
                 const osc=ctx.createOscillator(),gain=ctx.createGain();
-                osc.type=i%2?'sine':'triangle';
-                const t=ctx.currentTime+(opening?[0,.85,1.65,2.6,3.5,4.45,5.45,6.35,7.1,7.7,8.4,9.15][i]:i*.09);
-                const sustain=opening?.93:.58;
-                osc.frequency.value=165*2**((n+level*2)/12);
+                osc.type=opening||i%2?'sine':'triangle';
+                const t=ctx.currentTime+(opening?[0,.75,1.25,1.75,2,2.75,3.5,4,4.75,5.5,6,6.75,7.5,8,8.5,9,10,10.5,11,11.5,12,12.12,12.25,12.75][i]:i*.09);
+                const sustain=opening?1.24:.58;
+                osc.frequency.value=220*2**(n/12);
                 gain.gain.setValueAtTime(0,t);gain.gain.linearRampToValueAtTime(opening?.019:.026,t+.045);
                 gain.gain.exponentialRampToValueAtTime(.0001,t+sustain);
                 osc.connect(gain);
@@ -444,7 +444,7 @@ const HR = (()=>{
             tr('Peluang dasar per putaran. Semua item dalam satu tingkat punya peluang sama sebelum perlindungan duplikat.','Base odds per pull. Items within each tier are equally likely before duplicate protection.','通常の提供割合。同じレア度では重複保護の適用前に均等な確率です。'),
             [5,4,3].map(s=>`${stars(s)} · ${R.rates[s]}% · ${tr('Duplikat','Duplicate','重複')} +${R.refund[s]} Dust`).join('<br>'),
             tr('Jaminan terpisah. ★4 paling lambat pull ke-10 dan ★5 ke-80. Hanya tingkat yang didapat yang direset. Jika bertepatan, ★4 maju ke pull ke-79. Item ★5 dipilih acak dari 10 item.','Separate counters guarantee ★4 by pull 10 and ★5 by 80. Only the awarded tier resets. If deadlines coincide, ★4 comes on pull 79. The ★5 item is drawn randomly from 10 items.','★4は10回以内、★5は80回以内に確定。獲得したレア度のカウントのみリセット。同時に期限が来る場合は79回目に★4が確定します。★5は10種類からランダムに選ばれます。'),
-            tr('Setelah dua duplikat ★5 beruntun di antara hasil ★5, hasil ★5 berikutnya pasti baru jika masih ada. Pembukaan 10 detik. Ketuk kartu untuk maju atau pilih Lewati untuk melihat semua hasil.','After two consecutive duplicate ★5 drops, the next ★5 is new if possible. The intro lasts 10 seconds. Tap a card to advance or Skip to see all results.','★5が2回連続で重複した場合、次の★5は未所持のものを優先。演出は10秒間です。カードをタップすると次へ進み、スキップですべての結果を表示します。')));
+            tr('Setelah dua duplikat ★5 beruntun di antara hasil ★5, hasil ★5 berikutnya pasti baru jika masih ada. Pembukaan 14 detik. Ketuk kartu untuk maju atau pilih Lewati untuk melihat semua hasil.','After two consecutive duplicate ★5 drops, the next ★5 is new if possible. The intro lasts 14 seconds. Tap a card to advance or Skip to see all results.','★5が2回連続で重複した場合、次の★5は未所持のものを優先。演出は14秒間です。カードをタップすると次へ進み、スキップですべての結果を表示します。')));
         if(onlyOdds)return odds;
         return `<div class="hr-manual">`+Deck.rules()+
         row(tr('Akun & penyimpanan','Account & saves','アカウントと保存'),lines(
@@ -454,7 +454,7 @@ const HR = (()=>{
         row('Resonance Dust · '+tr('Hadiah menang','Win rewards','勝利報酬'),lines(
             tr('Selesaikan ronde dengan skor positif. Kalah, keluar, ulang, Klasik, multipemain dan mini game memberi 0 Dust.','Finish with a positive score. Losses, exits, restarts, Classic, multiplayer and mini games award 0 Dust.','スコアを獲得してクリアすると報酬を獲得。敗北、退出、再開し直し、クラシック、対戦、ミニゲームは0 Dustです。'),
             `<table><tr><th>${tr('Batas miss','Miss limit','ミス上限')}</th><th>${songDifficultyLabel('ELITE')}</th><th>${songDifficultyLabel('INSANE')}</th></tr>${R.limits.map((n,i)=>`<tr><td>${n}</td><td>${R.song.ELITE[i]}</td><td>${R.song.INSANE[i]}</td></tr>`).join('')}</table>`,
-            tr('Isolation · bonus tertinggi saja. Akurasi 95% +5, 98% +10, tanpa miss +20, semua Perfect +30.','Isolation · best bonus only. Accuracy 95% +5, 98% +10, no misses +20, all Perfect +30.','Isolation · 最高ボーナスのみ。精度95%で+5、98%で+10、ノーミスで+20、全パーフェクトで+30。'),
+            tr('Isolation / Bossfight · bonus tertinggi saja. Akurasi 95% +5, 98% +10, tanpa miss +20, semua Perfect +30.','Isolation / Bossfight · best bonus only. Accuracy 95% +5, 98% +10, no misses +20, all Perfect +30.','Isolation / Bossfight · 最高ボーナスのみ。精度95%で+5、98%で+10、ノーミスで+20、全パーフェクトで+30。'),
             `${tr('Overclock','Overclock','オーバークロック')} · 05:00 +${R.overclock[300]} / 10:00 +${R.overclock[600]}`))+
         row(tr('Ranked · '+R.seconds+' detik','Ranked · '+R.seconds+' seconds','ランク戦・'+R.seconds+'秒'),lines(
             tr('Dust mulai Maestro berdasarkan rank saat mulai.','Dust starts at Maestro, using the starting rank.','開始時のランクがマエストロ以上でDustを獲得。'),

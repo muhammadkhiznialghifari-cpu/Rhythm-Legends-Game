@@ -19,8 +19,8 @@ let seed=3649;
 random.random=()=>((seed=(Math.imul(seed,1664525)+1013904223)>>>0)/4294967296);
 const game={},screen={},lanes={};
 let now,interval,total,hit,holds;
-function createNote(key,speed,player){
-    const hold=random.random()<.35;
+function createNote(key,speed,player,plannedHold){
+    const hold=plannedHold;
     const pxPerMs=speed/20,arrival=now+(screen.innerHeight-70)/pxPerMs;
     const tail=arrival+(hold?engine.arcadeHoldDuration():0);
     (lanes['l-'+key]??=[]).push({arrival,tail,pxPerMs,dataset:{hold:hold?'1':'',holdUntil:tail}});
@@ -66,7 +66,7 @@ for(const d of ['ELITE','INSANE']){
     const a=vm.runInContext(`makeSongChart('${d}')`,c);
     out+=`| ${d} | ${a.length} | ${a.filter(n=>n.pattern==='tap').length} | ${a.filter(n=>n.pattern==='chord').length/2} | ${a.filter(n=>n.pattern==='hold').length} |\n`;
 }
-out+=`\nAngka Isolation tetap untuk lagu penuh. Setiap pasangan berisi dua note. Hold dihitung satu. Keempat pilihan batas miss memakai chart yang sama.\n\n## Mode acak\n\nRata-rata ${trials} simulasi per kombinasi memakai fungsi penjadwalan game, jam ideal, hold 35%, garis target 120 piksel dari bawah, semua input tepat, tanpa jeda. Tinggi layar dalam piksel CSS. Durasi dalam detik. Min dan maks hanya rentang teramati. Kolom Muncul menghitung semua note yang dibuat, Tiba menghitung kepala note yang mencapai garis sebelum waktu habis, Hold bagian dari Muncul. Jumlah asli dapat berubah karena layar, timing frame, input, dan akhir ronde. Multiplayer dihitung per pemain, gabungan dua pemain dua kali jumlah muncul. Survival tanpa batas, durasi di tabel adalah contoh titik pengukuran. Fase Overclock otomatis.\n\nTutorial, Mode Klik Cepat, gacha dan menu lain tidak menghasilkan note ritme.\n`;
+out+=`\n## Bossfight · 4 tombol\n\n| Tingkat | Total | Tunggal | Pasangan | Hold |\n|---|---:|---:|---:|---:|\n| ELITE | 450 | 342 | 41 | 26 |\n| INSANE | 637 | 395 | 108 | 26 |\n\nJumlah per lagu tetap untuk lagu penuh. Setiap pasangan berisi dua note. Hold dihitung satu. Keempat pilihan batas miss memakai chart yang sama.\n\n## Mode acak\n\nRata-rata ${trials} simulasi per kombinasi memakai fungsi penjadwalan game, jam ideal, peluang hold 35% pada ketukan tunggal yang tersedia, garis target 120 piksel dari bawah, semua input tepat, tanpa jeda. Tinggi layar dalam piksel CSS. Durasi dalam detik. Min dan maks hanya rentang teramati. Kolom Muncul menghitung semua note yang dibuat, Tiba menghitung kepala note yang mencapai garis sebelum waktu habis, Hold bagian dari Muncul. Jumlah asli dapat berubah karena layar, timing frame, input, dan akhir ronde. Multiplayer dihitung per pemain, gabungan dua pemain dua kali jumlah muncul. Survival tanpa batas, durasi di tabel adalah contoh titik pengukuran. Fase Overclock otomatis.\n\nTutorial, Mode Klik Cepat, gacha dan menu lain tidak menghasilkan note ritme.\n`;
 for(const height of [720,768,844,1080]){
     screen.innerHeight=height;data.length=0;
     for(const d of ['DEBUT','ELITE','EXPERT','INSANE','IMPOSSIBLE']){

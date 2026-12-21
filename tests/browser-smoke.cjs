@@ -19,7 +19,7 @@ async function run(){
  ws.onmessage=e=>{const m=JSON.parse(e.data);if(m.id) {pending.get(m.id)?.(m);pending.delete(m.id)} if(m.method==='Runtime.exceptionThrown')errors.push(m.params.exceptionDetails.exception?.description || m.params.exceptionDetails.text)};
  const send=(method,params={})=>new Promise((ok,fail)=>{const id=++seq;pending.set(id,m=>m.error?fail(Error(m.error.message)):ok(m.result));ws.send(JSON.stringify({id,method,params}))});
  const ev=async expression=>{const r=await send('Runtime.evaluate',{expression,returnByValue:true,awaitPromise:true,userGesture:true});if(r.exceptionDetails)throw Error(r.exceptionDetails.exception?.description);return r.result.value};
- async function wait(expr){for(let i=0;i<100;i++){if(await ev(expr))return;await delay(120)}throw Error('Timeout '+expr+' '+errors.join(' '))}
+ async function wait(expr,attempts=100){for(let i=0;i<attempts;i++){if(await ev(expr))return;await delay(120)}throw Error('Timeout '+expr+' '+errors.join(' '))}
  const click=sel=>ev('document.querySelector('+JSON.stringify(sel)+').click()');
  const act=action=>click('[onclick="'+action+'"]');
  const field=(id,value)=>ev('document.getElementById('+JSON.stringify(id)+').value='+JSON.stringify(value));
@@ -151,14 +151,14 @@ async function run(){
    await ev("HR.page('summon');window.qaIntroStart=performance.now();Promise.all([HR.action('pull',10),HR.action('pull',10)])");
    assert.deepEqual(await ev('[qaRead().pulls,qaRead().crystals]'),[10,1]);
    await click('.hr-stage'); // A stray tap must not cut the intro short.
-   await wait("document.querySelector('dialog[open] .hr-card')");
-   assert.ok(await ev("performance.now()-qaIntroStart>=9990"));
+   await wait("document.querySelector('dialog[open] .hr-card')",160);
+   assert.ok(await ev("performance.now()-qaIntroStart>=13990"));
    console.log("10x intro (ms)",await ev('performance.now()-qaIntroStart'));
    await escapeOnce();
    assert.equal(await ev("document.querySelectorAll('#hr-view .hr-item').length"),10);
    await ev("window.qaLdm=_ldmActive;_ldmActive=false;qaIntroStart=performance.now();HR.action('pull',1)");
-   await wait("document.querySelector('dialog[open] .hr-card')");
-   assert.ok(await ev("performance.now()-qaIntroStart>=9990"));
+   await wait("document.querySelector('dialog[open] .hr-card')",160);
+   assert.ok(await ev("performance.now()-qaIntroStart>=13990"));
    console.log("1x intro (ms)",await ev('performance.now()-qaIntroStart'));
    await ev("_ldmActive=qaLdm");
    await wait("!document.querySelector('dialog[open]')");
@@ -216,7 +216,20 @@ async function run(){
  await ev('initMainMenu()');
  for(const action of gatedModes){await act(action);assert.ok(await ev("!document.querySelector('#menu-container').innerText.includes('SYARAT BUKA MODE')"));await act('goBack()');}
  console.log('One Classic ELITE round unlocks all three modes even on a loss');
- await act('showSongSetup()'); await act('prepareSong()');
+ await act('showSongSetup()');
+ await act("prepareSong('boss')");
+ await wait("selectedSong==='boss' && !songPreparing");
+ assert.ok(await ev("Math.abs(songBuffer.duration-127.408)<.05"));
+ for(const level of ['ELITE','INSANE']){
+   await act("chooseSongDifficulty('"+level+"')");
+   await act('chooseSongMissLimit(40)');
+   await wait("game.state==='INGAME' && songSource && document.querySelector('.note')");
+   assert.deepEqual(await ev("[songChart.length,songChart.every(n=>(n.endTime??n.time)<125.8)]"),[level==='ELITE'?450:637,true]);
+   await ev('exitToMenu();showSongSetup()');
+   if(level==='ELITE')await ev("prepareSong('boss')");
+ }
+ console.log('Bossfight passed');
+ await act('prepareSong()');
  await wait("!!document.querySelector('[onclick*=chooseSongDifficulty]')");
  assert.ok(await ev("document.getElementById('menu-container').textContent.includes('850') && document.getElementById('menu-container').textContent.includes('1150')"));
  await act("chooseSongDifficulty('INSANE')");
