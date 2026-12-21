@@ -24,7 +24,7 @@
 .hr-disc:before,.hr-disc:after{content:"";position:absolute;inset:1px;border-radius:50%;background:conic-gradient(transparent 10%,#c8ccff42,transparent 32%,transparent 60%,#a0dcff40,transparent 82%);animation:hr-rotate 7s linear infinite}
 .hr-disc:after{inset:-6px;border:1px dashed var(--tone);background:none;animation-duration:35s}
 .hr-art{display:block;position:relative;aspect-ratio:1;width:72%;margin:auto}
-.hr-art svg,.hr-needle svg{width:100%;display:block}
+.hr-art svg{width:100%;display:block}
 .hr-disc .hr-art{background:#0b0c1c;border-radius:50%;box-shadow:0 0 40px #c294ff45;animation:hr-float var(--speed) ease-in-out infinite alternate}
 .hr-gold{color:#ffda7e;letter-spacing:.16em}
 .hr-meter{display:grid;grid-template-columns:42px 1fr 74px;align-items:center;gap:6px;margin:10px auto;max-width:540px;font-variant-numeric:tabular-nums}
@@ -54,26 +54,43 @@
 .hr-show[open]{width:100vw;height:100dvh;max-width:100vw;max-height:100dvh;padding:0;border:none;overflow:hidden;background:radial-gradient(ellipse at center,#302549,#08091a 60%,#050410);color:var(--tone);margin:0}
 .hr-show::backdrop{background:#050410}
 .hr-show .hr-skip{position:absolute;right:max(12px,env(safe-area-inset-right));top:max(12px,env(safe-area-inset-top));z-index:5;border-color:var(--tone)}
-.hr-stage{height:100%;display:grid;place-items:center;cursor:pointer;position:relative}
-.hr-stage>p{position:absolute;bottom:9%;letter-spacing:.22em;font-weight:700;font-size:12px}
-.hr-tunnel,.hr-needle,.hr-wave{position:absolute;display:grid;place-items:center}
-.hr-tunnel i{position:absolute;border:2px solid var(--tone);border-radius:44% 56% 50% 50%;width:34vmin;aspect-ratio:1;opacity:0;animation:hr-ripple 1.8s cubic-bezier(.47,.12,.8,.45) calc(.25s + var(--i)*.12s) forwards}
-.hr-needle{width:36vmin;filter:drop-shadow(0 0 24px var(--tone));animation:hr-lift 3.5s ease-in-out both}
-.hr-wave{display:flex;align-items:center;gap:1vmin;mix-blend-mode:screen}
-.hr-wave i{width:.52vmin;min-width:2px;height:16vmin;border-radius:1vmin;background:var(--tone);animation:hr-pulse .55s calc(var(--i)*-.09s) ease-in-out infinite alternate}
-.hr-card{width:min(460px,92vw);box-shadow:0 0 65px #614a9b60;border-color:var(--tone);animation:hr-card .48s cubic-bezier(.2,.85,.24,1) both}
+.hr-stage{height:100%;display:grid;place-items:center;position:relative;isolation:isolate;overflow:hidden}
+.hr-stage:has(.hr-card){cursor:pointer}
+.hr-overture{position:absolute;inset:0;display:grid;place-items:center;color:#8ceafa;animation:hr-phrase var(--phrase) ease-in-out both}
+.hr-orrery{width:min(76vmin,620px);position:absolute;overflow:visible}
+.hr-halo{position:absolute;width:min(115vmin,960px);aspect-ratio:1;background:radial-gradient(circle,currentColor,transparent 65%);opacity:.14}
+.hr-wave{display:flex;position:absolute;align-items:center;justify-content:space-between;width:min(94vw,1260px);height:21vmin;opacity:.48;mask-image:linear-gradient(90deg,transparent,#000 10%,#000 21%,transparent 38% 62%,#000 79%,#000 90%,transparent)}
+.hr-wave i{width:clamp(1px,.24vw,4px);border-radius:6px;background:currentColor;animation:hr-sound 1.5s ease-in-out calc(var(--i)*-.095s) infinite alternate}
+.hr-prism{filter:drop-shadow(0 0 12px currentColor);animation:hr-heart var(--phrase) ease-in-out both}
+.hr-dial{animation:hr-dial var(--phrase) ease-in-out both}
+.hr-orbits{animation:hr-orbit var(--phrase) ease-in-out both}
+.hr-dust{animation:hr-dust var(--phrase) ease-out both}
+.hr-ring{animation:hr-ring var(--phrase) ease-out both}
+.hr-caption{position:absolute;bottom:max(6%,env(safe-area-inset-bottom));font:600 clamp(10px,1.55vmin,14px)/1.5 system-ui;color:#e4e9ff;letter-spacing:.34em}
+.hr-track{margin:12px auto 0;height:2px;background:#ffffff26;overflow:hidden;border-radius:4px}
+.hr-track i{display:block;background:var(--tone);height:100%;transform-origin:left;animation:hr-track var(--phrase) linear both}
+.hr-show.lite .hr-prism{filter:none}
+.hr-show.lite .hr-orbits,.hr-show.lite .hr-ring,.hr-show.lite .hr-wave{display:none}
+.hr-show.lite .hr-dial{animation:none}
+.hr-show.lite .hr-card{animation:hr-card .55s ease-out both}
+@keyframes hr-track{from{transform:scaleX(0)}to{transform:scaleX(1)}}
+@keyframes hr-phrase{0%{opacity:0}16%,47%{opacity:1;color:#8ceafa}76%,90%{opacity:1;color:var(--tone)}100%{opacity:.08;color:var(--tone)}}
+@keyframes hr-dial{0%{transform:scale(.78) rotate(-20deg)}55%{transform:rotate(24deg)}90%,100%{transform:rotate(90deg)}}
+@keyframes hr-orbit{0%,12%{opacity:0;transform:scale(.6)}42%{opacity:.8;transform:rotate(-20deg)}85%{opacity:1;transform:rotate(-95deg)}100%{opacity:0;transform:rotate(-100deg) scale(1.04)}}
+@keyframes hr-dust{0%{transform:scale(1.25);opacity:0}40%{opacity:1}85%,100%{transform:scale(.76);opacity:.35}}
+@keyframes hr-heart{0%{transform:translateY(14px) scale(.62)}25%{transform:translateY(-5px) scale(.95)}55%{transform:translateY(4px) scale(.86)}80%{transform:scale(1.05)}95%,100%{transform:scale(.93)}}
+@keyframes hr-ring{0%,64%{opacity:0;transform:scale(.72)}73%{opacity:.8}100%{opacity:0;transform:scale(2.2)}}
+@keyframes hr-sound{from{transform:scaleY(.25)}to{transform:scaleY(1)}}
+@media(max-width:600px) and (orientation:portrait){.hr-orrery{width:94vw}.hr-wave{display:none}.hr-caption{bottom:16%}}
+@media(max-height:480px){.hr-caption{bottom:3%}.hr-track{margin-top:4px}}
+.hr-card{width:min(460px,92vw);box-shadow:0 0 65px #614a9b60;border-color:var(--tone);animation:hr-card .65s cubic-bezier(.2,.85,.24,1) both}
 .hr-card .hr-disc{width:min(32vh,60vw,270px)}
 .hr-card.tier5{background:radial-gradient(ellipse at center,#715132,#211533 70%);box-shadow:0 0 72px #ffbc6438}
 .hr-card.tier4{background:radial-gradient(ellipse at center,#663d92,#171336)}
 .hr-card b{font-size:22px;letter-spacing:6px}
-.hr-show.lite .hr-needle,.hr-show.lite .hr-card{animation:hr-card .42s ease-out both;filter:none}
-.hr-show.lite .hr-tunnel,.hr-show.lite .hr-wave{display:none}
 @keyframes hr-rotate{to{transform:rotate(360deg)}}
 @keyframes hr-float{from{transform:translateY(-4%) rotate(-6deg)}to{transform:translateY(4%) rotate(6deg)}}
 @keyframes hr-card{from{opacity:0;transform:translateY(24px) scale(.93)}to{opacity:1;transform:none}}
-@keyframes hr-ripple{0%{transform:scale(.25);opacity:0}40%{opacity:.6}100%{transform:rotate(100deg) scale(4);opacity:0}}
-@keyframes hr-lift{0%{opacity:0;transform:scale(.2) rotate(-60deg)}24%{opacity:1;transform:scale(1)}66%{transform:rotate(180deg) scale(.65)}86%{transform:rotate(360deg) scale(1.2)}100%{transform:scale(2);opacity:0}}
-@keyframes hr-pulse{from{transform:scaleY(.06);opacity:.32}to{transform:scaleY(1);opacity:.77}}
 /* Equipped layers do not replace note colours, hit targets or hold tails. */
 body[data-hr0] .lane .note:not([data-golden]):not([data-diamond]):not([data-cosmic]):not([data-ultrarare]){background-image:var(--hr-art0)!important;background-repeat:no-repeat!important;background-size:auto 92%!important;background-position:18% center!important}
 body[data-hr1] .lane.hit-flash{background-image:var(--hr-art1)!important;background-repeat:no-repeat!important;background-position:center bottom 15%!important;background-size:65% auto!important}
@@ -96,8 +113,9 @@ body.ldm-on .hr-disc:before,body.ldm-on .hr-disc:after,body.ldm-on .hr-art{anima
 .hr-disc .hr-art[data-slot="2"] svg{animation:hr-scan 2s ease-in-out infinite alternate}
 @keyframes hr-beat{from{transform:scale(.84)}to{transform:scale(1)}}
 @keyframes hr-scan{from{transform:translateY(-4%)}to{transform:translateY(4%)}}
-.hr-card.tier5:before{content:"";position:absolute;inset:-60%;z-index:-1;background:repeating-conic-gradient(#ffd56218 0deg,transparent 5deg 15deg);animation:hr-rotate 18s linear infinite}
+.hr-card.tier5:before{content:"";position:absolute;inset:-60%;z-index:-1;background:repeating-conic-gradient(#ffd56218 0deg,transparent 5deg 15deg);animation:hr-rotate 34s linear infinite}
 .hr-show.lite .hr-card:before,body.ldm-on .hr-disc .hr-art svg{animation:none}
-.hr-wave{mask-image:linear-gradient(90deg,#000 22%,transparent 40% 60%,#000 78%)}
 #_toast{max-width:92vw;white-space:normal!important}
 @media(prefers-reduced-motion:reduce){.hr-disc .hr-art svg,.hr-card.tier5:before{animation:none!important}}
+
+@media(prefers-reduced-motion:reduce){.hr-overture{color:var(--tone)}.hr-track i{animation:hr-track var(--phrase) steps(6,end) both!important}}

@@ -90,12 +90,19 @@ async function run(){
    assert.equal(await ev("document.querySelector('#hr-qty').value"),'11');
    await ev("HR.action('swap',11)");
    assert.deepEqual(await ev('[qaRead().dust,qaRead().crystals]'),[46,11]);
-   await ev("HR.page('summon');Promise.all([HR.action('pull',10),HR.action('pull',10)])");
+   await ev("HR.page('summon');window.qaIntroStart=performance.now();Promise.all([HR.action('pull',10),HR.action('pull',10)])");
    assert.deepEqual(await ev('[qaRead().pulls,qaRead().crystals]'),[10,1]);
+   await click('.hr-stage'); // A stray tap must not cut the intro short.
    await wait("document.querySelector('dialog[open] .hr-card')");
+   assert.ok(await ev("performance.now()-qaIntroStart>=5990"));
+   console.log("10x intro (ms)",await ev('performance.now()-qaIntroStart'));
    await click('.hr-skip');
    assert.equal(await ev("document.querySelectorAll('#hr-view .hr-item').length"),10);
-   await ev("HR.action('pull',1)");
+   await ev("window.qaLdm=_ldmActive;_ldmActive=false;qaIntroStart=performance.now();HR.action('pull',1)");
+   await wait("document.querySelector('dialog[open] .hr-card')");
+   assert.ok(await ev("performance.now()-qaIntroStart>=5990"));
+   console.log("1x intro (ms)",await ev('performance.now()-qaIntroStart'));
+   await ev("_ldmActive=qaLdm");
    await wait("!document.querySelector('dialog[open]')");
    assert.equal(await ev('qaRead().pulls'),11);
    await ev("HR.page('badges');HR.action('claim','all')");

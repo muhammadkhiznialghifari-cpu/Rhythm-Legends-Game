@@ -6,7 +6,7 @@ Masuk melalui **Akun**, lalu pilih **Simulasi Gacha → Gacha Item Ritme**. Simu
 
 1. Masuk sebelum mulai. Tuntaskan pertandingan dengan skor positif. Keluar, mengulang, atau kalah tidak memberikan Dust. Classic, multipemain dan mini game tidak memberi Dust pertandingan.
 2. Buka Toko Penukaran. Setiap 150 Resonance Dust dapat ditukar dengan satu Harmonic Crystal. Tombol Maksimal mempertahankan sisa Dust.
-3. Pilih gacha 1× atau 10×. Hasil tersimpan sebelum animasi. Klik atau tekan Enter untuk maju, gunakan Lewati atau Escape untuk melihat semua hasil.
+3. Pilih gacha 1× atau 10×. Hasil tersimpan sebelum animasi. Pembukaan berlangsung 6 detik, termasuk saat LDM aktif. Ketuk kartu atau tekan Enter untuk maju, gunakan Lewati atau Escape untuk melihat semua hasil.
 4. Buka Koleksi Ritme untuk menyaring, melihat, memasang atau melepas kosmetik. Setiap kategori memakai satu item aktif. Ada 32 item ★3, 18 item ★4, dan 10 item ★5.
 5. Buka Pencapaian untuk mengklaim hadiah satu kali per akun. Ada 60 pencapaian senilai total 5.700 Dust. Statistik kemenangan dihitung sejak pembaruan.
 

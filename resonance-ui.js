@@ -263,20 +263,55 @@ const HR = (()=>{
         }catch(e){showToast(e.message==='funds'?tr('Saldo kurang','Insufficient balance','残高不足'):errorMsg())}
         finally{busy=false}
     }
+    const openingMs=6000;
+    const cardMs={3:1800,4:2400,5:3200};
+    function openingArt(lite){
+        // A six-second phrase. The dial, crystal and music share the same clock.
+        const repeat=(n,fn)=>Array.from({length:n},(_,i)=>fn(i)).join('');
+        const dial=repeat(lite?24:96,i=>`<path transform="rotate(${i*(lite?15:3.75)})" d="M0 -188v${i%4===0?12:4}" opacity="${i%4===0?.9:.38}"/>`);
+        const dust=lite?'':repeat(32,i=>`<circle cx="${(i*109)%522-261}" cy="${(i*i*37)%432-216}" r="${.65+i%3*.48}" opacity="${.25+i%4*.16}"/>`);
+        return `<div class="hr-overture" aria-hidden="true">
+            <div class="hr-halo"></div>
+            <div class="hr-wave">${repeat(lite?12:44,i=>`<i style="--i:${i};height:${4+30*Math.sin((i+1)*.49)**2+16*Math.cos(i*.25)**2}%"></i>` )}</div>
+            <svg viewBox="-240 -240 480 480" fill="none" stroke="currentColor" class="hr-orrery">
+                <g class="hr-dust" stroke="none" fill="#efffff">${dust}</g>
+                <g class="hr-dial">${dial}
+                    <circle r="166" opacity=".35"/><circle r="173" stroke-dasharray="90 40 2 49"/>
+                    ${repeat(4,i=>`<path transform="rotate(${i*90})" fill="currentColor" stroke="none" d="M0 -209L4 -197 14 -193 4 -190 0 -177 -4 -190 -14 -193 -4 -197Z"/>`)}
+                </g>
+                <g class="hr-orbits">
+                    ${repeat(3,i=>`<g transform="rotate(${i*60})"><ellipse rx="151" ry="91" opacity=".46"/><circle cx="151" r="4" fill="#fff"/><circle cx="151" r="9" opacity=".5"/></g>`)}
+                </g>
+                <circle class="hr-ring" r="95" opacity="0"/>
+                <g class="hr-prism" stroke="#fff" stroke-opacity=".55" stroke-width=".8" stroke-linejoin="round">
+                    <path fill="#131933" d="M0 -85L52 -14 34 38 0 85 -34 38 -52 -14Z"/>
+                    <path fill="currentColor" opacity=".9" d="M0 -85L-52 -14 -15 -27Z"/>
+                    <path fill="#fff" d="M0 -85L-15 -27 0 54 14 -26Z"/>
+                    <path fill="currentColor" opacity=".5" d="M0 -85L14 -26 52 -14Z"/>
+                    <path fill="currentColor" opacity=".85" d="M52 -14L14 -26 0 54Z"/>
+                    <path fill="currentColor" opacity=".45" d="M-52 -14L-15 -27 0 54Z"/>
+                    <path fill="currentColor" opacity=".77" d="M-52 -14L0 54 0 85 -34 38Z"/>
+                    <path fill="currentColor" opacity=".32" d="M52 -14L0 54 0 85 34 38Z"/>
+                    <path fill="#fff" d="M-15 -27L-52 -14 -26 -14Z M14 -26L52 -14 28 -14Z"/>
+                </g>
+            </svg>
+        </div><div class="hr-caption">HARMONIC SUMMON<div class="hr-track"><i></i></div></div>`;
+    }
     let audio;
     function tone(level,opening){
         try{
             audio??=new AudioContext();
             if(audio.state==='suspended')audio.resume().catch(()=>{});
             const ctx=audio;
-            for(const [i,n] of (opening?[0,7,12,19,24]:[0,level===5?12:7,level===5?16:12]).entries()){
+            for(const [i,n] of (opening?[0,7,12,9,16,19,24]:[0,level===5?12:7,level===5?16:12]).entries()){
                 const osc=ctx.createOscillator(),gain=ctx.createGain();
                 osc.type=i%2?'sine':'triangle';
-                const t=ctx.currentTime+i*(opening?.115:.055);
+                const t=ctx.currentTime+(opening?[0,.74,1.5,2.45,3.35,4.18,5.04][i]:i*.09);
+                const sustain=opening?.93:.58;
                 osc.frequency.value=165*2**((n+level*2)/12);
-                gain.gain.setValueAtTime(0,t);gain.gain.linearRampToValueAtTime(.034,t+.018);
-                gain.gain.exponentialRampToValueAtTime(.0001,t+.46);
-                osc.connect(gain).connect(ctx.destination);osc.start(t);osc.stop(t+.48);
+                gain.gain.setValueAtTime(0,t);gain.gain.linearRampToValueAtTime(opening?.019:.026,t+.045);
+                gain.gain.exponentialRampToValueAtTime(.0001,t+sustain);
+                osc.connect(gain).connect(ctx.destination);osc.start(t);osc.stop(t+sustain+.02);
                 reveal.voices.push(osc);
             }
         }catch{}
@@ -296,18 +331,18 @@ const HR = (()=>{
         const reduced=_ldmActive||matchMedia('(prefers-reduced-motion: reduce)').matches;
         if(reduced)layer.classList.add('lite');
         layer.style.setProperty('--tone',color({stars:top}));
-        layer.innerHTML=`<button class="hr-skip">${tr('Lewati','Skip','スキップ')} »</button><div class="hr-stage">
-            <div class="hr-tunnel">${Array.from({length:reduced?3:12},(_,i)=>`<i style="--i:${i}"></i>`).join('')}</div>
-            <div class="hr-needle">${icon({slot:0,stars:5,hue:185,variant:9})}</div>
-            <div class="hr-wave">${Array.from({length:reduced?12:45},(_,i)=>`<i style="--i:${i}"></i>`).join('')}</div>
-            <p>HARMONIC SUMMON</p></div>`;
-        reveal={entries,layer,i:-1,reduced,voices:[]};
+        layer.style.setProperty('--phrase',openingMs+'ms');
+        layer.innerHTML=`<button class="hr-skip">${tr('Lewati','Skip','スキップ')} »</button><div class="hr-stage">${openingArt(reduced)}</div>`;
+        reveal={entries,layer,i:-1,voices:[]};
         document.body.append(layer);layer.showModal();
         layer.querySelector('button').onclick=skip;
-        layer.querySelector('.hr-stage').onclick=next;
+        layer.querySelector('.hr-stage').onclick=advanceCard;
         layer.oncancel=e=>{e.preventDefault();skip()};
         tone(top,true);
-        reveal.timer=setTimeout(next,reduced?950:3500);
+        reveal.timer=setTimeout(next,openingMs);
+    }
+    function advanceCard(){
+        if(reveal && reveal.i>=0)next();
     }
     function next(){
         if(!reveal)return;
@@ -323,7 +358,7 @@ const HR = (()=>{
             <div class="hr-disc">${art(x)}</div><h2>${x.name}</h2><b>${stars(x.stars)}</b>
             <p>${e.dust?'+'+e.dust+' Resonance Dust':tr('Baru','New','新規')}</p></div>`;
         tone(x.stars,false);
-        r.timer=setTimeout(next,r.reduced?850:[850,1350,2500][x.stars-3]);
+        r.timer=setTimeout(next,cardMs[x.stars]);
     }
     function skip(){
         if(!reveal)return;
@@ -342,7 +377,7 @@ const HR = (()=>{
         if(!reveal)return;
         if(['Escape','Enter',' ','Spacebar'].includes(e.key)){
             e.preventDefault();e.stopImmediatePropagation();
-            if(!e.repeat)(e.key==='Escape'?skip:next)();
+            if(!e.repeat)(e.key==='Escape'?skip:advanceCard)();
         }
     },true);
     window.addEventListener('storage',e=>{
@@ -360,7 +395,7 @@ const HR = (()=>{
             tr('Peluang dasar per putaran. Semua item dalam satu tingkat punya peluang sama sebelum perlindungan duplikat.','Base odds per pull. Items within each tier are equally likely before duplicate protection.','通常の提供割合。同じレア度では重複保護の適用前に均等な確率です。'),
             [5,4,3].map(s=>`${stars(s)} · ${R.rates[s]}% · ${tr('Duplikat','Duplicate','重複')} +${R.refund[s]} Dust`).join('<br>'),
             tr('Jaminan terpisah. ★4 paling lambat pull ke-10 dan ★5 ke-80. Hanya tingkat yang didapat yang direset. Jika bertepatan, ★4 maju ke pull ke-79.','Separate counters guarantee ★4 by pull 10 and ★5 by 80. Only the awarded tier resets. If deadlines coincide, ★4 comes on pull 79.','★4は10回以内、★5は80回以内に確定。獲得したレア度のカウントのみリセット。同時に期限が来る場合は79回目に★4が確定します。'),
-            tr('Setelah dua duplikat ★5 beruntun di antara hasil ★5, hasil ★5 berikutnya pasti baru jika masih ada. Lewati hanya mempercepat animasi.','After two consecutive duplicate ★5 drops, the next ★5 is new if possible. Skip only shortens the animation.','★5が2回連続で重複した場合、次の★5は未所持のものを優先。スキップしても結果は同じです。')));
+            tr('Setelah dua duplikat ★5 beruntun di antara hasil ★5, hasil ★5 berikutnya pasti baru jika masih ada. Pembukaan 6 detik. Ketuk kartu untuk maju atau pilih Lewati untuk melihat semua hasil.','After two consecutive duplicate ★5 drops, the next ★5 is new if possible. The intro lasts 6 seconds. Tap a card to advance or Skip to see all results.','★5が2回連続で重複した場合、次の★5は未所持のものを優先。演出は6秒間です。カードをタップすると次へ進み、スキップですべての結果を表示します。')));
         if(onlyOdds)return odds;
         return `<div class="hr-manual">`+
         row(tr('Akun & penyimpanan','Account & saves','アカウントと保存'),lines(
