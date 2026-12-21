@@ -9134,9 +9134,10 @@ body.ldm-on .note.note-cosmic {
         <div class="target-line"></div>
     </div>
 
-    <link rel="stylesheet" href="resonance.css?v=2">
+    <link rel="stylesheet" href="resonance.css?v=3">
     <script src="resonance.js?v=1"></script>
-    <script src="resonance-ui.js?v=2"></script>
+    <script src="star-voyage.js?v=1"></script>
+    <script src="resonance-ui.js?v=3"></script>
     <script>
         // --- FIREBASE CONFIG & ONLINE LEADERBOARD ---
         // Firebase Realtime Database for cross-device leaderboard
@@ -14287,7 +14288,8 @@ body.ldm-on .note.note-cosmic {
                 for (const input of container.querySelectorAll('#p1-name, #p2-name')) {
                     input.defaultValue = input.value;
                 }
-                game.menuStack.push(oldMini || container.innerHTML);
+                const previous=oldMini || container.innerHTML;
+                if(game.menuStack.at(-1)!==previous)game.menuStack.push(previous);
             }
             const hasBack = saveToStack && game.menuStack.length > 0 && !htmlContent.includes('onclick="goBack()"');
             const backLabel = currentLang === 'ja' ? '戻る' : currentLang === 'id' ? 'KEMBALI' : 'BACK';
@@ -14309,7 +14311,9 @@ body.ldm-on .note.note-cosmic {
             if (game.menuStack.length > 0) {
                 playSFX('click');
                 stopAccountMiniGames();
-                const previous = game.menuStack.pop();
+                let previous = game.menuStack.pop();
+                const current = document.getElementById('menu-container').innerHTML;
+                while (previous===current && game.menuStack.length) previous=game.menuStack.pop();
                 if (previous === 'spam') showSpamMode(false);
                 else if (previous === 'gacha') showGachaGame(false);
                 else {
@@ -16649,6 +16653,7 @@ body.ldm-on .note.note-cosmic {
                 // Retry both players together without skipping a note or forcing a blocked lane.
                 interval = Math.max(16, Math.ceil(wait));
             } else {
+                game.notesShown = (game.notesShown || 0) + 1;
                 createNote(p1.key, speed, 'p1');
                 if (p2) createNote(p2.key, speed, 'p2');
             }
@@ -17492,6 +17497,7 @@ body.ldm-on .note.note-cosmic {
                 ${saveFailed ? '<p role="alert">' + (isId ? 'Sebagian progres gagal disimpan di browser ini.' : isJa ? '一部の進捗を保存できませんでした。' : 'Some progress could not be saved in this browser.') + '</p>' : ''}
                 <div id="hr-earned" role="status"></div>
                 ${scoreDisplay}
+                <p id="round-notes">${isJa?'出現ノート数':isId?'Note muncul':'Notes spawned'} · ${game.mode==='multi' ? 'P1 '+game.notesShown+' / P2 '+game.notesShown : game.notesShown}</p>
                 <div style="display:flex; gap:12px; justify-content:center; flex-wrap:wrap; margin-top:8px;">
                     <button class="btn btn-blue" onclick="playAgain()" style="min-width:180px;">${playAgainLabel}</button>
                     <button class="btn btn-gold" onclick="showLeaderboard()" style="min-width:0;padding:14px 20px;font-size:0.8rem;">🏅 ${t.leaderboard}</button>
@@ -17760,6 +17766,8 @@ body.ldm-on .note.note-cosmic {
             const key = e.key.toUpperCase();
             if (e.key === "Escape") {
                 if (e.repeat) return;
+                const tutorial=document.getElementById('tutorial-overlay');
+                if(tutorial?.classList.contains('active')){closeTutorial();return}
                 // Close account modal if open
                 const accOverlay = document.getElementById('account-modal-overlay');
                 if (accOverlay && accOverlay.classList.contains('active')) {
@@ -17768,13 +17776,13 @@ body.ldm-on .note.note-cosmic {
                 }
                 // Close theme modal if open
                 const themeOverlay = document.getElementById('theme-modal-overlay');
-                if (themeOverlay && themeOverlay.style.display === 'flex') {
+                if (themeOverlay && themeOverlay.style.display === 'flex' && !themeOverlay.style.animation.includes('loadingFadeOut')) {
                     closeThemeModal();
                     return;
                 }
                 // Close welcome popup if visible
                 const welcomeOverlay = document.getElementById('welcome-popup-overlay');
-                if (welcomeOverlay && !welcomeOverlay.classList.contains('wp-hidden')) {
+                if (welcomeOverlay && welcomeOverlay.getClientRects().length && !welcomeOverlay.classList.contains('wp-hidden')) {
                     closeWelcomePopup();
                     return;
                 }
@@ -17853,6 +17861,14 @@ body.ldm-on .note.note-cosmic {
             }
         }
 
+        // Intercept Esc before a focused menu control can swallow it. Keep key capture and
+        // the summon dialog (registered earlier) in charge of their own shortcuts.
+        window.addEventListener('keydown', e => {
+            if(e.key!=='Escape')return;
+            e.preventDefault();
+            e.stopImmediatePropagation();
+            handleGameplayKeyDown(e);
+        },true);
         window.addEventListener('keydown', handleGameplayKeyDown);
 
         window.addEventListener('keyup', (e) => {
@@ -17935,6 +17951,7 @@ body.ldm-on .note.note-cosmic {
         }
 
         function resetRoundStats() {
+            game.notesShown = 0;
             game.combo = game.combo2 = 0;
             game.stats1 = { perfect: 0, good: 0, noteMiss: 0, ghost: 0, maxCombo: 0 };
             game.stats2 = { perfect: 0, good: 0, noteMiss: 0, ghost: 0, maxCombo: 0 };
@@ -18381,7 +18398,7 @@ body.ldm-on .note.note-cosmic {
     </script>
     <link rel="stylesheet" href="song-mode.css?v=6">
     <link rel="stylesheet" href="responsive-game.css?v=2">
-    <script src="song-mode.js?v=28"></script>
+    <script src="song-mode.js?v=29"></script>
     <script src="arcade-music.js?v=1"></script>
 </body>
 </html>

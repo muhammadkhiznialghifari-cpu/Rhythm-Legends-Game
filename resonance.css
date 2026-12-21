@@ -56,32 +56,26 @@
 .hr-show .hr-skip{position:absolute;right:max(12px,env(safe-area-inset-right));top:max(12px,env(safe-area-inset-top));z-index:5;border-color:var(--tone)}
 .hr-stage{height:100%;display:grid;place-items:center;position:relative;isolation:isolate;overflow:hidden}
 .hr-stage:has(.hr-card){cursor:pointer}
-.hr-overture{position:absolute;inset:0;display:grid;place-items:center;color:#8ceafa;animation:hr-phrase var(--phrase) ease-in-out both}
-.hr-orrery{width:min(76vmin,620px);position:absolute;overflow:visible}
-.hr-halo{position:absolute;width:min(115vmin,960px);aspect-ratio:1;background:radial-gradient(circle,currentColor,transparent 65%);opacity:.14}
-.hr-wave{display:flex;position:absolute;align-items:center;justify-content:space-between;width:min(94vw,1260px);height:21vmin;opacity:.48;mask-image:linear-gradient(90deg,transparent,#000 10%,#000 21%,transparent 38% 62%,#000 79%,#000 90%,transparent)}
-.hr-wave i{width:clamp(1px,.24vw,4px);border-radius:6px;background:currentColor;animation:hr-sound 1.5s ease-in-out calc(var(--i)*-.095s) infinite alternate}
-.hr-prism{filter:drop-shadow(0 0 12px currentColor);animation:hr-heart var(--phrase) ease-in-out both}
-.hr-dial{animation:hr-dial var(--phrase) ease-in-out both}
-.hr-orbits{animation:hr-orbit var(--phrase) ease-in-out both}
-.hr-dust{animation:hr-dust var(--phrase) ease-out both}
-.hr-ring{animation:hr-ring var(--phrase) ease-out both}
+.hr .hr-sky{position:relative;isolation:isolate;overflow:hidden;display:flex;flex-direction:column;justify-content:center;align-items:flex-start;text-align:left;min-height:clamp(196px,31vh,270px);padding:clamp(15px,4vw,32px);border-radius:22px;border:1px solid #6d85b766;background:#060c23}
+.hr-sky canvas,.hr-voyage{position:absolute;inset:0;height:100%;width:100%;display:block;pointer-events:none}
+.hr-sky canvas{z-index:-2}
+.hr-sky:after{content:'';position:absolute;inset:0;z-index:-1;background:linear-gradient(90deg,#070a21ed,transparent 75%)}
+.hr .hr-sky small{color:#88f1ff;font:600 11px/1.5 system-ui;letter-spacing:.2em}
+.hr .hr-sky h2{font:800 clamp(24px,4.5vw,38px)/1.03 system-ui;letter-spacing:-.03em;margin:8px 0 16px}
+.hr-sky .hr-count{padding:5px 12px;background:#0d1636bf;border:1px solid #ccdaf53b;border-radius:20px;font-size:13px}
+.hr .hr-hint{font-size:14px;margin:10px auto 8px;color:#dddef1}
+.hr .hr-info{max-width:490px;margin:10px auto;text-align:left;font-size:15px}
+.hr .hr-info p{color:#d2def5;line-height:1.55}
+.hr .hr-info strong{color:#fff}
+.hr .hr-info .chip{width:13px;height:13px;border-radius:4px;display:inline-block;margin-right:6px}
+.hr-voyage{animation:hr-land var(--phrase) linear both}
+@keyframes hr-land{0%{opacity:.5}7%,96%{opacity:1}100%{opacity:.18}}
 .hr-caption{position:absolute;bottom:max(6%,env(safe-area-inset-bottom));font:600 clamp(10px,1.55vmin,14px)/1.5 system-ui;color:#e4e9ff;letter-spacing:.34em}
 .hr-track{margin:12px auto 0;height:2px;background:#ffffff26;overflow:hidden;border-radius:4px}
 .hr-track i{display:block;background:var(--tone);height:100%;transform-origin:left;animation:hr-track var(--phrase) linear both}
-.hr-show.lite .hr-prism{filter:none}
-.hr-show.lite .hr-orbits,.hr-show.lite .hr-ring,.hr-show.lite .hr-wave{display:none}
-.hr-show.lite .hr-dial{animation:none}
 .hr-show.lite .hr-card{animation:hr-card .55s ease-out both}
 @keyframes hr-track{from{transform:scaleX(0)}to{transform:scaleX(1)}}
-@keyframes hr-phrase{0%{opacity:0}16%,47%{opacity:1;color:#8ceafa}76%,90%{opacity:1;color:var(--tone)}100%{opacity:.08;color:var(--tone)}}
-@keyframes hr-dial{0%{transform:scale(.78) rotate(-20deg)}55%{transform:rotate(24deg)}90%,100%{transform:rotate(90deg)}}
-@keyframes hr-orbit{0%,12%{opacity:0;transform:scale(.6)}42%{opacity:.8;transform:rotate(-20deg)}85%{opacity:1;transform:rotate(-95deg)}100%{opacity:0;transform:rotate(-100deg) scale(1.04)}}
-@keyframes hr-dust{0%{transform:scale(1.25);opacity:0}40%{opacity:1}85%,100%{transform:scale(.76);opacity:.35}}
-@keyframes hr-heart{0%{transform:translateY(14px) scale(.62)}25%{transform:translateY(-5px) scale(.95)}55%{transform:translateY(4px) scale(.86)}80%{transform:scale(1.05)}95%,100%{transform:scale(.93)}}
-@keyframes hr-ring{0%,64%{opacity:0;transform:scale(.72)}73%{opacity:.8}100%{opacity:0;transform:scale(2.2)}}
-@keyframes hr-sound{from{transform:scaleY(.25)}to{transform:scaleY(1)}}
-@media(max-width:600px) and (orientation:portrait){.hr-orrery{width:94vw}.hr-wave{display:none}.hr-caption{bottom:16%}}
+@media(max-width:540px){.hr .hr-sky{min-height:190px;justify-content:flex-end}.hr .hr-sky small{font-size:10px}.hr .hr-sky h2{font-size:23px}.hr .hr-sky .hr-count{font-size:12px}}
 @media(max-height:480px){.hr-caption{bottom:3%}.hr-track{margin-top:4px}}
 .hr-card{width:min(460px,92vw);box-shadow:0 0 65px #614a9b60;border-color:var(--tone);animation:hr-card .65s cubic-bezier(.2,.85,.24,1) both}
 .hr-card .hr-disc{width:min(32vh,60vw,270px)}
@@ -118,4 +112,4 @@ body.ldm-on .hr-disc:before,body.ldm-on .hr-disc:after,body.ldm-on .hr-art{anima
 #_toast{max-width:92vw;white-space:normal!important}
 @media(prefers-reduced-motion:reduce){.hr-disc .hr-art svg,.hr-card.tier5:before{animation:none!important}}
 
-@media(prefers-reduced-motion:reduce){.hr-overture{color:var(--tone)}.hr-track i{animation:hr-track var(--phrase) steps(6,end) both!important}}
+@media(prefers-reduced-motion:reduce){.hr-track i{animation:hr-track var(--phrase) steps(6,end) both!important}}

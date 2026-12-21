@@ -145,12 +145,17 @@ const HR = (()=>{
         showMenu(`<section class="hr" data-hr-page="${which}">${wallet(p)}
             <nav>${tabs()}</nav><div id="hr-view">${views[which](p)}</div>
             <footer><button onclick="goBack()">${back()}</button></footer></section>`,push);
+        const scene=document.querySelector('.hr-sky canvas');
+        if(scene)drawStarVoyage(scene,{banner:true,lite:_ldmActive});
         document.querySelector('.hr nav').children[['summon','shop','collection','badges'].indexOf(which)]?.classList.add('selected');
     }
     function summon(p){
-        const x=R.items.find(x=>x.stars===5&&!p.owned.includes(x.id))||R.items.at(-1);
-        return `<div class="hr-hero"><small>01 / HARMONIC SUMMON</small><div class="hr-disc">${art(x)}</div>
-        <h2>${x.name}</h2><b class="hr-gold">★★★★★</b></div>
+        return `<div class="hr-sky"><canvas aria-hidden="true"></canvas>
+            <small>RHYTHM LEGENDS</small><h2>Harmonic<br>Summon</h2>
+            <span class="hr-count">${collection()} &nbsp; ${p.owned.length} / ${R.items.length}</span></div>
+            <p class="hr-hint">${tr('Item diundi acak. Jaminan ★5 menentukan kelangkaan, bukan item tertentu.',
+                'Items are drawn at random. The ★5 guarantee covers rarity only.',
+                'アイテムはランダムです。★5確定はレア度のみで、特定のアイテムは確定しません。')}</p>
         ${[[5,p.five,80],[4,p.four,10]].map(([s,n,max])=>`<div class="hr-meter"><b>★${s}</b><progress value="${n}" max="${max}"></progress>${n} / ${max}</div>`).join('')}
         <div class="hr-pulls">${[1,10].map(n=>`<button ${p.crystals<n?'disabled':''} class="${n===10?'primary':''}" onclick="HR.action('pull',${n})">${tr('Gacha','Pull','ガチャ')} ×${n}<small>${n} Harmonic Crystal</small></button>`).join('')}</div>
         ${!p.crystals?`<p>${tr('Tukar Dust di toko untuk mulai.','Exchange Dust at the shop to start.','ショップでDustを交換しましょう。')}</p>`:''}
@@ -195,13 +200,46 @@ const HR = (()=>{
             ${art(x)}<b style="color:${color(x)}">${stars(x.stars)}</b>${x.name}<small>${p.equipped[x.slot]===x.id?tr('Dipakai','Equipped','装備中'):p.owned.includes(x.id)?'✓':tr('Terkunci','Locked','未入手')}</small></button>`).join('')||'—'}</div>
             ${classicCollectionCards()}`;
     }
+    function describe(x,p){
+        const uses=tr([
+            'Menambahkan lambang ke permukaan note biasa. Warna note spesial tetap terlihat.',
+            'Menampilkan lambang sesaat di bagian bawah jalur saat kamu menekan tombol atau menyentuh layar.',
+            'Memberi garis berwarna pada tepi jalur dan menempatkan lambang di bagian atasnya.',
+            'Membingkai panel peringkat di menu utama saat kamu masuk.',
+            'Mengubah warna angka kombo dan memberi lambang di sampingnya saat bermain solo.',
+            'Mengganti latar arena dengan gradasi dan lambang di belakang jalur.'
+        ],[
+            'Adds a crest to regular note faces while keeping special note colours visible.',
+            'Shows a brief crest near the bottom of a lane when you press a key or tap it.',
+            'Outlines the lanes and marks the top of each lane with this crest.',
+            'Frames the rank panel on the main menu while signed in.',
+            'Tints the solo combo counter and adds an emblem beside the number.',
+            'Places the emblem and a colour gradient behind the lanes.'
+        ],[
+            '通常ノートの表面に紋章を追加します。特殊ノートの色はそのままです。',
+            'キー入力やタップの瞬間にレーン下部に紋章を表示します。',
+            'レーンの縁に色を付け、上部に紋章を表示します。',
+            'ログイン中のメインメニューでランクパネルを飾ります。',
+            'ソロプレイのコンボ表示の色を変え、横に紋章を追加します。',
+            'レーンの背景にグラデーションと紋章を表示します。'
+        ]);
+        const legends=tr(
+            'Kristal matahari|Pusaran galaksi|Bintang pecah|Bunga sakura|Lintasan rasi bintang|Retakan waktu|Mahkota emas|Gelombang tak berujung|Orbit planet|Gerhana bercincin',
+            'Solar crystal|Spiral galaxy|Starburst|Cherry blossom|Constellation trail|Fracture in time|Golden crown|Endless wave|Planetary orbits|Ringed eclipse',
+            '太陽の結晶|渦巻銀河|星の爆発|桜の花|星座の道|時の裂け目|黄金の王冠|無限の波|惑星の軌道|環状の日食').split('|');
+        const motif=x.stars===5?legends[R.items.filter(i=>i.stars===5).indexOf(x)]:
+            tr('Kristal|Percikan|Rel cahaya|Segel|Pengali|Planet','Crystal|Spark|Light rails|Seal|Multiplier|Planet','水晶|火花|光の軌道|印章|倍率|惑星').split('|')[x.slot];
+        const active=R.byId[p.equipped[x.slot]];
+        return `<div class="hr-info"><strong><i class="chip" style="background:hsl(${x.hue} 94% 68%)"></i>${motif} · ${slots()[x.slot]}</strong>
+            <p>${uses[x.slot]}</p>
+            <small>${tr('Kosmetik saja. Skor dan waktu hit tetap sama.','Cosmetic only. Score and timing stay the same.','見た目のみ変わります。スコアや判定は変わりません。')}</small>
+            <p>${tr('Sedang dipakai','Equipped','装備中')} · ${active?.name||tr('Bawaan','Default','初期設定')}<br>
+            ${tr('Duplikat','Duplicate','重複')} · +${R.refund[x.stars]} Resonance Dust</p></div>`;
+    }
     function inspect(id){
         const p=read(activeUser),x=R.byId[id],used=p.equipped[x.slot]===id;
-        const desc=tr(['Menghias permukaan note.','Muncul saat jalur ditekan.','Mengubah motif jalur.','Menghias bingkai profil di menu.','Mengubah tampilan penghitung kombo.','Mengubah latar arena.'],
-        ['Decorates note faces.','Appears on lane presses.','Changes lane markings.','Decorates the menu profile frame.','Styles the combo counter.','Changes the arena background.'],
-        ['ノートの表面を飾ります。','レーン入力時に表示します。','レーンの模様を変更します。','メニューのプロフィール枠を飾ります。','コンボ表示を変更します。','ステージの背景を変更します。']);
         document.querySelector('#hr-view').innerHTML=`<div class="hr-hero"><small>${slots()[x.slot]}</small><div class="hr-disc">${art(x)}</div>
-            <h2>${x.name}</h2><b style="color:${color(x)}">${stars(x.stars)}</b><p>${desc[x.slot]}</p></div>
+            <h2>${x.name}</h2><b style="color:${color(x)}">${stars(x.stars)}</b>${describe(x,p)}</div>
             ${p.owned.includes(id)?`<button class="primary" onclick="HR.action('equip','${id}')">${used?tr('Lepaskan','Unequip','装備解除'):tr('Gunakan','Equip','装備')}</button>`:tr('Belum dimiliki','Not owned','未入手')}
             ${btn('collection',collection())}`;
         document.getElementById('menu-container').scrollTop=0;
@@ -265,38 +303,6 @@ const HR = (()=>{
     }
     const openingMs=6000;
     const cardMs={3:1800,4:2400,5:3200};
-    function openingArt(lite){
-        // A six-second phrase. The dial, crystal and music share the same clock.
-        const repeat=(n,fn)=>Array.from({length:n},(_,i)=>fn(i)).join('');
-        const dial=repeat(lite?24:96,i=>`<path transform="rotate(${i*(lite?15:3.75)})" d="M0 -188v${i%4===0?12:4}" opacity="${i%4===0?.9:.38}"/>`);
-        const dust=lite?'':repeat(32,i=>`<circle cx="${(i*109)%522-261}" cy="${(i*i*37)%432-216}" r="${.65+i%3*.48}" opacity="${.25+i%4*.16}"/>`);
-        return `<div class="hr-overture" aria-hidden="true">
-            <div class="hr-halo"></div>
-            <div class="hr-wave">${repeat(lite?12:44,i=>`<i style="--i:${i};height:${4+30*Math.sin((i+1)*.49)**2+16*Math.cos(i*.25)**2}%"></i>` )}</div>
-            <svg viewBox="-240 -240 480 480" fill="none" stroke="currentColor" class="hr-orrery">
-                <g class="hr-dust" stroke="none" fill="#efffff">${dust}</g>
-                <g class="hr-dial">${dial}
-                    <circle r="166" opacity=".35"/><circle r="173" stroke-dasharray="90 40 2 49"/>
-                    ${repeat(4,i=>`<path transform="rotate(${i*90})" fill="currentColor" stroke="none" d="M0 -209L4 -197 14 -193 4 -190 0 -177 -4 -190 -14 -193 -4 -197Z"/>`)}
-                </g>
-                <g class="hr-orbits">
-                    ${repeat(3,i=>`<g transform="rotate(${i*60})"><ellipse rx="151" ry="91" opacity=".46"/><circle cx="151" r="4" fill="#fff"/><circle cx="151" r="9" opacity=".5"/></g>`)}
-                </g>
-                <circle class="hr-ring" r="95" opacity="0"/>
-                <g class="hr-prism" stroke="#fff" stroke-opacity=".55" stroke-width=".8" stroke-linejoin="round">
-                    <path fill="#131933" d="M0 -85L52 -14 34 38 0 85 -34 38 -52 -14Z"/>
-                    <path fill="currentColor" opacity=".9" d="M0 -85L-52 -14 -15 -27Z"/>
-                    <path fill="#fff" d="M0 -85L-15 -27 0 54 14 -26Z"/>
-                    <path fill="currentColor" opacity=".5" d="M0 -85L14 -26 52 -14Z"/>
-                    <path fill="currentColor" opacity=".85" d="M52 -14L14 -26 0 54Z"/>
-                    <path fill="currentColor" opacity=".45" d="M-52 -14L-15 -27 0 54Z"/>
-                    <path fill="currentColor" opacity=".77" d="M-52 -14L0 54 0 85 -34 38Z"/>
-                    <path fill="currentColor" opacity=".32" d="M52 -14L0 54 0 85 34 38Z"/>
-                    <path fill="#fff" d="M-15 -27L-52 -14 -26 -14Z M14 -26L52 -14 28 -14Z"/>
-                </g>
-            </svg>
-        </div><div class="hr-caption">HARMONIC SUMMON<div class="hr-track"><i></i></div></div>`;
-    }
     let audio;
     function tone(level,opening){
         try{
@@ -318,6 +324,7 @@ const HR = (()=>{
     }
     function stop(){
         if(!reveal)return;
+        reveal.cancelScene?.();
         clearTimeout(reveal.timer);
         for(const voice of reveal.voices)try{voice.stop()}catch{}
         reveal.layer.remove();
@@ -332,12 +339,13 @@ const HR = (()=>{
         if(reduced)layer.classList.add('lite');
         layer.style.setProperty('--tone',color({stars:top}));
         layer.style.setProperty('--phrase',openingMs+'ms');
-        layer.innerHTML=`<button class="hr-skip">${tr('Lewati','Skip','スキップ')} »</button><div class="hr-stage">${openingArt(reduced)}</div>`;
+        layer.innerHTML=`<button class="hr-skip">${tr('Lewati','Skip','スキップ')} »</button><div class="hr-stage"><canvas class="hr-voyage" aria-hidden="true"></canvas><div class="hr-caption">HARMONIC SUMMON<div class="hr-track"><i></i></div></div></div>`;
         reveal={entries,layer,i:-1,voices:[]};
         document.body.append(layer);layer.showModal();
         layer.querySelector('button').onclick=skip;
         layer.querySelector('.hr-stage').onclick=advanceCard;
         layer.oncancel=e=>{e.preventDefault();skip()};
+        reveal.cancelScene=drawStarVoyage(layer.querySelector('canvas'),{lite:reduced,tone:color({stars:top}),duration:openingMs});
         tone(top,true);
         reveal.timer=setTimeout(next,openingMs);
     }
@@ -348,6 +356,7 @@ const HR = (()=>{
         if(!reveal)return;
         if(owner()!==activeUser){stop();initMainMenu();return}
         const r=reveal;
+        r.cancelScene?.();
         clearTimeout(r.timer);
         const e=r.entries[++r.i];
         if(!e){skip();return}
@@ -374,7 +383,13 @@ const HR = (()=>{
             <button class="primary" ${read(activeUser).crystals<entries.length?'disabled':''} onclick="HR.action('pull',${entries.length})">${tr('Gacha','Pull','ガチャ')} ×${entries.length}</button>`;
     }
     window.addEventListener('keydown',e=>{
-        if(!reveal)return;
+        if(!reveal){
+            if(e.key==='Escape' && document.querySelector('#hr-view .hr-info')){
+                e.preventDefault();e.stopImmediatePropagation();
+                if(!e.repeat)page('collection');
+            }
+            return;
+        }
         if(['Escape','Enter',' ','Spacebar'].includes(e.key)){
             e.preventDefault();e.stopImmediatePropagation();
             if(!e.repeat)(e.key==='Escape'?skip:advanceCard)();
@@ -394,7 +409,7 @@ const HR = (()=>{
         const odds=row(tr('Gacha item & jaminan','Item pulls & guarantees','アイテムガチャと保証'),lines(
             tr('Peluang dasar per putaran. Semua item dalam satu tingkat punya peluang sama sebelum perlindungan duplikat.','Base odds per pull. Items within each tier are equally likely before duplicate protection.','通常の提供割合。同じレア度では重複保護の適用前に均等な確率です。'),
             [5,4,3].map(s=>`${stars(s)} · ${R.rates[s]}% · ${tr('Duplikat','Duplicate','重複')} +${R.refund[s]} Dust`).join('<br>'),
-            tr('Jaminan terpisah. ★4 paling lambat pull ke-10 dan ★5 ke-80. Hanya tingkat yang didapat yang direset. Jika bertepatan, ★4 maju ke pull ke-79.','Separate counters guarantee ★4 by pull 10 and ★5 by 80. Only the awarded tier resets. If deadlines coincide, ★4 comes on pull 79.','★4は10回以内、★5は80回以内に確定。獲得したレア度のカウントのみリセット。同時に期限が来る場合は79回目に★4が確定します。'),
+            tr('Jaminan terpisah. ★4 paling lambat pull ke-10 dan ★5 ke-80. Hanya tingkat yang didapat yang direset. Jika bertepatan, ★4 maju ke pull ke-79. Item ★5 dipilih acak dari 10 item.','Separate counters guarantee ★4 by pull 10 and ★5 by 80. Only the awarded tier resets. If deadlines coincide, ★4 comes on pull 79. The ★5 item is drawn randomly from 10 items.','★4は10回以内、★5は80回以内に確定。獲得したレア度のカウントのみリセット。同時に期限が来る場合は79回目に★4が確定します。★5は10種類からランダムに選ばれます。'),
             tr('Setelah dua duplikat ★5 beruntun di antara hasil ★5, hasil ★5 berikutnya pasti baru jika masih ada. Pembukaan 6 detik. Ketuk kartu untuk maju atau pilih Lewati untuk melihat semua hasil.','After two consecutive duplicate ★5 drops, the next ★5 is new if possible. The intro lasts 6 seconds. Tap a card to advance or Skip to see all results.','★5が2回連続で重複した場合、次の★5は未所持のものを優先。演出は6秒間です。カードをタップすると次へ進み、スキップですべての結果を表示します。')));
         if(onlyOdds)return odds;
         return `<div class="hr-manual">`+

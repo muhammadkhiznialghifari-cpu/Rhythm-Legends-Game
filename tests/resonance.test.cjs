@@ -60,3 +60,12 @@ test('rank cutoff, song bonus, survival and overclock rewards, no rewards on fai
     assert.equal(R.settle(p,r),288);assert.equal(R.settle(p,r),0);
     assert.equal(p.stats.wins,1);assert.equal(p.dust,288);
 });
+
+test('every five-star item is reachable on a guaranteed draw',()=>{
+    const pool=R.items.filter(x=>x.stars===5);
+    for(const [i,item] of pool.entries()){
+        const p=R.fresh();
+        p.five=79;p.crystals=1;
+        assert.equal(R.draw(p,1,()=>(i+.5)/pool.length)[0].id,item.id);
+    }
+});

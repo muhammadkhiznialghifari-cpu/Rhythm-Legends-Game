@@ -78,6 +78,16 @@ async function run(){
  if(process.env.RHYTHM_KEYBINDS_ONLY==='1'){assert.deepEqual(errors,[]);return;}
  await ev('initMainMenu()');
  async function create(name){await click('#account-indicator');await click('#acc-tab-create');for(const [id,value] of [['acc-new-user',name],['acc-new-pass','qa123'],['acc-new-pass2','qa123']])await field(id,value);await click('#acc-create-btn');await wait('!!document.querySelector('+JSON.stringify('[data-username="'+name+'"]')+')');await click('[data-username="'+name+'"]');await field('acc-login-pass','qa123');await click('#acc-login-btn');await wait('_getCurrentUser()==='+JSON.stringify(name));await delay(650);await click('#tut-skip');}
+ async function escapeOnce(){
+   for(const type of ['keyDown','keyUp']) await send('Input.dispatchKeyEvent',{type,key:'Escape',code:'Escape',windowsVirtualKeyCode:27});
+ }
+ await ev("showTutorial()");
+ await escapeOnce();
+ assert.ok(await ev("!document.querySelector('#tutorial-overlay.active')"));
+ await act("pickMode('classic')");
+ await ev("document.querySelector('[onclick*=pickDuration]').addEventListener('keydown',e=>e.stopPropagation());document.querySelector('[onclick*=pickDuration]').focus()");
+ await escapeOnce();
+ assert.ok(await ev("!!document.querySelector('.mode-entry')"));
  if(process.env.RHYTHM_RESONANCE_ONLY==='1'){
    await ev('showGachaChoices()');
    assert.ok(await ev("!document.querySelector('[onclick*=showGachaGame]')"));
@@ -96,7 +106,7 @@ async function run(){
    await wait("document.querySelector('dialog[open] .hr-card')");
    assert.ok(await ev("performance.now()-qaIntroStart>=5990"));
    console.log("10x intro (ms)",await ev('performance.now()-qaIntroStart'));
-   await click('.hr-skip');
+   await escapeOnce();
    assert.equal(await ev("document.querySelectorAll('#hr-view .hr-item').length"),10);
    await ev("window.qaLdm=_ldmActive;_ldmActive=false;qaIntroStart=performance.now();HR.action('pull',1)");
    await wait("document.querySelector('dialog[open] .hr-card')");
@@ -112,6 +122,10 @@ async function run(){
    assert.ok(await ev('qaRead().claimed.length>0'));
    await ev("HR.page('collection');HR.inspect(qaRead().owned[0]);HR.action('equip',qaRead().owned[0])");
    assert.equal(await ev('Object.values(qaRead().equipped)[0]===qaRead().owned[0]'),true);
+   await ev("HR.inspect('5-0-0')");
+   assert.ok(await ev("document.querySelector('.hr-info').textContent.includes('300 Resonance Dust')"));
+   await escapeOnce();
+   assert.equal(await ev("document.querySelectorAll('.hr-grid .hr-item').length"),60);
    for(const lang of ['id','en','ja']){
      await ev('setLanguage('+JSON.stringify(lang)+')');
      for(const [width,height] of [[320,568],[390,844],[844,390],[1366,768]]){
@@ -348,7 +362,7 @@ async function run(){
  for(const [mode,actions] of Object.entries({classic:['pickDuration(2)','setDuration(30)',"startNow('DEBUT')",'setClassicMissLimit(25)'],multi:['setPlayerNames()', "pickDuration(2, 'DEBUT')",'setDuration(30)','setMaxMiss(20)'],rank:["pickRankedKeys('DEBUT')",'startRankedMatch(2)'],survival:['startSurvival(2)'],overclock:['startOverclock(300)']})){
  if(mode==='classic'){await click('#ldm-toggle-btn');await wait("!_ldmActive && !document.querySelector('#ldm-disable-loading-overlay')");}
  if(mode==='multi'){await click('#ldm-toggle-btn');await wait('_ldmActive');}
- await act("pickMode('"+mode+"')");for(const a of actions)await act(a);await act('_runPendingConfirm()');await wait("game.state==='INGAME' && document.querySelector('.note')");await ev('togglePause()');assert.equal(await ev('game.isPaused'),true);await act('togglePause()');
+ await act("pickMode('"+mode+"')");for(const a of actions)await act(a);await act('_runPendingConfirm()');await wait("game.state==='INGAME' && document.querySelector('.note')");await escapeOnce();assert.equal(await ev('game.isPaused'),true);await act('togglePause()');
  assert.ok(await ev("arcadeMusic?.src.endsWith('/music/"+mode+".ogg') && arcadeMusic.paused"));
  await wait('!game.isPaused');
  await wait('arcadeMusic && !arcadeMusic.paused && arcadeMusic.readyState>=2');
@@ -392,6 +406,7 @@ async function run(){
  }
  else await ev("game.clockStart -= game.duration * 1000");
  await wait("game.state==='ENDSCREEN'");assert.ok(await ev("document.querySelector('#menu-container').innerText.includes('Max combo')"));
+ assert.ok(await ev("game.notesShown>0 && document.getElementById('round-notes').textContent.includes(game.notesShown)") );
  assert.equal(await ev('arcadeMusic'),null);
  if(mode==='classic'){
    await act('playAgain()');await wait("game.state==='INGAME'");await ev('exitToMenu()');

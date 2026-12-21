@@ -327,6 +327,7 @@ function startSongPlayback() {
                 node.style.cssText = `top:0;background:${color};color:${color};`;
                 const tailScroll = entry.pattern === 'hold' ? songScrollAt(entry.endTime) : null;
                 document.getElementById('l-' + entry.key).appendChild(node);
+                game.notesShown=(game.notesShown||0)+1;
                 songActive.push({...entry, time: entry.time + songLead + songDelay, tailScroll, node});
             }
             songActive = songActive.filter(entry => {
