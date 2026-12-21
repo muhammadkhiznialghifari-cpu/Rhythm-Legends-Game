@@ -31,9 +31,10 @@ const HR = (()=>{
         const u=owner();
         if(!u)return;
         try{
-            if(read(u).welcome10)return;
+
             const {result}=await write(u,p=>{
                 // Recheck under the same account lock as spending and exchanging.
+                Deck.missions(p);
                 if(p.welcome10)return false;
                 p.crystals+=10;
                 p.welcome10=true;
@@ -55,7 +56,7 @@ const HR = (()=>{
         styleProfile();
     }
     function check(){
-        if(!round?.u||game.mode!=='survival'||game.isPaused||game.elapsedTime<round.next*60||game.miss1>=game.maxMiss)return;
+        if(!round?.u||game.mode!=='survival'||game.isPaused||game.elapsedTime<round.next*60||game.miss1>=(game.deckCap1??game.maxMiss))return;
         // A forced checkpoint should never break an active hold.
         if(document.querySelector('.note[data-holding="1"]'))return;
         round.pending=round.next;
@@ -81,17 +82,17 @@ const HR = (()=>{
         const box=document.querySelector('#hr-earned');
         if(!box)return;
         const s=game.stats1;
-        const data={...r,mode:game.mode,score:game.score1,won:reason==='finished'&&game.miss1<game.maxMiss,
+        const data={...r,mode:game.mode,score:game.score1,won:reason==='finished'&&game.miss1<(game.deckCap1??game.maxMiss),
             diff:game.difficulty,miss:game.miss1,limit:game.maxMiss,duration:game.duration,lanes:game.lanes,
             accuracy:getPlayerAccuracy('p1'),combo:s.maxCombo,good:s.good,perfect:s.perfect,tier:RANKS.indexOf(game.rank)};
         if(!data.won||!data.score){box.textContent='+0 Resonance Dust';return}
         try{
             const {result}=await write(r.u,p=>{
                 const before=R.goals.filter(g=>R.ready(p,g)).length;
-                const dust=R.settle(p,data);
-                return {dust,earned:R.goals.filter(g=>R.ready(p,g)).length-before};
+                const {dust,extra,task}=Deck.settle(p,data);
+                return {dust,extra,task,earned:R.goals.filter(g=>R.ready(p,g)).length-before};
             });
-            box.textContent='+'+result.dust+' Resonance Dust'+(result.earned?' · '+label()+' +'+result.earned:'');
+            box.textContent='+'+result.dust+' Resonance Dust'+(result.extra||result.task?' ('+tr('termasuk','includes','内訳')+' '+result.extra+' '+tr('item','items','装備')+' + '+result.task+' '+tr('misi','missions','ミッション')+')':'')+(result.earned?' · '+label()+' +'+result.earned:'');
         }catch{box.textContent=errorMsg()}
     }
     function styleProfile(){
@@ -167,6 +168,9 @@ const HR = (()=>{
         if(scene)drawStarVoyage(scene,{banner:true,lite:_ldmActive});
         document.querySelector('.hr nav').children[['summon','shop','collection','badges'].indexOf(which)]?.classList.add('selected');
     }
+    function sound(){
+        localStorage.setItem('rl_summon_muted',localStorage.getItem('rl_summon_muted')==='1'?'0':'1');page('summon');
+    }
     function summon(p){
         return `<div class="hr-sky"><canvas aria-hidden="true"></canvas>
             <small>RHYTHM LEGENDS</small><h2>Harmonic<br>Summon</h2>
@@ -177,7 +181,7 @@ const HR = (()=>{
         ${[[5,p.five,80],[4,p.four,10]].map(([s,n,max])=>`<div class="hr-meter"><b>★${s}</b><progress value="${n}" max="${max}"></progress>${n} / ${max}</div>`).join('')}
         <div class="hr-pulls">${[1,10].map(n=>`<button ${p.crystals<n?'disabled':''} class="${n===10?'primary':''}" onclick="HR.action('pull',${n})">${tr('Gacha','Pull','ガチャ')} ×${n}<small>${n} Harmonic Crystal</small></button>`).join('')}</div>
         ${!p.crystals?`<p>${tr('Tukar Dust di toko untuk mulai.','Exchange Dust at the shop to start.','ショップでDustを交換しましょう。')}</p>`:''}
-        ${btn('odds',tr('Peluang','Rates','提供割合'))}${btn('history',tr('Riwayat','History','履歴'))}`;
+        <button onclick="HR.sound()">${tr('Suara','Sound','音声')} ${localStorage.getItem('rl_summon_muted')==='1'?'○':'●'}</button>${btn('odds',tr('Peluang','Rates','提供割合'))}${btn('history',tr('Riwayat','History','履歴'))}`;
     }
     function shop(p){
         const max=Math.floor(p.dust/R.price);
@@ -210,12 +214,12 @@ const HR = (()=>{
     function gallery(p){
         const all=tr('Semua','All','すべて');
         const select=(name,options,value)=>`<select aria-label="${name}" onchange="HR.choose('${name}',this.value)">${options.map(([k,v])=>`<option value="${k}" ${value===k?'selected':''}>${v}</option>`).join('')}</select>`;
-        return `<h2>${collection()} · ${p.owned.length}/60</h2>
+        return `${Deck.filters(p)}<h2>${collection()} · ${p.owned.length}/60</h2>
             ${select('stars',[[0,all],...[3,4,5].map(n=>[n,stars(n)])],filter)}
             ${select('slot',[[-1,all],...slots().map((s,i)=>[i,s])],slot)}
             <div class="hr-grid">${R.items.filter(x=>(!filter||filter===x.stars)&&(slot<0||slot===x.slot)).map(x=>`
-            <button class="hr-item ${p.owned.includes(x.id)?'':'locked'}" onclick="HR.inspect('${x.id}')">
-            ${art(x)}<b style="color:${color(x)}">${stars(x.stars)}</b>${x.name}<small>${p.equipped[x.slot]===x.id?tr('Dipakai','Equipped','装備中'):p.owned.includes(x.id)?'✓':tr('Terkunci','Locked','未入手')}</small></button>`).join('')||'—'}</div>
+            <button data-item="${x.id}" data-level="${Deck.level(p,x.id)}" data-fav="${p.favs?.includes(x.id)?1:0}" class="hr-item ${p.owned.includes(x.id)?'':'locked'}" onclick="HR.inspect('${x.id}')">
+            ${art(x)}<b style="color:${color(x)}">${stars(x.stars)}</b>${x.name}<small>${Deck.mark(p,x.id)} ${p.equipped[x.slot]===x.id?tr('Dipakai','Equipped','装備中'):p.owned.includes(x.id)?'✓':tr('Terkunci','Locked','未入手')}</small></button>`).join('')||'—'}</div>
             ${classicCollectionCards()}`;
     }
     function describe(x,p){
@@ -250,14 +254,14 @@ const HR = (()=>{
         const active=R.byId[p.equipped[x.slot]];
         return `<div class="hr-info"><strong><i class="chip" style="background:hsl(${x.hue} 94% 68%)"></i>${motif} · ${slots()[x.slot]}</strong>
             <p>${uses[x.slot]}</p>
-            <small>${tr('Kosmetik saja. Skor dan waktu hit tetap sama.','Cosmetic only. Score and timing stay the same.','見た目のみ変わります。スコアや判定は変わりません。')}</small>
+            <small>${tr('Pasang efek melalui Susunan Resonansi.','Activate effects in Resonance Deck.','効果は共鳴デッキで設定。')}</small>
             <p>${tr('Sedang dipakai','Equipped','装備中')} · ${active?.name||tr('Bawaan','Default','初期設定')}<br>
             ${tr('Duplikat','Duplicate','重複')} · +${R.refund[x.stars]} Resonance Dust</p></div>`;
     }
     function inspect(id){
-        const p=read(activeUser),x=R.byId[id],used=p.equipped[x.slot]===id;
+        const p=read(activeUser);if(p.owned.includes(id)&&!p.seen?.includes(id))write(activeUser,a=>{a.seen=[...new Set([...(a.seen||[]),id])]});const x=R.byId[id],used=p.equipped[x.slot]===id;
         document.querySelector('#hr-view').innerHTML=`<div class="hr-hero"><small>${slots()[x.slot]}</small><div class="hr-disc">${art(x)}</div>
-            <h2>${x.name}</h2><b style="color:${color(x)}">${stars(x.stars)}</b>${describe(x,p)}</div>
+            <h2>${x.name}</h2><b style="color:${color(x)}">${stars(x.stars)}</b>${describe(x,p)}${Deck.info(id,p)}</div>
             ${p.owned.includes(id)?`<button class="primary" onclick="HR.action('equip','${id}')">${used?tr('Lepaskan','Unequip','装備解除'):tr('Gunakan','Equip','装備')}</button>`:tr('Belum dimiliki','Not owned','未入手')}
             ${btn('collection',collection())}`;
         document.getElementById('menu-container').scrollTop=0;
@@ -319,23 +323,34 @@ const HR = (()=>{
         }catch(e){showToast(e.message==='funds'?tr('Saldo kurang','Insufficient balance','残高不足'):errorMsg())}
         finally{busy=false}
     }
-    const openingMs=6000;
+    const openingMs=10000;
     const cardMs={3:1800,4:2400,5:3200};
     let audio;
     function tone(level,opening){
+        if(localStorage.getItem('rl_summon_muted')==='1')return;
         try{
             audio??=new AudioContext();
             if(audio.state==='suspended')audio.resume().catch(()=>{});
             const ctx=audio;
-            for(const [i,n] of (opening?[0,7,12,9,16,19,24]:[0,level===5?12:7,level===5?16:12]).entries()){
+            if(opening)for(const [delay,from,to] of [[0,82,110],[2.8,98,494],[5.1,64,330],[8,165,55]]){
+                const o=ctx.createOscillator(),g=ctx.createGain(),t=ctx.currentTime+delay;
+                o.frequency.setValueAtTime(from,t);o.frequency.exponentialRampToValueAtTime(to,t+1.8);
+                g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(.028,t+.86);g.gain.linearRampToValueAtTime(0,t+1.85);
+                o.connect(g).connect(ctx.destination);o.start(t);o.stop(t+1.9);reveal.voices.push(o);
+            }
+            for(const [i,n] of (opening?[0,7,12,9,16,19,12,16,19,24,level===5?31:26,24]:[0,level===5?12:7,level===5?16:12]).entries()){
                 const osc=ctx.createOscillator(),gain=ctx.createGain();
                 osc.type=i%2?'sine':'triangle';
-                const t=ctx.currentTime+(opening?[0,.74,1.5,2.45,3.35,4.18,5.04][i]:i*.09);
+                const t=ctx.currentTime+(opening?[0,.85,1.65,2.6,3.5,4.45,5.45,6.35,7.1,7.7,8.4,9.15][i]:i*.09);
                 const sustain=opening?.93:.58;
                 osc.frequency.value=165*2**((n+level*2)/12);
                 gain.gain.setValueAtTime(0,t);gain.gain.linearRampToValueAtTime(opening?.019:.026,t+.045);
                 gain.gain.exponentialRampToValueAtTime(.0001,t+sustain);
-                osc.connect(gain).connect(ctx.destination);osc.start(t);osc.stop(t+sustain+.02);
+                osc.connect(gain);
+                if(ctx.createStereoPanner){
+                    const pan=ctx.createStereoPanner();
+                    pan.pan.value=Math.sin(i*1.3)*.46;gain.connect(pan).connect(ctx.destination);
+                }else gain.connect(ctx.destination);osc.start(t);osc.stop(t+sustain+.02);
                 reveal.voices.push(osc);
             }
         }catch{}
@@ -401,6 +416,7 @@ const HR = (()=>{
             <button class="primary" ${read(activeUser).crystals<entries.length?'disabled':''} onclick="HR.action('pull',${entries.length})">${tr('Gacha','Pull','ガチャ')} ×${entries.length}</button>`;
     }
     window.addEventListener('keydown',e=>{
+        if(document.querySelector('dialog.rd-dialog[open]'))return;
         if(!reveal){
             if(e.key==='Escape' && document.querySelector('#hr-view .hr-info')){
                 e.preventDefault();e.stopImmediatePropagation();
@@ -428,9 +444,9 @@ const HR = (()=>{
             tr('Peluang dasar per putaran. Semua item dalam satu tingkat punya peluang sama sebelum perlindungan duplikat.','Base odds per pull. Items within each tier are equally likely before duplicate protection.','通常の提供割合。同じレア度では重複保護の適用前に均等な確率です。'),
             [5,4,3].map(s=>`${stars(s)} · ${R.rates[s]}% · ${tr('Duplikat','Duplicate','重複')} +${R.refund[s]} Dust`).join('<br>'),
             tr('Jaminan terpisah. ★4 paling lambat pull ke-10 dan ★5 ke-80. Hanya tingkat yang didapat yang direset. Jika bertepatan, ★4 maju ke pull ke-79. Item ★5 dipilih acak dari 10 item.','Separate counters guarantee ★4 by pull 10 and ★5 by 80. Only the awarded tier resets. If deadlines coincide, ★4 comes on pull 79. The ★5 item is drawn randomly from 10 items.','★4は10回以内、★5は80回以内に確定。獲得したレア度のカウントのみリセット。同時に期限が来る場合は79回目に★4が確定します。★5は10種類からランダムに選ばれます。'),
-            tr('Setelah dua duplikat ★5 beruntun di antara hasil ★5, hasil ★5 berikutnya pasti baru jika masih ada. Pembukaan 6 detik. Ketuk kartu untuk maju atau pilih Lewati untuk melihat semua hasil.','After two consecutive duplicate ★5 drops, the next ★5 is new if possible. The intro lasts 6 seconds. Tap a card to advance or Skip to see all results.','★5が2回連続で重複した場合、次の★5は未所持のものを優先。演出は6秒間です。カードをタップすると次へ進み、スキップですべての結果を表示します。')));
+            tr('Setelah dua duplikat ★5 beruntun di antara hasil ★5, hasil ★5 berikutnya pasti baru jika masih ada. Pembukaan 10 detik. Ketuk kartu untuk maju atau pilih Lewati untuk melihat semua hasil.','After two consecutive duplicate ★5 drops, the next ★5 is new if possible. The intro lasts 10 seconds. Tap a card to advance or Skip to see all results.','★5が2回連続で重複した場合、次の★5は未所持のものを優先。演出は10秒間です。カードをタップすると次へ進み、スキップですべての結果を表示します。')));
         if(onlyOdds)return odds;
-        return `<div class="hr-manual">`+
+        return `<div class="hr-manual">`+Deck.rules()+
         row(tr('Akun & penyimpanan','Account & saves','アカウントと保存'),lines(
             tr('Masuk untuk membuka semua fitur gacha, toko, koleksi dan pencapaian. Overclock bisa dimainkan sebagai tamu. Masuk sebelum mulai untuk mendapat hadiah.','Sign in for all gacha features, shop, collection and achievements. Guests can play Overclock. Sign in before starting to earn rewards.','ガチャ、ショップ、コレクション、実績にはログインが必要です。オーバークロックはゲストもプレイ可能。報酬を得るには開始前にログインしてください。'),
             tr('Bonus sekali per akun, termasuk akun lama. Masuk untuk menerima 10 Harmonic Crystal gratis untuk 10 putaran.','New and existing accounts get 10 free Harmonic Crystals for 10 pulls on sign-in, once per account.','新規・既存アカウントともに、ログイン時に1回限り、ガチャ10回分のHarmonic Crystalを10個プレゼント。'),
@@ -455,6 +471,6 @@ const HR = (()=>{
             tr('Pilih item untuk pratinjau, gunakan atau lepas. Satu kosmetik per kategori, tanpa bonus skor. Hadiah Klasik tetap terpisah.','Preview, equip or remove one cosmetic per category. Cosmetics never change scores. Classic rewards are separate.','種類ごとに1つ試着、装備、解除できます。スコアは変わりません。クラシック報酬は別枠です。'),
             tr('60 pencapaian. Klaim satu kali per akun atau pilih Klaim semua. Statistik permainan dihitung dari kemenangan setelah pembaruan.','60 achievements. Claim once per account or use Claim all. Gameplay stats track wins since this update.','実績は60個。アカウントごとに1回受取可能。一括受取もできます。更新後の勝利から集計します。')))+`</div>`;
     }
-    return {label,gate,welcome,owner,begin,finish,check,checkpointUI,secure,continued(){if(round)round.pending=0},
+    return {sound,art,read,write,label,gate,welcome,owner,begin,finish,check,checkpointUI,secure,continued(){if(round)round.pending=0},
         styleProfile,launch,page,choose,inspect,action,amount,confirmSwap,rules,stop};
 })();

@@ -9135,9 +9135,10 @@ body.ldm-on .note.note-cosmic {
     </div>
 
     <link rel="stylesheet" href="resonance.css?v=3">
-    <script src="resonance.js?v=1"></script>
-    <script src="star-voyage.js?v=1"></script>
-    <script src="resonance-ui.js?v=4"></script>
+    <script src="resonance.js?v=2"></script>
+    <script src="star-voyage.js?v=2"></script>
+    <script src="resonance-ui.js?v=5"></script>
+    <script src="deck.js?v=1"></script><link rel="stylesheet" href="deck.css?v=1">
     <script>
         // --- FIREBASE CONFIG & ONLINE LEADERBOARD ---
         // Firebase Realtime Database for cross-device leaderboard
@@ -12243,7 +12244,7 @@ body.ldm-on .note.note-cosmic {
             };
 
             showMenu(
-                '<div class="menu-eyebrow">🏅 '+lbTitle+'</div>' +
+                '<div class="menu-eyebrow">🏅 '+lbTitle+'</div><button class="btn btn-purple" onclick="Deck.board()">'+(isId?'Rekor dengan item':isJa?'装備記録':'Item records')+'</button>' +
                 '<div style="display:flex;align-items:center;justify-content:center;gap:10px;margin-bottom:4px;">' +
                     '<h2 style="color:var(--perfect-gold);margin:0;font-size:1.1rem;letter-spacing:5px;">'+lbTitle+'</h2>' +
                     onlineBadge +
@@ -12498,7 +12499,7 @@ body.ldm-on .note.note-cosmic {
 <div class="match-confirm-title">${titleLabel}</div>
 <div class="match-confirm-sub">${subLabel}</div>
 <div class="match-confirm-grid">${cards}</div>
-<div class="match-confirm-btns">
+${Deck.panels()}<div class="match-confirm-btns">
     <button class="btn btn-red" onclick="goBack()" style="min-width:140px; padding:14px 20px;">${backLabel}</button>
     <button class="btn btn-blue" onclick="_runPendingConfirm()" style="min-width:200px; padding:14px 24px; font-size:1rem; box-shadow:0 0 30px rgba(0,242,255,0.4);">${confirmLabel}</button>
 </div>`);
@@ -12814,6 +12815,7 @@ body.ldm-on .note.note-cosmic {
             }
             game.currentTempoLabel = 'NOOB';
             game.currentTempoMeta = '';
+            if(typeof Deck!=='undefined') Deck.start();
             // Reset spawn throttle counter and lane cooldowns
             spawnNotes._callCount = 0;
 
@@ -17070,8 +17072,8 @@ body.ldm-on .note.note-cosmic {
             _dom('p1-stars-txt').innerText = game.rank === 'IMMORTAL' ? `💎 ${game.immortalPoin} POIN` : `STAR ${game.stars}`;
             _dom('p1-score-txt').innerText = game.score1.toString().padStart(6, '0');
             _dom('p2-score-txt').innerText = game.score2.toString().padStart(6, '0');
-            _dom('p1-miss-txt').innerText = `${missLabel}: ${game.miss1}/${getMissCapText()}`;
-            _dom('p2-miss-txt').innerText = `${missLabel}: ${game.miss2}/${getMissCapText()}`;
+            _dom('p1-miss-txt').innerText = `${missLabel}: ${game.miss1}/${game.maxMiss>=999999?getMissCapText():game.deckCap1??getMissCapText()}`;
+            _dom('p2-miss-txt').innerText = `${missLabel}: ${game.miss2}/${game.maxMiss>=999999?getMissCapText():game.deckCap2??getMissCapText()}`;
             const pvpCombo = _dom('pvp-combos');
             pvpCombo.style.display = game.mode === 'multi' ? 'block' : 'none';
             if (game.mode === 'multi') {
@@ -17214,7 +17216,7 @@ body.ldm-on .note.note-cosmic {
 
         function checkGameOver() {
             if (game.maxMiss >= 999999) return;
-            if (game.miss1 >= game.maxMiss || game.miss2 >= game.maxMiss) {
+            if (game.miss1 >= (game.deckCap1??game.maxMiss) || game.miss2 >= (game.deckCap2??game.maxMiss)) {
                 endGame('limitMiss');
             }
         }
@@ -17335,41 +17337,41 @@ body.ldm-on .note.note-cosmic {
             if (game.mode === 'multi') {
                 let winner = game.score1 > game.score2 ? 1 : game.score2 > game.score1 ? 2 : 0;
                 if (reasonKey === 'limitMiss') {
-                    const p1Out = game.miss1 >= game.maxMiss;
-                    const p2Out = game.miss2 >= game.maxMiss;
+                    const p1Out = game.miss1 >= (game.deckCap1??game.maxMiss);
+                    const p2Out = game.miss2 >= (game.deckCap2??game.maxMiss);
                     winner = p1Out && !p2Out ? 2 : p2Out && !p1Out ? 1 : 0;
                 }
                 const winLabel = currentLang === 'ja' ? '勝利！' : currentLang === 'id' ? 'MENANG!' : 'WINS!';
                 reasonText = winner ? `${escapeGameText(winner === 1 ? game.player1Name : game.player2Name)} ${winLabel}` : currentLang === 'ja' ? '引き分け！' : currentLang === 'id' ? 'SERI!' : 'DRAW!';
 
                 if (reasonKey === 'limitMiss') {
-                    if (game.miss1 >= game.maxMiss && game.miss2 < game.maxMiss) {
+                    if (game.miss1 >= (game.deckCap1??game.maxMiss) && game.miss2 < (game.deckCap2??game.maxMiss)) {
                         loserReason = `${escapeGameText(game.player1Name)} ${currentLang === 'id' ? 'kelebihan miss' : 'exceeded misses'}`;
-                    } else if (game.miss2 >= game.maxMiss && game.miss1 < game.maxMiss) {
+                    } else if (game.miss2 >= (game.deckCap2??game.maxMiss) && game.miss1 < (game.deckCap1??game.maxMiss)) {
                         loserReason = `${escapeGameText(game.player2Name)} ${currentLang === 'id' ? 'kelebihan miss' : 'exceeded misses'}`;
                     }
                 }
             } else {
-                if (game.score1 > game.highScore) {
+                if (!game.assisted && game.score1 > game.highScore) {
                     game.highScore = game.score1;
                     saveResult(() => localStorage.setItem('highScore', game.highScore));
                     isNewHighScore = true;
                 }
                 // Track best score per mode
                 if (game.mode === 'rank' && game.score1 > 0) {
-                    if (game.score1 > game.bestRankedScore) {
+                    if (!game.assisted && game.score1 > game.bestRankedScore) {
                         game.bestRankedScore = game.score1;
                         saveResult(() => localStorage.setItem('bestRankedScore', game.bestRankedScore));
                     }
                 }
                 if (game.mode === 'survival' && game.elapsedTime > 0) {
-                    if (game.elapsedTime > game.bestSurvivalTime) {
+                    if (!game.assisted && game.elapsedTime > game.bestSurvivalTime) {
                         game.bestSurvivalTime = Math.floor(game.elapsedTime);
                         saveResult(() => localStorage.setItem('bestSurvivalTime', game.bestSurvivalTime));
                     }
                 }
                 // All-time best (all modes including ranked & survival)
-                if (game.score1 > game.allTimeBest) {
+                if (!game.assisted && game.score1 > game.allTimeBest) {
                     game.allTimeBest = game.score1;
                     saveResult(() => localStorage.setItem('allTimeBest', game.allTimeBest));
                 }
@@ -17416,6 +17418,7 @@ body.ldm-on .note.note-cosmic {
             // Persist progress to account if logged in
             saveResult(() => saveAccountData());
             // Save score to leaderboard
+            if (!game.assisted) {
             if (game.mode === 'rank') {
                 const lbUser = _getCurrentUser() || (currentLang === 'ja' ? 'ゲスト' : currentLang === 'id' ? 'Tamu' : 'Guest');
                 if (game.score1 > 0) {
@@ -17428,6 +17431,7 @@ body.ldm-on .note.note-cosmic {
                 if (lbUser && game.elapsedTime > 0) {
                     saveResult(() => saveSurvivalToLeaderboard(lbUser, Math.floor(game.elapsedTime), game.score1));
                 }
+            }
             }
             saveResult(recordClassicEliteRound);
             // Track classic difficulty completions for unlock system
@@ -17476,7 +17480,7 @@ body.ldm-on .note.note-cosmic {
                 scoreDisplay = `
                     <p style="font-size:1.8rem; color:var(--neon-blue);">${t.finalScore}: ${game.score1}</p>
                     ${game.mode === 'rank' ? `<div style="margin:10px 0 16px;">${renderRankBadge(game.rank, game.stars, true)}</div>` : ''}
-                    <p style="color:var(--perfect-gold);">${game.mode === 'song' ? `Isolation · ${songDifficultyLabel(game.difficulty)} · ${t.miss} ${game.miss1}/${game.maxMiss}` : rankProgressText}</p>
+                    <p style="color:var(--perfect-gold);">${game.mode === 'song' ? `Isolation · ${songDifficultyLabel(game.difficulty)} · ${t.miss} ${game.miss1}/${game.deckCap1??game.maxMiss}` : rankProgressText}</p>
                     ${extraInfo}
                     ${renderPvpStats()}
                 `;
@@ -17496,7 +17500,7 @@ body.ldm-on .note.note-cosmic {
                 <h1 style="font-size:2rem;">${reasonText}</h1>
                 ${isNewHighScore ? `<p style="color:var(--perfect-gold);">${t.newHighScore}</p>` : ''}
                 ${saveFailed ? '<p role="alert">' + (isId ? 'Sebagian progres gagal disimpan di browser ini.' : isJa ? '一部の進捗を保存できませんでした。' : 'Some progress could not be saved in this browser.') + '</p>' : ''}
-                <div id="hr-earned" role="status"></div>
+                ${typeof Deck==='undefined'?'':Deck.report(reasonKey)}<div id="hr-earned" role="status"></div>
                 ${scoreDisplay}
                 <p id="round-notes">${isJa?'出現ノート数':isId?'Note muncul':'Notes spawned'} · ${game.mode==='multi' ? 'P1 '+game.notesShown+' / P2 '+game.notesShown : game.notesShown}</p>
                 <div style="display:flex; gap:12px; justify-content:center; flex-wrap:wrap; margin-top:8px;">
@@ -17685,6 +17689,7 @@ body.ldm-on .note.note-cosmic {
             game.rankedElapsedTime = 0;
             game.timeLeft = game.isEndless ? 0 : game.duration;
             if (game.mode !== 'multi') { game.maxMiss = calculateMaxMiss(); }
+            if(typeof Deck!=='undefined') Deck.start();
             spawnNotes._callCount = 0;
             document.getElementById('ui-layer').style.display = 'none';
             document.getElementById('ui-layer').style.opacity = '0';
@@ -17839,7 +17844,7 @@ body.ldm-on .note.note-cosmic {
                         const isGolden  = n.dataset.golden  === '1';
                         let basePoints = isUltraRare ? 50000 : (isCosmic ? 20000 : (isDiamond ? 5000 : (isGolden ? 3000 : 1000)));
                         let points = Math.floor(basePoints * multiplier);
-                        recordPlayerHit(player, 'perfect', points);
+                        recordPlayerHit(player, 'perfect', points,isGolden?'golden':isDiamond?'diamond':isCosmic||isUltraRare?'special':'normal');
                         showFeedback(isUltraRare ? 'PERFECT_ULTRARARE' : (isCosmic ? 'PERFECT_COSMIC' : (isDiamond ? 'PERFECT_DIAMOND' : (isGolden ? 'PERFECT_GOLD' : 'PERFECT'))));
                         n.remove();
                     } else if (dist < 110) {
@@ -17913,7 +17918,7 @@ body.ldm-on .note.note-cosmic {
             const player = key.startsWith('Arrow') ? 'p2' : 'p1';
             const remaining = Number(note.dataset.holdUntil) - performance.now();
             const complete = remaining <= 0;
-            recordPlayerHit(player, complete ? 'perfect' : 'good', complete ? 10000 : 500);
+            recordPlayerHit(player, complete ? 'perfect' : 'good', complete ? 10000 : 500,'hold');
             showFeedback(complete ? 'PERFECT' : 'GOOD');
             note.remove();
             _scheduleHUDUpdate();
@@ -17969,7 +17974,8 @@ body.ldm-on .note.note-cosmic {
             return 1 + Math.floor((combo || 0) / 10) * 0.5;
         }
 
-        function recordPlayerHit(player, judgment, points) {
+        function recordPlayerHit(player, judgment, points, kind) {
+            if(typeof Deck!=='undefined') points=Deck.score(player==='p2'?1:0,judgment,points,kind);
             const second = player === 'p2';
             const comboField = second ? 'combo2' : 'combo';
             game[second ? 'score2' : 'score1'] += points;
@@ -17981,8 +17987,9 @@ body.ldm-on .note.note-cosmic {
 
         function recordPlayerMiss(player, penalty, ghost = false) {
             const second = player === 'p2';
-            game[second ? 'miss2' : 'miss1'] += penalty;
-            game[second ? 'combo2' : 'combo'] = 0;
+            const guard=typeof Deck!=='undefined'&&Deck.miss(second?1:0,penalty,ghost);
+            if(guard!==true)game[second ? 'miss2' : 'miss1'] += penalty;
+            if(!guard)game[second ? 'combo2' : 'combo'] = 0;
             getPlayerStats(player)[ghost ? 'ghost' : 'noteMiss']++;
         }
 
@@ -18400,7 +18407,7 @@ body.ldm-on .note.note-cosmic {
     </script>
     <link rel="stylesheet" href="song-mode.css?v=6">
     <link rel="stylesheet" href="responsive-game.css?v=2">
-    <script src="song-mode.js?v=29"></script>
+    <script src="song-mode.js?v=30"></script>
     <script src="arcade-music.js?v=1"></script>
 </body>
 </html>

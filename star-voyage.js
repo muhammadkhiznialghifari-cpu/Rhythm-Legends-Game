@@ -1,5 +1,5 @@
 // Canvas scene for Harmonic Summon.
-function drawStarVoyage(canvas,{banner=false,lite=false,tone='#ffd884',duration=6000}={}){
+function drawStarVoyage(canvas,{banner=false,lite=false,tone='#ffd884',duration=10000}={}){
     const ctx=canvas.getContext('2d');
     if(!ctx)return ()=>{};
     const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -129,6 +129,24 @@ function drawStarVoyage(canvas,{banner=false,lite=false,tone='#ffd884',duration=
             ctx.globalAlpha=1-smooth((t-.82)/.12);
             glow(ctx,x,y,.13*m,ink,.84);glow(ctx,x,y,.045*m,'#ffffff',.94);
             disk(ctx,x,y,.013*m,'white');ctx.restore();
+        }
+        // A rotating constellation traces the rarity before the facets meet.
+        if(t>.48&&!banner){
+            const u=(t-.48)/.52, sides=tone==='#ffda7e'?5:tone==='#ce9aff'?4:3;
+            ctx.save();ctx.translate(cx,cy);ctx.rotate(u*2);
+            ctx.globalAlpha=Math.min(1,u*6)*.75;
+            ctx.strokeStyle=ink;ctx.lineWidth=1.3;
+            for(let ring=0;ring<(lite?1:3);ring++){
+                ctx.rotate(-u*3.2+ring);ctx.beginPath();
+                const radius=m*(.21+.055*ring+.52*(1-smooth(u*2))+smooth((u-.78)*5)*.37);
+                for(let i=0;i<=sides;i++){
+                    const a=tau*i/sides,x=Math.cos(a)*radius,y=Math.sin(a)*radius;
+                    ctx.lineTo(x,y);
+                    ctx.fillStyle=ink;ctx.fillRect(x-2,y-2,4,4);
+                }
+                ctx.stroke();
+            }
+            ctx.restore();
         }
         // Facets arrive on different trajectories and lock into the reward crystal.
         if(t>.69){

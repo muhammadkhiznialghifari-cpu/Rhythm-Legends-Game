@@ -88,6 +88,46 @@ async function run(){
  await ev("document.querySelector('[onclick*=pickDuration]').addEventListener('keydown',e=>e.stopPropagation());document.querySelector('[onclick*=pickDuration]').focus()");
  await escapeOnce();
  assert.ok(await ev("!!document.querySelector('.mode-entry')"));
+ if(process.env.RHYTHM_DECK_ONLY==='1'){
+   await create('DeckQA');
+   await ev("HR.write(HR.owner(),p=>{p.owned=Resonance.items.map(x=>x.id).slice(1)})");
+   await ev("HR.page('collection',true);HR.inspect('3-0-0')");
+   assert.ok(await ev("!document.querySelector('#hr-view [onclick*=equip]')"));
+   await ev("Deck.fav('3-0-0')");
+   await ev("Deck.pin('3-0-0');HR.inspect('5-0-0')");
+   assert.ok(await ev("document.querySelector('#hr-view .rd').innerText.includes('Aqua Beat')"));
+   await ev("HR.page('collection');Deck.hub();Deck.close();Deck.practice();Deck.trial(30);Deck.close();initMainMenu()");
+   await act("pickMode('classic')");
+   for(const a of ['pickDuration(2)','setDuration(30)',"startNow('ELITE')",'setClassicMissLimit(25)'])await act(a);
+   await click('.rd-slot');
+   for(const lang of ['ja','en','id']){
+     await send('Emulation.setDeviceMetricsOverride',{width:320,height:568,deviceScaleFactor:1,mobile:true});
+     assert.ok(await ev("currentLang='"+lang+"';Deck.edit();document.querySelector('.rd-dialog').scrollWidth<=document.querySelector('.rd-dialog').clientWidth+2"));
+   }
+   await send('Emulation.clearDeviceMetricsOverride');
+   await ev("Deck.edit()");
+   await ev("Deck.act('auto','0')");
+   await ev("Deck.act('clear')");
+   for(const id of ['5-0-0','5-2-0','5-3-0'])await ev("Deck.act('pick','"+id+"')");
+   await ev("window.prompt=()=> 'QA';Deck.act('save','1')");
+   await ev("Deck.act('clear')");await ev("Deck.act('use','1')");
+   await escapeOnce();await act('_runPendingConfirm()');
+   await wait("game.state==='INGAME' && game.deckCap1===33");
+   assert.equal(await ev("recordPlayerHit('p1','perfect',1000);game.score1"),1240);
+   await ev("endGame('finished')");
+   await wait("HR.read(HR.owner()).matches?.length===1");
+   await ev("Deck.board();Deck.close();game.mode='multi';game.maxMiss=10;Deck.edit(0)");
+   await ev("Deck.act('pick','5-2-0')");await ev("Deck.close();Deck.edit(1)");await ev("Deck.act('pick','5-2-1')");
+   assert.deepEqual(await ev("Deck.close();Deck.start();[game.deckCap1,game.deckCap2,Deck.miss(1,1,false),Deck.miss(0,1,false)]"),[17,10,true,false]);
+   await ev("game.mode='rank';Deck.edit();Deck.act('use','1')");
+   assert.equal(await ev("HR.read(HR.owner()).decks.rank0.length"),1);
+   await ev("Deck.close();Deck.hub();window.oldURL=URL.createObjectURL;URL.createObjectURL=b=>{window.blob=b;return '#'};HTMLAnchorElement.prototype.click=()=>{};Deck.backup();URL.createObjectURL=oldURL");
+   assert.equal(await ev("blob.text().then(s=>!s.includes('qa123')&&Deck.checkProfile(JSON.parse(s).p))"),true);
+   await ev("window.confirm=()=>true;window.createEl=document.createElement.bind(document);document.createElement=t=>{const el=createEl(t);if(t==='input')el.click=()=>{const dt=new DataTransfer();dt.items.add(new File([blob],'backup.json'));el.files=dt.files;el.onchange()};return el};localStorage.setItem('harmonic_'+getMiniGameOwner(),JSON.stringify(Resonance.fresh()));Deck.restore()");
+   await delay(2000);
+   await wait("typeof HR!=='undefined' && HR.read(HR.owner()).owned.length===59");
+   assert.deepEqual(errors,[]);console.log('Deck integration and backup restore passed');return;
+ }
  if(process.env.RHYTHM_RESONANCE_ONLY==='1'){
    await ev('showGachaChoices()');
    assert.ok(await ev("!document.querySelector('[onclick*=showGachaGame]')"));
@@ -99,10 +139,10 @@ async function run(){
    await ev("Promise.all([HR.welcome(),HR.welcome()])");
    assert.equal(await ev('qaWallet().crystals'),10);
    await ev("localStorage.setItem('harmonic_'+getMiniGameOwner(),JSON.stringify({...Resonance.fresh(),crystals:7,dust:43,five:23,owned:['5-0-0']}));Promise.all([HR.welcome(),HR.welcome()])");
-   assert.deepEqual(await ev('[qaWallet().crystals,qaWallet().dust,qaWallet().five,qaWallet().owned]'),[17,43,23,['5-0-0']]);
+   assert.deepEqual(await ev('[qaWallet().crystals,qaWallet().dust,qaWallet().five,qaWallet().owned]'),[17,48,23,['5-0-0']]);
    console.log('New and legacy account bonus, concurrent claim and retained balances passed');
    await ev(`window.qaKey='harmonic_'+getMiniGameOwner();window.qaRead=()=>JSON.parse(localStorage.getItem(qaKey));
-     localStorage.setItem(qaKey,JSON.stringify({...Resonance.fresh(),welcome10:true,dust:1696,four:8,five:78}));
+     localStorage.setItem(qaKey,JSON.stringify({...Resonance.fresh(),welcome10:true,day:qaRead().day,dust:1696,four:8,five:78}));
      initMainMenu();showGachaChoices();showRhythmItemGacha()`);
    await ev("HR.page('shop');HR.amount('max')");
    assert.equal(await ev("document.querySelector('#hr-qty').value"),'11');
@@ -112,13 +152,13 @@ async function run(){
    assert.deepEqual(await ev('[qaRead().pulls,qaRead().crystals]'),[10,1]);
    await click('.hr-stage'); // A stray tap must not cut the intro short.
    await wait("document.querySelector('dialog[open] .hr-card')");
-   assert.ok(await ev("performance.now()-qaIntroStart>=5990"));
+   assert.ok(await ev("performance.now()-qaIntroStart>=9990"));
    console.log("10x intro (ms)",await ev('performance.now()-qaIntroStart'));
    await escapeOnce();
    assert.equal(await ev("document.querySelectorAll('#hr-view .hr-item').length"),10);
    await ev("window.qaLdm=_ldmActive;_ldmActive=false;qaIntroStart=performance.now();HR.action('pull',1)");
    await wait("document.querySelector('dialog[open] .hr-card')");
-   assert.ok(await ev("performance.now()-qaIntroStart>=5990"));
+   assert.ok(await ev("performance.now()-qaIntroStart>=9990"));
    console.log("1x intro (ms)",await ev('performance.now()-qaIntroStart'));
    await ev("_ldmActive=qaLdm");
    await wait("!document.querySelector('dialog[open]')");
@@ -151,8 +191,8 @@ async function run(){
    await ev("recordPlayerHit('p1','perfect',1000);game.clockStart-=180000");
    await wait("game.isPaused&&document.querySelector('[onclick*=secure]')");
    await act('HR.secure()');
-   await wait("game.state==='ENDSCREEN'&&document.querySelector('#hr-earned').textContent.includes('55')");
-   assert.equal(await ev('qaRead().dust'),dust+55);
+   await wait("game.state==='ENDSCREEN'&&document.querySelector('#hr-earned').textContent.includes('65')");
+   assert.equal(await ev('qaRead().dust'),dust+55+10);
    assert.deepEqual(errors,[]);
    console.log('Harmonic Resonance shop, pulls, animation, skip, achievement, equip, checkpoint, layouts and languages passed');
    return;

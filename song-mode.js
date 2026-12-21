@@ -251,7 +251,7 @@ function chooseSongDifficulty(level) {
     const ja = currentLang === 'ja', id = currentLang === 'id';
     showMenu(`<h1>♫ Isolation · ${songDifficultyLabel(level)}</h1><p>${ja?'ミス上限を選択':id?'PILIH BATAS MISS':'CHOOSE MISS LIMIT'}</p>
         <p>${ja?'ミスが上限に達するとラウンド終了。レーン配置は毎回変わります。':id?'Ronde selesai saat batas miss tercapai. Jalur note diacak setiap main.':'The round ends at the miss limit. Note lanes shuffle each round.'}</p>
-        ${SONG_MISS_LIMITS.map(n=>`<button class="btn btn-blue" onclick="chooseSongMissLimit(${n})">${ja?`${n}ミス`:`${n} MISS`}</button>`).join('')}`);
+        ${Deck.panels()}${SONG_MISS_LIMITS.map(n=>`<button class="btn btn-blue" onclick="chooseSongMissLimit(${n})">${ja?`${n}ミス`:`${n} MISS`}</button>`).join('')}`);
 }
 function stopSongPlayback() {
     ++songResumeId;songResuming=false;
@@ -307,7 +307,7 @@ function startSongPlayback() {
             }
             const scrollNow=songScrollAt(now-songLead-songDelay);
             const missLabel = currentLang === 'ja' ? 'ミス' : 'MISS';
-            const status = now<songLead?`♫ ISOLATION · ${Math.ceil(songLead-now)}`:`♫ ISOLATION · ${stage} · ${formatClock(Math.floor(position))} / 3:19 · ${missLabel} ${game.miss1}/${game.maxMiss}`;
+            const status = now<songLead?`♫ ISOLATION · ${Math.ceil(songLead-now)}`:`♫ ISOLATION · ${stage} · ${formatClock(Math.floor(position))} / 3:19 · ${missLabel} ${game.miss1}/${game.deckCap1??game.maxMiss}`;
             if (status !== badgeText) badge.textContent = badgeText = status;
             game.timeLeft = Math.max(0, Math.ceil(songLead + songBuffer.duration - now));
             game.elapsedTime = Math.floor(now);
@@ -332,7 +332,7 @@ function startSongPlayback() {
             }
             songActive = songActive.filter(entry => {
                 if (!entry.node.isConnected) return false;
-                if (game.miss1 >= game.maxMiss) return true;
+                if (game.miss1 >= (game.deckCap1??game.maxMiss)) return true;
                 const delta = entry.time - now;
                 entry.node.laneTop = target - (entry.scroll-scrollNow) * (target + 50);
                 if (entry.tailScroll != null) {
@@ -410,7 +410,7 @@ function hitSongNote(key, inputDelay = 0) {
         }
         const perfect = delta <= 0.060000001;
         const rarity = SONG_RARITIES[closest.rarity];
-        recordPlayerHit('p1', perfect ? 'perfect' : 'good', perfect ? (rarity?.points ?? 1000) : 500);
+        recordPlayerHit('p1', perfect ? 'perfect' : 'good', perfect ? (rarity?.points ?? 1000) : 500,closest.rarity);
         const lane=closest.node.parentElement;
         lane.classList.add('hit-flash');setTimeout(()=>lane.classList.remove('hit-flash'),100);
         showFeedback(perfect ? (rarity?.feedback ?? 'PERFECT') : 'GOOD', 'songHit');
@@ -428,7 +428,7 @@ function finishSongHold(key) {
     if (!hold) return;
     const delta = songTime() - (hold.endTime + songLead + songDelay);
     const complete = delta >= 0;
-    recordPlayerHit('p1', complete ? 'perfect' : 'good', complete ? 10000 : 500);
+    recordPlayerHit('p1', complete ? 'perfect' : 'good', complete ? 10000 : 500,'hold');
     showFeedback(complete ? 'PERFECT' : 'GOOD', 'songHit');
     hold.node.remove();
     _scheduleHUDUpdate();

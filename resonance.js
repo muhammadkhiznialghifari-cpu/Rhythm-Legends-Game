@@ -149,11 +149,11 @@ const Resonance = (() => {
         p.rounds.length=Math.min(32,p.rounds.length);
         const s=p.stats, inc=(k,n=1)=>s[k]=(s[k]||0)+n;
         inc('wins'); inc(r.mode); inc('perfect',r.perfect);
-        s.combo=Math.max(s.combo||0,r.combo);
+        if(!r.assisted)s.combo=Math.max(s.combo||0,r.combo);
         s.tier=Math.max(s.tier||0,r.tier);
         if(r.mode==='song'){
             inc(r.diff);
-            if(r.diff==='INSANE'&&r.limit===25) inc('tight');
+            if(r.diff==='INSANE'&&r.limit===25&&!r.assisted) inc('tight');
             if(!r.miss){inc('clean');if(!r.good) inc('flawless')}
         }
         if(r.mode==='overclock') inc(r.duration===300?'short':'long');
