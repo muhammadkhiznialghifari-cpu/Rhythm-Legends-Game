@@ -93,8 +93,16 @@ async function run(){
    assert.ok(await ev("!document.querySelector('[onclick*=showGachaGame]')"));
    await ev('closeAccountModal()');
    await create('HarmonyQA');
+   await ev("window.qaWallet=()=>JSON.parse(localStorage.getItem('harmonic_'+getMiniGameOwner()))");
+   await wait("qaWallet()?.welcome10===true");
+   assert.equal(await ev('qaWallet().crystals'),10);
+   await ev("Promise.all([HR.welcome(),HR.welcome()])");
+   assert.equal(await ev('qaWallet().crystals'),10);
+   await ev("localStorage.setItem('harmonic_'+getMiniGameOwner(),JSON.stringify({...Resonance.fresh(),crystals:7,dust:43,five:23,owned:['5-0-0']}));Promise.all([HR.welcome(),HR.welcome()])");
+   assert.deepEqual(await ev('[qaWallet().crystals,qaWallet().dust,qaWallet().five,qaWallet().owned]'),[17,43,23,['5-0-0']]);
+   console.log('New and legacy account bonus, concurrent claim and retained balances passed');
    await ev(`window.qaKey='harmonic_'+getMiniGameOwner();window.qaRead=()=>JSON.parse(localStorage.getItem(qaKey));
-     localStorage.setItem(qaKey,JSON.stringify({...Resonance.fresh(),dust:1696,four:8,five:78}));
+     localStorage.setItem(qaKey,JSON.stringify({...Resonance.fresh(),welcome10:true,dust:1696,four:8,five:78}));
      initMainMenu();showGachaChoices();showRhythmItemGacha()`);
    await ev("HR.page('shop');HR.amount('max')");
    assert.equal(await ev("document.querySelector('#hr-qty').value"),'11');
@@ -340,7 +348,7 @@ async function run(){
  await send('Page.reload',{ignoreCache:true});await wait("typeof game==='object' && !!document.querySelector('.mode-entry')");
  assert.equal(await ev("_ldmActive && document.getElementById('ldm-status-text').innerText==='NYALA'"),true);
  await click('#wp-startbtn');await ev('document.querySelector("[onclick=\\"closeLDMWelcomePopup()\\"]")?.click()');
- await create('AlphaQA');await create('BetaQA');await click('#account-indicator');await click('[data-username="BetaQA"]');await click('#acc-edit-btn');await field('acc-edit-new-user','BetaRenamed');await field('acc-edit-user-pass','qa123');await click('#acc-edit-user-btn');await wait("_getCurrentUser()==='BetaRenamed'");await click('#acc-delete-btn');await field('acc-delete-pass','qa123');await click('#acc-delete-confirm-btn');assert.equal(await ev("_getCurrentUser()===null && !!_getAccounts().AlphaQA && !_getAccounts().BetaRenamed"),true);
+ await create('AlphaQA');await create('BetaQA');assert.equal(await ev("JSON.parse(localStorage.getItem('harmonic_'+getMiniGameOwner())).crystals"),10);await click('#account-indicator');await click('[data-username="BetaQA"]');await click('#acc-edit-btn');await field('acc-edit-new-user','BetaRenamed');await field('acc-edit-user-pass','qa123');await click('#acc-edit-user-btn');await wait("_getCurrentUser()==='BetaRenamed'");await click('#acc-delete-btn');await field('acc-delete-pass','qa123');await click('#acc-delete-confirm-btn');assert.equal(await ev("_getCurrentUser()===null && !!_getAccounts().AlphaQA && !_getAccounts().BetaRenamed"),true);
  await click('#account-indicator');await click('[data-username="AlphaQA"]');await field('acc-login-pass','qa123');await click('#acc-login-btn');await click('#account-indicator');await click('[data-username="AlphaQA"]');await click('#acc-logout-btn');assert.equal(await ev('_getCurrentUser()'),null);
  console.log('Account creation, switch, rename, delete and logout passed in temporary Edge profile');
  await act('showSpamMode()');await ev("document.dispatchEvent(new KeyboardEvent('keydown',{code:'Space'}))");

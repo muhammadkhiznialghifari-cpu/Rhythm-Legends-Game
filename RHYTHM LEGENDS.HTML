@@ -9137,7 +9137,7 @@ body.ldm-on .note.note-cosmic {
     <link rel="stylesheet" href="resonance.css?v=3">
     <script src="resonance.js?v=1"></script>
     <script src="star-voyage.js?v=1"></script>
-    <script src="resonance-ui.js?v=3"></script>
+    <script src="resonance-ui.js?v=4"></script>
     <script>
         // --- FIREBASE CONFIG & ONLINE LEADERBOARD ---
         // Firebase Realtime Database for cross-device leaderboard
@@ -14728,6 +14728,7 @@ body.ldm-on .note.note-cosmic {
             initMainMenu();
             checkAndShowTutorial();
             showToast(t.accLoginSuccess + username, '#00ff88');
+            if(typeof HR!=='undefined') HR.welcome();
         }
 
         function doLogout() {
@@ -18343,6 +18344,7 @@ body.ldm-on .note.note-cosmic {
                 const accs = _getAccounts();
                 if (accs[savedUser]) {
                     loadAccountData(savedUser);
+                    HR.welcome();
                 } else {
                     // Account was deleted — clear session and reset
                     _setCurrentUser(null);

@@ -27,6 +27,24 @@ const HR = (()=>{
         };
         return navigator.locks ? navigator.locks.request(key(u),run) : Promise.resolve().then(run);
     }
+    async function welcome(){
+        const u=owner();
+        if(!u)return;
+        try{
+            if(read(u).welcome10)return;
+            const {result}=await write(u,p=>{
+                // Recheck under the same account lock as spending and exchanging.
+                if(p.welcome10)return false;
+                p.crystals+=10;
+                p.welcome10=true;
+                return true;
+            });
+            if(result && owner()===u){
+                showToast(tr('Bonus','Bonus','ボーナス')+' +10 Harmonic Crystal');
+                if(activeUser===u && document.querySelector('.hr[data-hr-page="summon"]'))page('summon');
+            }
+        }catch{if(owner()===u)showToast(errorMsg())}
+    }
     function gate(){
         if(owner())return true;
         openAccountModal();return false;
@@ -415,6 +433,7 @@ const HR = (()=>{
         return `<div class="hr-manual">`+
         row(tr('Akun & penyimpanan','Account & saves','アカウントと保存'),lines(
             tr('Masuk untuk membuka semua fitur gacha, toko, koleksi dan pencapaian. Overclock bisa dimainkan sebagai tamu. Masuk sebelum mulai untuk mendapat hadiah.','Sign in for all gacha features, shop, collection and achievements. Guests can play Overclock. Sign in before starting to earn rewards.','ガチャ、ショップ、コレクション、実績にはログインが必要です。オーバークロックはゲストもプレイ可能。報酬を得るには開始前にログインしてください。'),
+            tr('Bonus sekali per akun, termasuk akun lama. Masuk untuk menerima 10 Harmonic Crystal gratis untuk 10 putaran.','New and existing accounts get 10 free Harmonic Crystals for 10 pulls on sign-in, once per account.','新規・既存アカウントともに、ログイン時に1回限り、ガチャ10回分のHarmonic Crystalを10個プレゼント。'),
             tr('Progres hanya tersimpan di browser ini. Menghapus data browser bisa menghilangkan akun dan item.','Progress is local to this browser. Clearing browser data can erase accounts and items.','データはこのブラウザにのみ保存されます。ブラウザのデータを削除するとアカウントやアイテムも失われます。')))+
         row('Resonance Dust · '+tr('Hadiah menang','Win rewards','勝利報酬'),lines(
             tr('Selesaikan ronde dengan skor positif. Kalah, keluar, ulang, Klasik, multipemain dan mini game memberi 0 Dust.','Finish with a positive score. Losses, exits, restarts, Classic, multiplayer and mini games award 0 Dust.','スコアを獲得してクリアすると報酬を獲得。敗北、退出、再開し直し、クラシック、対戦、ミニゲームは0 Dustです。'),
@@ -436,6 +455,6 @@ const HR = (()=>{
             tr('Pilih item untuk pratinjau, gunakan atau lepas. Satu kosmetik per kategori, tanpa bonus skor. Hadiah Klasik tetap terpisah.','Preview, equip or remove one cosmetic per category. Cosmetics never change scores. Classic rewards are separate.','種類ごとに1つ試着、装備、解除できます。スコアは変わりません。クラシック報酬は別枠です。'),
             tr('60 pencapaian. Klaim satu kali per akun atau pilih Klaim semua. Statistik permainan dihitung dari kemenangan setelah pembaruan.','60 achievements. Claim once per account or use Claim all. Gameplay stats track wins since this update.','実績は60個。アカウントごとに1回受取可能。一括受取もできます。更新後の勝利から集計します。')))+`</div>`;
     }
-    return {label,gate,owner,begin,finish,check,checkpointUI,secure,continued(){if(round)round.pending=0},
+    return {label,gate,welcome,owner,begin,finish,check,checkpointUI,secure,continued(){if(round)round.pending=0},
         styleProfile,launch,page,choose,inspect,action,amount,confirmSwap,rules,stop};
 })();
