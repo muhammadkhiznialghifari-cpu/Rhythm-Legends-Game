@@ -1,3 +1,5 @@
+> Arsip rancangan awal. Aturan yang sudah diterapkan ada di [Harmonic Resonance](HARMONIC_RESONANCE.md).
+
 # Rancangan Gacha Item Ritme
 
 **Status usulan.** Menu ketiga sudah ada. Tiket, undian, dan hadiah di bawah belum aktif.

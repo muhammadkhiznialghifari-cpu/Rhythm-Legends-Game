@@ -2,7 +2,7 @@
 let songBuffer, songAudio, songSource, songGain, songFrame, songStart = 0, songOffset = 0;
 let songChart = [], songIndex = 0, songActive = [], songPreparing = false;
 const songLead = 2;
-const SONG_MISS_LIMITS = [25, 40, 65];
+const SONG_MISS_LIMITS = typeof Resonance==='undefined' ? [25,40,70,130] : Resonance.limits;
 const ISOLATION_NOTE_COUNT = 1150;
 const ISOLATION_ELITE_COUNT = 850;
 const ISOLATION_DIFFICULTIES = { ELITE: ISOLATION_ELITE_COUNT, INSANE: ISOLATION_NOTE_COUNT };
@@ -52,9 +52,9 @@ function songTime() { return songSource ? songOffset + songAudio.currentTime - s
 const SONG_HIT_WINDOW = 0.140000001;
 const songLaneColors = {A:'#53e5ff',D:'#bb91ff',J:'#ff80b5',L:'#ffd76b'};
 function renderSongRules() {
-    const [first, second, third] = SONG_MISS_LIMITS;
+    const [first, second, third, fourth] = SONG_MISS_LIMITS;
     const rows = currentLang === 'id' ? [
-        `Isolation punya dua tingkat kesulitan. Elite berisi ${ISOLATION_ELITE_COUNT} note dan Insane berisi ${ISOLATION_NOTE_COUNT} note. Pilih batas miss ${first}, ${second}, atau ${third}. Ronde berakhir saat batas tercapai atau lagu selesai.`,
+        `Isolation punya dua tingkat kesulitan. Elite berisi ${ISOLATION_ELITE_COUNT} note dan Insane berisi ${ISOLATION_NOTE_COUNT} note. Pilih batas miss ${first}, ${second}, ${third}, atau ${fourth}. Ronde berakhir saat batas tercapai atau lagu selesai.`,
         'Perfect: biasa 1.000, Golden 3.000, Diamond 5.000, Cosmic 20.000, Ultra Rare 50.000 poin. Good memberi 500. Note spesial yang terlewat menambah 2, 3, 5, atau 10 miss sesuai urutan.',
         `Tekan ${keybinds[4].join('/')} di keyboard, atau sentuh jalur di layar. Note ◆ pada beberapa jalur harus ditekan bersamaan.`,
         'Note panjang ▰ berlangsung 0,3 detik. Ada jeda sebelum ketukan berikutnya. Tahan sampai ujung untuk Perfect 10.000 poin. Lepas lebih awal mendapat Good 500 poin. Note yang terlewat atau hold terputus saat jeda menambah 4 miss. Tombol bisa diatur di Atur Tombol.',
@@ -63,7 +63,7 @@ function renderSongRules() {
         'Jeda lewat tombol ⏸ atau ESC. Pindah tab, pindah jendela, atau audio terhenti juga menjeda permainan. Lanjutkan memulai hitung mundur 3 detik dengan arena tetap terlihat. ESC atau Tetap Jeda membatalkannya. Restart mempertahankan batas miss.',
         'Untuk memberi catatan beat, gunakan waktu lagu pada indikator ISOLATION setelah hitungan mundur.'
     ] : currentLang === 'ja' ? [
-        `Isolation の難易度はエリート（${ISOLATION_ELITE_COUNT}ノート）とインセイン（${ISOLATION_NOTE_COUNT}ノート）。ミス上限は25・40・65から選択。上限到達または曲の終了でラウンド終了。`,
+        `Isolation の難易度はエリート（${ISOLATION_ELITE_COUNT}ノート）とインセイン（${ISOLATION_NOTE_COUNT}ノート）。ミス上限は${SONG_MISS_LIMITS.join('・')}から選択。上限到達または曲の終了でラウンド終了。`,
         'パーフェクトは通常1,000点、ゴールデン3,000点、ダイヤモンド5,000点、コズミック20,000点、ウルトラレア50,000点。グッドは500点。特殊ノートの見逃しは順にミス+2、+3、+5、+10。',
         `${keybinds[4].join('/')} キー、または画面のレーンをタッチ。複数レーンの ◆ は同時押し。`,
         '長押しノート ▰ は0.3秒間です。終点から次の入力まで少し間があります。終点まで押すとパーフェクト10,000点、早く離すとグッド500点。見逃しや長押し中の一時停止はミス+4。キー設定で操作キーを変更できます。',
@@ -72,7 +72,7 @@ function renderSongRules() {
         '⏸ または ESC で一時停止。別タブへの移動や音声の停止でも一時停止。再開を押すとレーンが見える状態で3秒カウントします。ESCまたは一時停止に戻るで取り消せます。リスタート時もミス上限は維持。',
         'タイミングの報告にはカウントダウン後の ISOLATION 曲時間を使用。'
     ] : [
-        `Isolation has two difficulties. Elite has ${ISOLATION_ELITE_COUNT} notes and Insane has ${ISOLATION_NOTE_COUNT} notes. Choose a miss limit of ${first}, ${second}, or ${third}. The round ends at the limit or when the song finishes.`,
+        `Isolation has two difficulties. Elite has ${ISOLATION_ELITE_COUNT} notes and Insane has ${ISOLATION_NOTE_COUNT} notes. Choose a miss limit of ${first}, ${second}, ${third}, or ${fourth}. The round ends at the limit or when the song finishes.`,
         'Perfect awards 1,000 for a regular note, 3,000 for Golden, 5,000 for Diamond, 20,000 for Cosmic and 50,000 for Ultra Rare. Good awards 500. Missing a special note adds 2, 3, 5 or 10 misses respectively.',
         `Use ${keybinds[4].join('/')} or touch the screen lanes. ◆ notes on multiple lanes must be hit together.`,
         'Each ▰ hold lasts 0.3 seconds, with a short break before the next hit. Hold to the tail for Perfect and 10,000 points. Release early for Good and 500 points. Missing one or pausing mid-hold adds 4 misses. Change keys in Key Settings.',

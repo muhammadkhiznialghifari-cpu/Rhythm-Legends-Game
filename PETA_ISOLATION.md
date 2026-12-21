@@ -1,6 +1,6 @@
 # Peta Isolation
 
-Pilih Isolation → Elite atau Insane → batas miss 25, 40, atau 65. Waktu dihitung dari awal audio Opus. Setiap pasangan dihitung sebagai dua note dan satu kali tekan bersamaan.
+Pilih Isolation → Elite atau Insane → batas miss 25, 40, 70, atau 130. Waktu dihitung dari awal audio Opus. Setiap pasangan dihitung sebagai dua note dan satu kali tekan bersamaan.
 
 | Tingkat | Tunggal | Pasangan | Hold | Total note | Puncak 1 detik | Puncak 5 detik |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: |

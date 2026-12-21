@@ -155,7 +155,7 @@ test(`Every ${difficulty} event can score Perfect through a full simulated song`
             appendChild(n){n.parentElement=this;n.isConnected=true},setAttribute(){},remove(){this.isConnected=false}}}
         globalThis.document={body:element(),getElementById(id){if(!elements.has(id))elements.set(id,element());return elements.get(id)},
             createElement:element,querySelector:()=>({offsetTop:600,offsetHeight:18})};
-        globalThis.game={mode:'song',difficulty:'${difficulty}',state:'INGAME',sessionId:1,isPaused:false,maxMiss:65,miss1:0};
+        globalThis.game={mode:'song',difficulty:'${difficulty}',state:'INGAME',sessionId:1,isPaused:false,maxMiss:70,miss1:0};
         globalThis.currentLang='id';
         globalThis.requestAnimationFrame=fn=>{nextFrame=fn;return 1};
         globalThis.cancelAnimationFrame=()=>{};

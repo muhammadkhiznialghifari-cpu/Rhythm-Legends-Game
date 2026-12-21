@@ -19,7 +19,7 @@ Sumber MP3 lokal bernama `Isolation - Copy.mp3` tidak disertakan di repository. 
 
 ## Perilaku aktif
 
-- Pilih Isolation → Elite atau Insane → batas miss **25, 40, atau 65** → main.
+- Pilih Isolation → Elite atau Insane → batas miss **25, 40, 70, atau 130** → main.
 - Elite berisi 850 note (150 pasangan, 75 hold, 475 tunggal). Insane berisi 1.150 note (225 pasangan, 100 hold, 600 tunggal). Penutup kosong mulai **03:17**.
 - Waktu hit tetap. Jalur diacak setiap mulai, restart, dan replay. Chart memakai hold 300 ms dan jeda minimal 150 ms dari ujung hold sampai input berikutnya. Lihat PETA_ISOLATION.md untuk format dan distribusi.
 - `ISOLATION_SEGMENTS` memuat batas bagian lagu. `SONG_TRAVEL` memberi waktu perjalanan ekuivalen lambat **2,4 detik**, sedang **1,8 detik**, cepat **1,2 detik**. `songScrollAt()` menjaga posisi note tetap kontinu saat kecepatan berubah. Musik tidak dipercepat.

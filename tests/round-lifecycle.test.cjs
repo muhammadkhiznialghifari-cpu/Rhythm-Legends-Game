@@ -92,7 +92,7 @@ function fixture() {
     const noop = () => {};
     const c = {
         document, console, Math: Object.assign(Object.create(Math), { random: () => 0.5 }),
-        SONG_MISS_LIMITS: [25, 40, 65],
+        Resonance: {seconds:90}, SONG_MISS_LIMITS: [25, 40, 70, 130],
         window: { innerHeight: 900 }, performance: { now: () => c.now || 0 },
         requestAnimationFrame(fn) { frames.set(++nextId, fn); return nextId; },
         cancelAnimationFrame(id) { frames.delete(id); },
@@ -219,7 +219,7 @@ test('Replay rechecks new rank difficulty after promotion', () => {
 test('Valid ranked replay recalculates miss cap', () => {
     const { c } = fixture(); Object.assign(c.game, { mode: 'rank', difficulty: 'EXPERT', completedDiffs: ['DEBUT','ELITE','EXPERT'] });
     c.endGame('finished'); c._lastGameConfig.maxMiss = 999999; c.playAgain();
-    assert.equal(c.game.maxMiss, 40); assert.equal(c.game.state, 'LOADING');
+    assert.equal(c.game.maxMiss, 60); assert.equal(c.game.duration,90); assert.equal(c.game.state, 'LOADING');
     c.loadingDone(); assert.equal(c.started, 1);
 });
 test('Locked modes are checked at start, including legacy difficulty names', () => {

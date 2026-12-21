@@ -9134,6 +9134,9 @@ body.ldm-on .note.note-cosmic {
         <div class="target-line"></div>
     </div>
 
+    <link rel="stylesheet" href="resonance.css?v=1">
+    <script src="resonance.js?v=1"></script>
+    <script src="resonance-ui.js?v=1"></script>
     <script>
         // --- FIREBASE CONFIG & ONLINE LEADERBOARD ---
         // Firebase Realtime Database for cross-device leaderboard
@@ -9313,7 +9316,7 @@ body.ldm-on .note.note-cosmic {
                 tempoStable: "Tempo stabil",
                 phase: "FASE",
                 classicSub: "Flow standar dengan durasi, difficulty, dan batas miss pilihan.",
-                rankedSub: "Hanya EXPERT/INSANE/IMPOSSIBLE. Poin bintang naik sesuai difficulty & jumlah key.",
+                rankedSub: "90 detik. Pilihan kesulitan mengikuti peringkat.",
                 survivalSub: "Tanpa batas waktu. Tempo naik otomatis makin lama makin liar.",
                 overclockSub: "4 tombol wajib. Match 5 atau 10 menit dengan efek makin panas.",
                 multiSub: "Duel dua pemain dalam arena cyber split-screen.",
@@ -9486,7 +9489,7 @@ body.ldm-on .note.note-cosmic {
                 tempoStable: "Tempo stable",
                 phase: "PHASE",
                 classicSub: "Standard flow with manual duration, difficulty, and miss limit.",
-                rankedSub: "EXPERT/INSANE/IMPOSSIBLE only. Star points scale with difficulty & key count.",
+                rankedSub: "90 seconds. Difficulty options depend on your rank.",
                 survivalSub: "No time cap. Tempo auto-scales the longer you stay alive.",
                 overclockSub: "Fixed 4 keys. 5 or 10 minute runs with rising pressure.",
                 multiSub: "Two-player duel inside a split cyber arena.",
@@ -9663,7 +9666,7 @@ body.ldm-on .note.note-cosmic {
                 tempoStable: "テンポ安定",
                 phase: "フェーズ",
                 classicSub: "時間・難易度・ミス上限を自由に設定。",
-                rankedSub: "EXPERT/INSANE/IMPOSSIBLEのみ。スターポイントで昇格。",
+                rankedSub: "90秒。ランクに応じて難易度を選択。",
                 survivalSub: "時間制限なし。生き残るほどテンポが上がる。",
                 overclockSub: "4キー固定。5分か10分、どんどん加速。",
                 multiSub: "サイバーアリーナでの2人対戦。",
@@ -11468,7 +11471,7 @@ body.ldm-on .note.note-cosmic {
 
             // Scale speed over the match duration (0→1)
             const elapsed = game.rankedElapsedTime || 0;
-            const total = Math.max(1, game.duration || 60);
+            const total = Math.max(1, game.duration || Resonance.seconds);
             const progress = Math.min(1, elapsed / total);
             // MYTHIC: moderate scaling, IMMORTAL: aggressive scaling
             const scaleFactor = rankIdx >= RANKS.indexOf('IMMORTAL') ? 1.8 : 1.2;
@@ -12280,8 +12283,8 @@ body.ldm-on .note.note-cosmic {
 
         function startRankedMatch(lanes) {
             game.lanes = lanes;
-            game.duration = 60; // ranked always 60s
-            game.timeLeft = 60;
+            game.duration = Resonance.seconds;
+            game.timeLeft = game.duration;
             game.isEndless = false;
             game.dynamicDifficulty = false;
             game.maxMiss = -1; // let calculateMaxMiss() decide
@@ -12427,7 +12430,7 @@ body.ldm-on .note.note-cosmic {
                     <div class="match-confirm-value" style="color:var(--perfect-gold);">${t.noLimit}</div>
                 </div>`;
             } else {
-                const durLabel = game.duration >= 60 ? `${game.duration/60}${currentLang === 'id' ? ' mnt' : ' min'}` : `${game.duration}${currentLang === 'id' ? ' dtk' : ' sec'}`;
+                const durLabel = formatClock(game.duration);
                 cards += `<div class="match-confirm-card" style="border-color:rgba(241,196,15,0.25);">
                     <span class="match-confirm-icon">⏱️</span>
                     <div class="match-confirm-label">${t.duration}</div>
@@ -12801,6 +12804,7 @@ body.ldm-on .note.note-cosmic {
             game.miss1 = 0;
             game.miss2 = 0;
             resetRoundStats();
+            if(typeof HR!=='undefined') HR.begin();
             game.elapsedTime = 0;
             game.rankedElapsedTime = 0;
             // Only recalculate maxMiss if not explicitly set by caller (sentinel = -1)
@@ -14481,7 +14485,7 @@ body.ldm-on .note.note-cosmic {
             const changes = {};
             const owner = getMiniGameOwner(username);
             const nextOwner = newName === null ? null : getMiniGameOwner(newName);
-            ['gacha_*_spent', 'gacha_*_won', 'gacha_*_hoki', 'gacha_*_rungkad', 'spam_*_score'].forEach(function(pattern) {
+            ['harmonic_*', 'gacha_*_spent', 'gacha_*_won', 'gacha_*_hoki', 'gacha_*_rungkad', 'spam_*_score'].forEach(function(pattern) {
                 const oldKey = pattern.replace('*', owner);
                 const value = localStorage.getItem(oldKey);
                 if (value !== null && nextOwner !== null) changes[pattern.replace('*', nextOwner)] = value;
@@ -15017,7 +15021,7 @@ body.ldm-on .note.note-cosmic {
         }
 
         // Simple toast notification
-        function showToast(msg, color) {
+        function showToast(msg, color = '#6effe5') {
             let toast = document.getElementById('_toast');
             if (!toast) {
                 toast = document.createElement('div');
@@ -15236,6 +15240,7 @@ body.ldm-on .note.note-cosmic {
         }
 
         function initMainMenu() {
+            HR.styleProfile();
             const eliteAccess = hasEliteModeAccess();
             game.menuStack = [];
             game.state = 'MENU';
@@ -15333,7 +15338,7 @@ body.ldm-on .note.note-cosmic {
                     ${renderModeButton(t.overclock,   t.overclockSub, 'btn-red',    "pickMode('overclock')",  'RUSH')}
                     ${renderModeButton(t.multi,       t.multiSub,     'btn-blue',   "pickMode('multi')",      'PVP')}
                     ${renderModeButton(t.rules,       t.rulesTitle,   'btn-gold',   "showRules()",            'INFO')}
-                    ${renderModeButton(currentLang === 'id' ? 'SIMULASI GACHA' : currentLang === 'ja' ? 'ガチャゲーム' : 'GACHA GAMES', currentLang === 'id' ? 'Simulasi Klasik dan Koleksi Ritme' : currentLang === 'ja' ? '従来版とリズムコレクション' : 'Classic Simulation and Rhythm Collection', 'btn-purple', "showGachaChoices()", 'BOARD')}
+                    ${renderModeButton(currentLang === 'id' ? 'SIMULASI GACHA' : currentLang === 'ja' ? 'ガチャゲーム' : 'GACHA GAMES', currentLang === 'id' ? 'Simulasi, item ritme dan koleksi' : currentLang === 'ja' ? 'シミュレーション・ガチャ・コレクション' : 'Simulation, item pulls and collection', 'btn-purple', "showGachaChoices()", 'BOARD', !HR.owner(), currentLang==='ja'?'ログインが必要です':currentLang==='id'?'Masuk atau buat akun':'Sign in or create an account')}
                     ${renderModeButton(currentLang === 'id' ? 'MODE KLIK CEPAT' : currentLang === 'ja' ? 'スパムモード' : 'SPAM MODE', currentLang === 'id' ? 'Ketuk koin untuk skor' : currentLang === 'ja' ? 'ビットコインをクリック' : 'Click Bitcoin!', 'btn-gold', "showSpamMode()",        'ARCADE')}
                 </div>
 
@@ -15341,6 +15346,7 @@ body.ldm-on .note.note-cosmic {
                     <button class="btn btn-blue" onclick="showKeybindSettings()">${currentLang === 'ja' ? 'キー設定' : currentLang === 'id' ? 'ATUR TOMBOL' : 'KEY SETTINGS'}</button>
                     <button class="btn btn-blue" onclick="showTutorial()">${currentLang === 'ja' ? 'チュートリアル' : 'Tutorial'}</button>
                     <button class="btn btn-purple" onclick="showLeaderboard()">${currentLang === 'ja' ? 'リーダーボード' : 'Leaderboard'}</button>
+                    <button class="btn btn-gold" onclick="HR.page('badges',true)">${HR.label()}</button>
                 </div>
                 <div class="menu-reset-area">
                     <button class="btn btn-red" onclick="resetRank()" style="font-size:0.6rem; letter-spacing:3px; padding:9px 20px; min-width:0; border-radius:10px;">
@@ -15701,10 +15707,11 @@ body.ldm-on .note.note-cosmic {
                 const lines = section.split(/<br\s*\/?\s*>/i)
                     .map(line => line.trim().replace(/^\*\s*/, ''))
                     .filter(Boolean);
-                return `<section class="rules-card"><h3>${t.rulesSections[index]}</h3><ul>${lines.map(line => `<li>${line}</li>`).join('')}</ul></section>`;
+                return `<details open class="rules-card"><summary><h3>${t.rulesSections[index]}</h3></summary><ul>${lines.map(line => `<li>${line}</li>`).join('')}</ul></details>`;
             }).join('');
             showMenu(`
                 <h2 style="color:var(--perfect-gold);">${t.rulesTitle}</h2>
+                <div class="hr-manual">${HR.rules()}</div>
                 <div class="rules-grid">${rulesCards}</div>
                 <section class="rules-card"><h3>${isJa ? 'モード解放条件' : isId ? 'Syarat Buka Mode' : 'Unlock Requirements'}</h3><p>${modeUnlockRule()}</p></section>
                 ${typeof renderSongRules === 'function' ? renderSongRules() : ''}
@@ -15717,6 +15724,7 @@ body.ldm-on .note.note-cosmic {
         }
 
         function showGachaChoices() {
+            if(!HR.gate()) return;
             const labels = {
                 id: ['Simulasi Gacha', 'Simulasi Klasik', 'Koleksi Ritme', 'Gacha Item Ritme', 'Kembali'],
                 en: ['Gacha Games', 'Classic Simulation', 'Rhythm Collection', 'Rhythm Item Gacha', 'Back'],
@@ -15726,20 +15734,15 @@ body.ldm-on .note.note-cosmic {
             showMenu(`<h2>${title}</h2><button class="btn btn-purple" onclick="showGachaGame()">${classic}</button>
                 <button class="btn btn-blue" onclick="showRhythmCollection()">${collection}</button>
                 <button class="btn btn-gold" onclick="showRhythmItemGacha()">${itemGacha}</button>
+                <button class="btn btn-blue" onclick="HR.page('shop',true)">${currentLang==='ja'?'交換ショップ':currentLang==='id'?'Toko Penukaran':'Exchange Shop'}</button>
+                <button class="btn btn-purple" onclick="HR.page('badges',true)">${HR.label()}</button>
                 <button class="btn btn-blue" onclick="goBack()">${back}</button>`);
         }
 
-        function showRhythmItemGacha() {
-            const labels = {
-                id: ['Gacha Item Ritme', 'Putaran item Koleksi Ritme masih dalam persiapan.'],
-                en: ['Rhythm Item Gacha', 'Spins for Rhythm Collection items are in development.'],
-                ja: ['リズムアイテムガチャ', 'リズムコレクションのアイテムガチャは準備中です。']
-            };
-            const [title, message] = labels[currentLang] || labels.en;
-            showMenu(`<h2>${title}</h2><p>${message}</p>`);
-        }
+        function showRhythmItemGacha() { HR.launch(); }
+        function showRhythmCollection() { HR.page('collection',true); }
 
-        function showRhythmCollection() {
+        function classicCollectionCards() {
             const labels = {
                 id: ['Koleksi Ritme', 'Selesaikan tingkat Klasik di profilmu untuk membuka item pilihannya.', 'Putar', 'Selesai', 'Terkunci', 'Kembali'],
                 en: ['Rhythm Collection', 'Clear Classic difficulties on your profile to unlock their items.', 'Spin', 'Revealed', 'Locked', 'Back'],
@@ -15752,7 +15755,7 @@ body.ldm-on .note.note-cosmic {
                 ['EXPERT', 'HACKER', '⬡', 'Prism Drive']
             ];
             const clears = _getCurrentUser() ? game.completedDiffs || [] : [];
-            showMenu(`
+            return `
                 <h2>${title}</h2><p>${intro}</p>
                 <div class="rules-grid">${items.map(([difficulty, legacy, icon, name]) => {
                     const unlocked = clears.includes(difficulty) || clears.includes(legacy);
@@ -15762,8 +15765,8 @@ body.ldm-on .note.note-cosmic {
                         ${unlocked ? `<button class="btn btn-blue" data-revealed="${revealed}" onclick="spinRhythmItem(this)">${spin}</button>` : `<p>${locked}</p>`}
                     </section>`;
                 }).join('')}</div>
-                <button class="btn btn-blue" onclick="goBack()">${back}</button>
-            `);
+
+            `;
         }
 
         async function spinRhythmItem(button) {
@@ -15790,6 +15793,7 @@ body.ldm-on .note.note-cosmic {
         let gachaGeneration = 0;
 
         function showGachaGame(saveToStack = true) {
+            if(!HR.gate()) return;
             const username = getMiniGameOwner();
             gachaGeneration++;
             gachaRunning = false;
@@ -15942,7 +15946,7 @@ body.ldm-on .note.note-cosmic {
         }
 
         function drawGacha() {
-            if (gachaRunning || !gachaOwner || gachaOwner !== getMiniGameOwner()) return;
+            if (!_getCurrentUser() || gachaRunning || !gachaOwner || gachaOwner !== getMiniGameOwner()) return;
             const generation = gachaGeneration;
             
             const btn = document.getElementById('gachaDrawBtn');
@@ -17160,7 +17164,8 @@ body.ldm-on .note.note-cosmic {
                     if (elapsed === game.elapsedTime) return;
                     game.elapsedTime = elapsed;
                     if (game.isEndless) {
-                        timerDisplay.innerText = formatClock(game.elapsedTime);
+                    if (typeof HR !== 'undefined') HR.check();
+                    timerDisplay.innerText = formatClock(game.elapsedTime);
                         timerLabel.innerText = 'ELAPSED';
                         timerDisplay.style.color = 'var(--neon-blue)';
                         timerDisplay.style.textShadow = '0 0 20px var(--neon-blue)';
@@ -17218,7 +17223,8 @@ body.ldm-on .note.note-cosmic {
                     <div class="menu-card-orbit orbit-b"></div>
                     <div class="menu-card-noise"></div>
                     <div class="menu-card-content">
-                        <h1>${t.paused}</h1>
+                    <h1>${t.paused}</h1>
+                    ${typeof HR==='undefined'?'':HR.checkpointUI()}
                         <button class="btn btn-blue" onclick="togglePause()">${t.resume}</button><br>
                         <button class="btn btn-purple" onclick="resetIngame()">${t.resetLabel}</button><br>
                         <button class="btn btn-red" onclick="exitToMenu()">${t.exit}</button>
@@ -17284,6 +17290,7 @@ body.ldm-on .note.note-cosmic {
                 if (game.pauseStarted != null) game.clockStart += now - game.pauseStarted;
                 game.pauseStarted = null;
                 game.isPaused = false;
+                if(typeof HR!=='undefined') HR.continued();
                 clearGameplayInput();
                 if (game.mode === 'song') pauseSongPlayback(false);
                 else playArcadeMusic();
@@ -17483,6 +17490,7 @@ body.ldm-on .note.note-cosmic {
                 <h1 style="font-size:2rem;">${reasonText}</h1>
                 ${isNewHighScore ? `<p style="color:var(--perfect-gold);">${t.newHighScore}</p>` : ''}
                 ${saveFailed ? '<p role="alert">' + (isId ? 'Sebagian progres gagal disimpan di browser ini.' : isJa ? '一部の進捗を保存できませんでした。' : 'Some progress could not be saved in this browser.') + '</p>' : ''}
+                <div id="hr-earned" role="status"></div>
                 ${scoreDisplay}
                 <div style="display:flex; gap:12px; justify-content:center; flex-wrap:wrap; margin-top:8px;">
                     <button class="btn btn-blue" onclick="playAgain()" style="min-width:180px;">${playAgainLabel}</button>
@@ -17491,6 +17499,7 @@ body.ldm-on .note.note-cosmic {
                 </div>
                 <div style="font-size:0.55rem; letter-spacing:4px; color:rgba(255,255,255,0.25); margin-top:12px;">${endSubLabel}</div>
             `, false);
+            if(typeof HR!=='undefined') HR.finish(reasonKey);
         }
 
         // ═══ PLAY AGAIN — restart with exact same settings ═══
@@ -17547,8 +17556,8 @@ body.ldm-on .note.note-cosmic {
                     pickRankedKeys(game.difficulty);
                     return false;
                 }
-                game.duration = 60;
-                game.timeLeft = 60;
+                game.duration = Resonance.seconds;
+                game.timeLeft = game.duration;
                 game.isEndless = false;
                 game.dynamicDifficulty = false;
                 game.maxMiss = calculateMaxMiss();
@@ -17586,7 +17595,7 @@ body.ldm-on .note.note-cosmic {
                 let base = { HACKER: 40, GOD: 35, IMPOSSIBLE: 28, EXPERT: 40, INSANE: 35 }[game.difficulty] || 40;
                 if (game.lanes === 4) base += 10;
                 if (game.lanes === 3) base += 5;
-                return base;
+                return Math.round(base * Resonance.seconds / 60);
             }
             if (game.mode === 'multi') {
                 // Multi: maxMiss is always set explicitly by setMaxMiss(), fallback only
@@ -17664,6 +17673,7 @@ body.ldm-on .note.note-cosmic {
             game.miss1 = 0;
             game.miss2 = 0;
             resetRoundStats();
+            if(typeof HR!=='undefined') HR.begin();
             game.elapsedTime = 0;
             game.rankedElapsedTime = 0;
             game.timeLeft = game.isEndless ? 0 : game.duration;
@@ -18371,7 +18381,7 @@ body.ldm-on .note.note-cosmic {
     </script>
     <link rel="stylesheet" href="song-mode.css?v=6">
     <link rel="stylesheet" href="responsive-game.css?v=2">
-    <script src="song-mode.js?v=27"></script>
+    <script src="song-mode.js?v=28"></script>
     <script src="arcade-music.js?v=1"></script>
 </body>
 </html>

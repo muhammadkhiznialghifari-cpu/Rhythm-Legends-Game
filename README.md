@@ -25,7 +25,7 @@ Then open http://127.0.0.1:8000/.
 ## Included files
 
 - `RHYTHM LEGENDS.HTML` contains the game.
-- `song-mode.js` plays Isolation with 850 notes on Elite or 1,150 notes on Insane, including regular, hold, Golden, Diamond, Cosmic and Ultra Rare notes. Elite has 150 two-key hits and 75 holds. Insane has 225 two-key hits and 100 holds. Lanes are randomized each round. Choose a miss limit of 25, 40 or 65 after selecting a difficulty. An interrupted audio engine pauses gameplay. Use the local server or GitHub Pages to load audio.
+- `song-mode.js` plays Isolation with 850 notes on Elite or 1,150 notes on Insane, including regular, hold, Golden, Diamond, Cosmic and Ultra Rare notes. Elite has 150 two-key hits and 75 holds. Insane has 225 two-key hits and 100 holds. Lanes are randomized each round. Choose a miss limit of 25, 40, 70 or 130 after selecting a difficulty. An interrupted audio engine pauses gameplay. Use the local server or GitHub Pages to load audio.
 - `PETA_ISOLATION.md` records the applied sections, note counts and implementation choices.
 - `RENCANA_LAGU_DAN_IKON.md` records future song work and icon analysis. No icon redesign has been implemented.
 - `PANDUAN_PENILAIAN_ISOLATION.md` provides a timestamp worksheet for manual speed, density and musical timing feedback.
@@ -49,3 +49,7 @@ All five tracks are listed as CC0 on their source pages. Classic uses [Electroni
 The local account system stores data in the browser. The Firebase values in the HTML are placeholders until an actual project configuration and database rules are added.
 
 Profiles and progress saved on the localhost address are separate from profiles on the published website. Sign up on the website to start a profile there.
+
+## Harmonic Resonance
+
+See [the gameplay and economy guide](HARMONIC_RESONANCE.md). Ranked rounds last 90 seconds. The shop, item pulls and achievements use local account storage. Run `node --test tests/*.test.cjs` to include the million-pull simulation.

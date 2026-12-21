@@ -19,7 +19,7 @@ jobs:
         with:
           node-version: '24'
       - name: Check gameplay and song chart
-        run: node --test tests/account-storage.test.cjs tests/round-lifecycle.test.cjs tests/song-sections.test.cjs
+        run: node --test tests/account-storage.test.cjs tests/round-lifecycle.test.cjs tests/song-sections.test.cjs tests/resonance.test.cjs
       - name: Check gameplay in Edge
         shell: pwsh
         run: |
@@ -35,6 +35,10 @@ jobs:
               } catch { Start-Sleep -Milliseconds 200 }
             }
             if (-not $ready) { throw 'Local game server did not start' }
+            $env:RHYTHM_RESONANCE_ONLY = "1"
+            node tests/browser-smoke.cjs
+            if ($LASTEXITCODE -ne 0) { throw "Resonance check failed" }
+            $env:RHYTHM_RESONANCE_ONLY = "0"
             node tests/browser-smoke.cjs
             if ($LASTEXITCODE -ne 0) { throw 'Browser gameplay check failed' }
           } finally {

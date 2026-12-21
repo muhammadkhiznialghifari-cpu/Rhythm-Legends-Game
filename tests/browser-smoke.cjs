@@ -78,6 +78,56 @@ async function run(){
  if(process.env.RHYTHM_KEYBINDS_ONLY==='1'){assert.deepEqual(errors,[]);return;}
  await ev('initMainMenu()');
  async function create(name){await click('#account-indicator');await click('#acc-tab-create');for(const [id,value] of [['acc-new-user',name],['acc-new-pass','qa123'],['acc-new-pass2','qa123']])await field(id,value);await click('#acc-create-btn');await wait('!!document.querySelector('+JSON.stringify('[data-username="'+name+'"]')+')');await click('[data-username="'+name+'"]');await field('acc-login-pass','qa123');await click('#acc-login-btn');await wait('_getCurrentUser()==='+JSON.stringify(name));await delay(650);await click('#tut-skip');}
+ if(process.env.RHYTHM_RESONANCE_ONLY==='1'){
+   await ev('showGachaChoices()');
+   assert.ok(await ev("!document.querySelector('[onclick*=showGachaGame]')"));
+   await ev('closeAccountModal()');
+   await create('HarmonyQA');
+   await ev(`window.qaKey='harmonic_'+getMiniGameOwner();window.qaRead=()=>JSON.parse(localStorage.getItem(qaKey));
+     localStorage.setItem(qaKey,JSON.stringify({...Resonance.fresh(),dust:1696,four:8,five:78}));
+     initMainMenu();showGachaChoices();showRhythmItemGacha()`);
+   await ev("HR.page('shop');HR.amount('max')");
+   assert.equal(await ev("document.querySelector('#hr-qty').value"),'11');
+   await ev("HR.action('swap',11)");
+   assert.deepEqual(await ev('[qaRead().dust,qaRead().crystals]'),[46,11]);
+   await ev("HR.page('summon');Promise.all([HR.action('pull',10),HR.action('pull',10)])");
+   assert.deepEqual(await ev('[qaRead().pulls,qaRead().crystals]'),[10,1]);
+   await wait("document.querySelector('dialog[open] .hr-card')");
+   await click('.hr-skip');
+   assert.equal(await ev("document.querySelectorAll('#hr-view .hr-item').length"),10);
+   await ev("HR.action('pull',1)");
+   await wait("!document.querySelector('dialog[open]')");
+   assert.equal(await ev('qaRead().pulls'),11);
+   await ev("HR.page('badges');HR.action('claim','all')");
+   const dust=await ev('qaRead().dust');
+   await ev("HR.action('claim','all')");
+   assert.equal(await ev('qaRead().dust'),dust);
+   assert.ok(await ev('qaRead().claimed.length>0'));
+   await ev("HR.page('collection');HR.inspect(qaRead().owned[0]);HR.action('equip',qaRead().owned[0])");
+   assert.equal(await ev('Object.values(qaRead().equipped)[0]===qaRead().owned[0]'),true);
+   for(const lang of ['id','en','ja']){
+     await ev('setLanguage('+JSON.stringify(lang)+')');
+     for(const [width,height] of [[320,568],[390,844],[844,390],[1366,768]]){
+       await send('Emulation.setDeviceMetricsOverride',{width,height,deviceScaleFactor:1,mobile:width<500});
+       for(const view of ['summon','shop','collection','badges','odds','history']){
+         const result=await ev(`(()=>{HR.page('${view}');const m=document.getElementById('menu-container');return [m.scrollWidth-m.clientWidth,document.querySelector('.hr')?.innerText.includes('undefined')]})()`);
+         assert.ok(result[0]<3&&!result[1],JSON.stringify({lang,width,view,result}));
+       }
+     }
+   }
+   await send('Emulation.clearDeviceMetricsOverride');
+   await ev("setLanguage('en');game.completedDiffs=['ELITE'];saveAccountData();initMainMenu()");
+   await act("pickMode('survival')");await act("startSurvival(2)");await act('_runPendingConfirm()');
+   await wait("game.state==='INGAME'&&game.clockStart");
+   await ev("recordPlayerHit('p1','perfect',1000);game.clockStart-=180000");
+   await wait("game.isPaused&&document.querySelector('[onclick*=secure]')");
+   await act('HR.secure()');
+   await wait("game.state==='ENDSCREEN'&&document.querySelector('#hr-earned').textContent.includes('55')");
+   assert.equal(await ev('qaRead().dust'),dust+55);
+   assert.deepEqual(errors,[]);
+   console.log('Harmonic Resonance shop, pulls, animation, skip, achievement, equip, checkpoint, layouts and languages passed');
+   return;
+ }
  if(process.env.RHYTHM_LAYOUT_ONLY!=='1') {
  const gatedModes=['showSongSetup()',"pickMode('rank')","pickMode('survival')"];
  async function expectLocked(action){
@@ -102,7 +152,7 @@ async function run(){
  assert.ok(await ev("document.getElementById('menu-container').textContent.includes('850') && document.getElementById('menu-container').textContent.includes('1150')"));
  await act("chooseSongDifficulty('INSANE')");
  await wait("!!document.querySelector('[onclick*=chooseSongMissLimit]')");
- assert.deepEqual(await ev(`Array.from(document.querySelectorAll('[onclick*=chooseSongMissLimit]'), b=>b.textContent.trim())`),['25 MISS','40 MISS','65 MISS']);
+ assert.deepEqual(await ev(`Array.from(document.querySelectorAll('[onclick*=chooseSongMissLimit]'), b=>b.textContent.trim())`),['25 MISS','40 MISS','70 MISS','130 MISS']);
  assert.equal(await ev("document.querySelector('#song-trim')===null && !document.getElementById('menu-container').textContent.includes('DEBUT')"),true);
  assert.ok(await ev('songChart.length === 1150 && songBuffer.duration > 190'));
  assert.ok(await ev("songChart.filter(n=>n.pattern==='tap').length>songChart.filter(n=>n.pattern==='chord').length/2"));
@@ -188,14 +238,14 @@ async function run(){
  await ev('playAgain()'); await wait("game.state==='INGAME' && songSource");
  assert.equal(await ev('game.maxMiss'),25);
  await ev('exitToMenu()'); assert.equal(await ev('songSource'), null);
- for(const limit of [25,40,65]) {
-   const japanese=limit===65;
+ for(const limit of [25,40,70,130]) {
+   const japanese=limit===130;
    if(japanese) await ev("setLanguage('ja')");
    await ev('showSongSetup()');
    if(japanese) assert.equal(await ev("document.querySelector('#menu-container h1').textContent"),'♫ 楽曲モード');
    await ev('prepareSong()');
    await act("chooseSongDifficulty('ELITE')");
-   if(japanese) assert.deepEqual(await ev(`Array.from(document.querySelectorAll('[onclick*=chooseSongMissLimit]'), b=>b.textContent.trim())`),['25ミス','40ミス','65ミス']);
+   if(japanese) assert.deepEqual(await ev(`Array.from(document.querySelectorAll('[onclick*=chooseSongMissLimit]'), b=>b.textContent.trim())`),['25ミス','40ミス','70ミス','130ミス']);
    await act('chooseSongMissLimit('+limit+')');
    await wait("game.state==='INGAME' && songSource");
    assert.equal(await ev('game.maxMiss'),limit);
@@ -203,7 +253,7 @@ async function run(){
    assert.equal(await ev('songChart.length'),850);
    if(japanese) {
      await wait("document.getElementById('song-now-playing')?.textContent.includes('ミス')");
-     assert.match(await ev("document.getElementById('p1-miss-txt').textContent"),/ミス.*\/65/);
+     assert.match(await ev("document.getElementById('p1-miss-txt').textContent"),/ミス.*\/130/);
      await send('Emulation.setDeviceMetricsOverride',{width:390,height:844,deviceScaleFactor:1,mobile:true});
      await click('#x-btn');
      assert.equal(await ev("document.querySelector('#menu-container .btn-blue').textContent"),'再開');
@@ -232,7 +282,7 @@ async function run(){
    await ev('setLanguage('+JSON.stringify(lang)+');showRules()');
    assert.equal(await ev("document.querySelectorAll('.rules-grid > .rules-card').length"),5);
    assert.deepEqual(await ev("Array.from(document.querySelectorAll('.rules-grid h3'), n=>n.textContent)"),{id:['Cara main & skor','Mode & rank','Musik','Mini game','Catatan lainnya'],en:['How to play & score','Modes & ranks','Music','Mini games','Other notes'],ja:['操作とスコア','モードとランク','音楽','ミニゲーム','その他']}[lang]);
-   assert.ok(await ev("['140','25','40','65'].every(n=>document.getElementById('song-rules').innerText.includes(n))"));
+   assert.ok(await ev("['140','25','40','70','130'].every(n=>document.getElementById('song-rules').innerText.includes(n))"));
    assert.ok(await ev("document.getElementById('song-rules').innerText.includes('3') && !document.getElementById('song-rules').innerText.includes('two keys together')"));
    assert.ok(await ev("document.getElementById('menu-container').innerText.includes('ESC')"));
    const musicRule=await ev("document.getElementById('menu-container').innerText");
