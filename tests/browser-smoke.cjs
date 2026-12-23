@@ -80,7 +80,7 @@ async function run(){
  await ev("setLanguage('id')");
  if(process.env.RHYTHM_KEYBINDS_ONLY==='1'){assert.deepEqual(errors,[]);return;}
  await ev('initMainMenu()');
- async function create(name){await click('#account-indicator');await click('#acc-tab-create');for(const [id,value] of [['acc-new-user',name],['acc-new-pass','qa123'],['acc-new-pass2','qa123']])await field(id,value);await click('#acc-create-btn');await wait('!!document.querySelector('+JSON.stringify('[data-username="'+name+'"]')+')');await click('[data-username="'+name+'"]');await field('acc-login-pass','qa123');await click('#acc-login-btn');await wait('_getCurrentUser()==='+JSON.stringify(name));await delay(650);await click('#tut-skip');}
+ async function create(name){await click('#account-indicator');await click('#acc-tab-create');for(const [id,value] of [['acc-new-user',name],['acc-new-pass','qa123'],['acc-new-pass2','qa123']])await field(id,value);await click('#acc-create-btn');await wait('!!document.querySelector('+JSON.stringify('[data-username="'+name+'"]')+')');await click('[data-username="'+name+'"] .rl-account-profile');await field('acc-login-pass','qa123');await click('#acc-login-btn');await wait('_getCurrentUser()==='+JSON.stringify(name));await delay(650);await click('#tut-skip');}
  async function escapeOnce(){
    for(const type of ['keyDown','keyUp']) await send('Input.dispatchKeyEvent',{type,key:'Escape',code:'Escape',windowsVirtualKeyCode:27});
  }
@@ -94,26 +94,37 @@ async function run(){
  if(process.env.RHYTHM_ASTRAL==='1'){
    await create('AstralQA');
    await ev("initMainMenu()");
-   await ev('Astral.open()');
+   await ev('openAccountModal()');
+   await click('#acc-list .rl-profile-preview');
+   assert.equal(await ev("document.querySelectorAll('#astral section').length"),0);
+   await click('#astral footer button:last-child');
    await click('#astral section button:nth-child(2)');
    await click('#astral footer button:last-child');
-   await wait("!document.querySelector('#astral')");
+   await wait("document.querySelector('#astral details[open]')");
    assert.equal(await ev("_getAccounts().AstralQA.look[0]"),'vex');
+   await click('#astral footer button:first-child');
+   await wait("!document.querySelector('#astral')");
    await ev("openAccountModal()");
    assert.ok(await ev("document.querySelector('#acc-list .rl-account-face img').src.endsWith('avatar-vex.webp')"));
-   await click('#acc-list .rl-account-profile');
-   assert.equal(await ev("document.querySelectorAll('#astral section').length"),3);
+   await click('#acc-list .rl-profile-preview');
+   assert.equal(await ev("document.querySelectorAll('#astral section').length"),0);
+   assert.ok(await ev("document.querySelector('#astral header .rl-rank-icon').src.endsWith('street-performer.svg')"));
    await click('#astral footer button:first-child');
    await wait("!document.querySelector('#astral')");
    await ev("closeAccountModal()");
    await create('AstralVisitor');
    await ev("openAccountModal()");
-   await click('[data-username="AstralQA"] .rl-account-profile');
+   await click('[data-username="AstralQA"] .rl-profile-preview');
    assert.equal(await ev("document.querySelector('#astral header b').textContent"),'AstralQA');
    assert.equal(await ev("document.querySelectorAll('#astral section').length"),0);
    await click('#astral footer button');
    await wait("!document.querySelector('#astral')");
    await ev("closeAccountModal();Astral.settings()");
+   assert.equal(await ev("!!document.querySelector('.lang-switch,.ldm-switch,#ldm-toggle-btn')"),false);
+   const ldmBefore=await ev('_ldmActive');
+   await click('#rl-settings input[name=ldm]');
+   assert.equal(await ev('_ldmActive'),!ldmBefore);
+   await click('#rl-settings input[name=ldm]');
    await click('#rl-settings input[name=sfx]');
    assert.equal(await ev('Astral.sfxMuted()'),true);
    await click('#rl-settings input[name=sfx]');
@@ -122,6 +133,7 @@ async function run(){
    await click('#rl-settings footer button:last-child');
    await ev("initMainMenu();showHallOfFame()");
    assert.equal(await ev("document.querySelectorAll('.hof-card .rl-rank-icon').length"),8);
+   await wait("document.querySelector('.hof-card .rl-eternal-icon').naturalWidth > 0");
    await ev("initMainMenu()");
    await ev("game.mode='classic';game.score1=789;Astral.record();game.score1=12;Astral.record();Astral.open()");
    assert.ok(await ev("document.querySelector('#astral details').textContent.includes('789')"));
@@ -137,6 +149,7 @@ async function run(){
    await wait("document.querySelector('#offline-status').textContent.includes('オフライン')");
    await send('Network.emulateNetworkConditions',{offline:true,latency:0,downloadThroughput:0,uploadThroughput:0});
    assert.equal(await ev("fetch('./RHYTHM%20LEGENDS.HTML').then(r=>r.ok)"),true);
+   assert.equal(await ev("fetch('./assets/ranks/the-eternal-legend-card.png').then(r=>r.ok)"),true);
    assert.equal(await ev("fetch('./music/classic.ogg',{headers:{Range:'bytes=2-4'}}).then(r=>r.status)"),206);
    for(const file of ['Bossfight%20-%20Dr.%20Finkelfracken%27s%20Cure.mp3','Isolation%20-%20Game.opus']){
      assert.equal(await ev("fetch('./"+file+"',{headers:{Range:'bytes=0-31'}}).then(async r=>r.status===206 && (await r.arrayBuffer()).byteLength===32)"),true);
@@ -466,7 +479,7 @@ async function run(){
  if(process.env.RHYTHM_SONG_ONLY==='1') { assert.deepEqual(errors,[]); return; }
  await act('showTutorial()'); await click('#tut-skip');await act('showLeaderboard()');await click('#lb-tab-survival'); await ev('goBack()');
  for(const lang of ['en','ja','id']){await ev('setLanguage('+JSON.stringify(lang)+')');await wait("!!document.querySelector('.mode-entry')");}
- for(const theme of ['cyberpunk','fantasy','nebula']){await ev('applyTheme('+JSON.stringify(theme)+')');await click('#ldm-toggle-btn');await wait("!_ldmActive && document.querySelector('.nebula-cloud')");await wait("!document.querySelector('#ldm-disable-loading-overlay')");await click('#ldm-toggle-btn');assert.equal(await ev("_ldmActive && !document.querySelector('.nebula-cloud')"),true);}
+ for(const theme of ['cyberpunk','fantasy','nebula']){await ev('applyTheme('+JSON.stringify(theme)+')');await ev('toggleLDM()');await wait("!_ldmActive && document.querySelector('.nebula-cloud')");await wait("!document.querySelector('#ldm-disable-loading-overlay')");await ev('toggleLDM()');assert.equal(await ev("_ldmActive && !document.querySelector('.nebula-cloud')"),true);}
  console.log('Tutorial, both boards, languages and LDM transitions across three themes passed');
  for(const name of ['hit','songHit','miss','click','finish']){
    const peak=await ev("(async()=>{const live=soundContext;const ctx=new OfflineAudioContext(1,22050,44100);try{soundContext=ctx;playSFX("+JSON.stringify(name)+");const rendered=await ctx.startRendering();return rendered.getChannelData(0).reduce((p,v)=>Math.max(p,Math.abs(v)),0)}finally{soundContext=live}})()");
@@ -476,15 +489,15 @@ async function run(){
  await send('Page.reload',{ignoreCache:true});await wait("typeof game==='object' && !!document.querySelector('.mode-entry')");
  assert.equal(await ev("_ldmActive && document.getElementById('ldm-status-text').innerText==='NYALA'"),true);
  await click('#wp-startbtn');await ev('document.querySelector("[onclick=\\"closeLDMWelcomePopup()\\"]")?.click()');
- await create('AlphaQA');await create('BetaQA');assert.equal(await ev("JSON.parse(localStorage.getItem('harmonic_'+getMiniGameOwner())).crystals"),10);await click('#account-indicator');await click('[data-username="BetaQA"]');await click('#acc-edit-btn');await field('acc-edit-new-user','BetaRenamed');await field('acc-edit-user-pass','qa123');await click('#acc-edit-user-btn');await wait("_getCurrentUser()==='BetaRenamed'");await click('#acc-delete-btn');await field('acc-delete-pass','qa123');await click('#acc-delete-confirm-btn');assert.equal(await ev("_getCurrentUser()===null && !!_getAccounts().AlphaQA && !_getAccounts().BetaRenamed"),true);
- await click('#account-indicator');await click('[data-username="AlphaQA"]');await field('acc-login-pass','qa123');await click('#acc-login-btn');await click('#account-indicator');await click('[data-username="AlphaQA"]');await click('#acc-logout-btn');assert.equal(await ev('_getCurrentUser()'),null);
+ await create('AlphaQA');await create('BetaQA');assert.equal(await ev("JSON.parse(localStorage.getItem('harmonic_'+getMiniGameOwner())).crystals"),10);await click('#account-indicator');await click('[data-username="BetaQA"] .rl-account-profile');await click('#acc-edit-btn');await field('acc-edit-new-user','BetaRenamed');await field('acc-edit-user-pass','qa123');await click('#acc-edit-user-btn');await wait("_getCurrentUser()==='BetaRenamed'");await click('#acc-delete-btn');await field('acc-delete-pass','qa123');await click('#acc-delete-confirm-btn');assert.equal(await ev("_getCurrentUser()===null && !!_getAccounts().AlphaQA && !_getAccounts().BetaRenamed"),true);
+ await click('#account-indicator');await click('[data-username="AlphaQA"] .rl-account-profile');await field('acc-login-pass','qa123');await click('#acc-login-btn');await click('#account-indicator');await click('[data-username="AlphaQA"] .rl-account-profile');await click('#acc-logout-btn');assert.equal(await ev('_getCurrentUser()'),null);
  console.log('Account creation, switch, rename, delete and logout passed in temporary Edge profile');
  await act('showSpamMode()');await ev("document.dispatchEvent(new KeyboardEvent('keydown',{code:'Space'}))");
  const guestScore=await ev("localStorage.getItem('spam_guest_score')");
  await ev("setLanguage('id'); document.dispatchEvent(new KeyboardEvent('keydown',{code:'Enter'}))");
  assert.equal(await ev("localStorage.getItem('spam_guest_score')"),guestScore);
  assert.equal(await ev('spamActive'),false);
- await click('#account-indicator');await click('[data-username="AlphaQA"]');await field('acc-login-pass','qa123');await click('#acc-login-btn');
+ await click('#account-indicator');await click('[data-username="AlphaQA"] .rl-account-profile');await field('acc-login-pass','qa123');await click('#acc-login-btn');
  // Seed prerequisites only in the isolated QA profile. Exercise each mode through its menu.
  await ev("game.completedDiffs=['DEBUT','ELITE','EXPERT'];saveAccountData();initMainMenu()");
  await act('showGachaChoices()'); await act('showRhythmItemGacha()'); await act('goBack()'); await act('showGachaGame()');
@@ -496,8 +509,8 @@ async function run(){
  await ev('goBack()'); assert.ok(await ev("!!document.querySelector('[onclick=\"showGachaGame()\"]')"));
  await ev('goBack()');
  for(const [mode,actions] of Object.entries({classic:['pickDuration(2)','setDuration(30)',"startNow('DEBUT')",'setClassicMissLimit(25)'],multi:['setPlayerNames()', "pickDuration(2, 'DEBUT')",'setDuration(30)','setMaxMiss(20)'],rank:['startRankedMatch()'],survival:['startSurvival(2)'],overclock:['startOverclock(300)']})){
- if(mode==='classic'){await click('#ldm-toggle-btn');await wait("!_ldmActive && !document.querySelector('#ldm-disable-loading-overlay')");}
- if(mode==='multi'){await click('#ldm-toggle-btn');await wait('_ldmActive');}
+ if(mode==='classic'){await ev('toggleLDM()');await wait("!_ldmActive && !document.querySelector('#ldm-disable-loading-overlay')");}
+ if(mode==='multi'){await ev('toggleLDM()');await wait('_ldmActive');}
  await act("pickMode('"+mode+"')");for(const a of actions)await act(a);await act('_runPendingConfirm()');await wait("game.state==='INGAME' && document.querySelector('.note')");await escapeOnce();assert.equal(await ev('game.isPaused'),true);await act('togglePause()');
  assert.ok(await ev("arcadeMusic?.src.endsWith('/music/"+mode+".ogg') && arcadeMusic.paused"));
  await wait('!game.isPaused');

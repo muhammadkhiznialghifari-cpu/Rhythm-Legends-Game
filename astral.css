@@ -8,6 +8,11 @@
 @media(min-width:1180px) and (max-width:1450px){body .lang-switch{gap:4px;right:10px}body .lang-switch .lang-btn{font-size:10px;padding:8px 9px}}
 .rl-mode .rl-lock{position:absolute;right:-5px;bottom:-1px;width:19px;padding:2px;background:#0a1020;border-radius:5px}
 .rl-rank-icon{object-fit:contain;vertical-align:middle;max-width:100%}
+.rl-eternal-icon{object-view-box:inset(0 18% 4% 18%);mix-blend-mode:lighten}
+#ui-layer #account-indicator{top:14px!important}
+.rl-profile-preview{display:flex;gap:10px;align-items:center;flex:1;min-width:0;border:0;background:transparent;color:inherit;text-align:left;font:inherit;cursor:pointer;padding:4px 0;border-radius:8px}
+.rl-profile-preview:focus-visible{outline:2px solid #66f6ff;outline-offset:2px}
+.rl-profile-preview .account-list-name,.rl-profile-preview .account-list-rank{display:block}
 .rl-account-face{width:42px;flex:none;position:relative;aspect-ratio:1}
 .rl-account-face img{width:100%;position:absolute;inset:0}
 .rl-account-face img:first-child{width:80%;inset:10%;border-radius:50%}
@@ -56,6 +61,10 @@
 #astral section{display:grid;gap:6px;grid-template-columns:repeat(4,minmax(0,1fr))}
 #astral section:first-of-type{grid-template-columns:repeat(6,1fr)}
 #astral section img{width:100%;display:block;border-radius:6px}
+#astral details{margin-top:12px;padding:10px 12px;border:1px solid #283557;border-radius:12px}
+#astral summary{color:#b4dffa;cursor:pointer;padding:4px 0}
+#astral details div{display:flex;justify-content:space-between;gap:12px;padding:6px 0;border-top:1px solid #283557}
+#astral details b{font-variant-numeric:tabular-nums}
 #astral h3{font-size:14px;margin:12px 0 5px;color:#93e7ff}
 #astral footer{display:flex;gap:8px;margin-top:14px}
 #astral footer button{flex:1}

@@ -8821,7 +8821,7 @@ body.ldm-on .note.note-cosmic {
                 <li><span class="rule-icon">🏆</span><span id="wp-r4">Mode Ranked · Kumpulkan bintang untuk naik dari Street Performer ke The Eternal Legend.</span></li>
                 <li><span class="rule-icon">👤</span><span id="wp-r5">Buat akun untuk menyimpan progress rank &amp; skor kamu!</span></li>
                 <li><span class="rule-icon">🌌</span><span id="wp-r7">Ganti tema visual (Nebula / Cyberpunk / Fantasy) di tombol tema kiri atas.</span></li>
-                <li><span class="rule-icon">⚡</span><span id="wp-ldm">Device lemah atau lag? Aktifkan LDM (Low Detail Mode) di tombol ⚡ kiri atas untuk performa maksimal!</span></li>
+                <li><span class="rule-icon">⚡</span><span id="wp-ldm">Game terasa berat? Aktifkan LDM di Pengaturan untuk mengurangi efek visual.</span></li>
                 <li><span class="rule-icon">💡</span><span id="wp-r8">Notes tidak muncul? Pencet RESET (pojok kanan atas) atau tekan ESC.</span></li>
                 <li><span class="rule-icon">💨</span><span id="wp-esc">Tekan ESC untuk kembali ke halaman sebelumnya dengan cepat.</span></li>
             </ul>
@@ -8846,12 +8846,6 @@ body.ldm-on .note.note-cosmic {
             </div>
         </div>
     </div>
-
-    <!-- LDM Toggle Button -->
-    <button id="ldm-toggle-btn" onclick="toggleLDM()" title="Low Detail Mode — Toggle performance mode">
-        <span id="ldm-icon">⚡</span>
-        <span class="ldm-label" id="ldm-label-text">LDM</span>
-    </button>
 
     <!-- Galaxy canvas (stars, twinkle) -->
     <canvas id="galaxy-canvas"></canvas>
@@ -8934,11 +8928,6 @@ body.ldm-on .note.note-cosmic {
     <div id="word-feedback">PERFECT!</div>
 
     <div id="ui-layer">
-        <div class="lang-switch">
-            <button class="lang-btn" id="lang-id" onclick="setLanguage('id')">INDONESIA</button>
-            <button class="lang-btn" id="lang-en" onclick="setLanguage('en')">ENGLISH</button>
-            <button class="lang-btn" id="lang-ja" onclick="setLanguage('ja')">日本語</button>
-        </div>
         <!-- Account indicator button -->
         <div id="account-indicator" onclick="openAccountModal()">
             <div class="acc-dot offline" id="acc-dot"></div>
@@ -8957,23 +8946,6 @@ body.ldm-on .note.note-cosmic {
             </button>
         </div>
 
-        <!-- LDM Button -->
-        <div class="ldm-switch">
-            <button class="ldm-btn" id="ldm-btn" onclick="toggleLDM()">
-                <span class="ldm-btn-dot" id="ldm-btn-dot" style="color:#ffe600;background:#ffe600;"></span>
-                <span class="ldm-btn-icon" id="ldm-btn-icon">⚡</span>
-                <span class="ldm-btn-label-wrap">
-                    <span class="ldm-btn-sublabel" id="ldm-btn-sublabel">MODE PERFORMA</span>
-                    <span id="ldm-btn-label">LDM</span>
-                </span>
-                <div class="ldm-btn-accent-bar"></div>
-            </button>
-            <!-- LDM Status Badge -->
-            <div class="ldm-status-badge" id="ldm-status-badge">
-                <span class="ldm-status-dot" id="ldm-status-dot"></span>
-                <span id="ldm-status-text">MATI</span>
-            </div>
-        </div>
         <div class="menu-card" id="menu-container"></div>
     </div>
 
@@ -11189,6 +11161,7 @@ body.ldm-on .note.note-cosmic {
         }
 
         function rankEmblem(rank, size) {
+            if (rank === 'IMMORTAL') return `<img class="rl-rank-icon rl-eternal-icon" alt="" width="${size}" height="${size}" src="assets/ranks/the-eternal-legend-card.png">`;
             const names = ['street-performer','rising-star','virtuoso','maestro','superstar','rhythm-lord','demi-god','the-eternal-legend'];
             const asset = names[RANKS.indexOf(rank)] || names[0];
             return `<img class="rl-rank-icon" alt="" width="${size}" height="${size}" src="assets/ranks/${asset}.svg">`;
@@ -14126,19 +14099,11 @@ ${Deck.panels()}<div class="match-confirm-btns">
             currentLang = lang;
             localStorage.setItem('lang', lang);
             localStorage.setItem('lang_chosen', '1'); // mark that user has explicitly chosen
-            updateLangButtons();
             updateThemeButton();
             updateLDMButtonLanguage();
             updateWelcomePopupLang();
             updateAccountIndicator();
             initMainMenu();
-        }
-
-        function updateLangButtons() {
-            document.getElementById('lang-id').classList.toggle('active', currentLang === 'id');
-            document.getElementById('lang-en').classList.toggle('active', currentLang === 'en');
-            const jaBtn = document.getElementById('lang-ja');
-            if (jaBtn) jaBtn.classList.toggle('active', currentLang === 'ja');
         }
 
         function showMenu(htmlContent, saveToStack = true) {
@@ -14486,13 +14451,14 @@ ${Deck.panels()}<div class="match-confirm-btns">
                     : acc.rank === 'MYTHIC'
                     ? '<span style="font-size:0.55rem;color:#ffd86b;text-shadow:0 0 8px #ffd86b;margin-left:4px;">★</span>'
                     : '';
-                return '<div class="account-list-item ' + (isSelected ? 'selected' : '') + '" data-username="' + escapeGameText(u) + '" onclick="selectAccount(this.dataset.username)" style="' + animStyle + borderStyle + '">' +
+                return '<div class="account-list-item ' + (isSelected ? 'selected' : '') + '" data-username="' + escapeGameText(u) + '" style="' + animStyle + borderStyle + '">' +
+                    '<button class="rl-profile-preview" type="button" onclick="Astral.open(this.parentElement.dataset.username)">' +
                     Astral.avatar(acc) +
-                    '<div class="account-list-info">' +
-                        '<div class="account-list-name">' + escapeGameText(u) + rankBadge + loggedBadge + '</div>' +
-                        '<div class="account-list-rank" style="color:' + rankColor + ';">' + rankEmblem(acc.rank, 20) + ' ' + escapeGameText(getRankDisplayName(acc.rank || 'WARRIOR')) + ' · ' + t.accBest + ': ' + escapeGameText(acc.highScore || 0) + '</div>' +
-                    '</div>' +
-                    '<button class="rl-account-profile" type="button" onclick="event.stopPropagation(); Astral.open(this.parentElement.dataset.username)">' + Astral.profileLabel(isLoggedIn) + '</button>' +
+                    '<span class="account-list-info">' +
+                        '<span class="account-list-name">' + escapeGameText(u) + rankBadge + loggedBadge + '</span>' +
+                        '<span class="account-list-rank" style="color:' + rankColor + ';">' + rankEmblem(acc.rank, 20) + ' ' + escapeGameText(getRankDisplayName(acc.rank || 'WARRIOR')) + ' · ' + t.accBest + ': ' + escapeGameText(acc.highScore || 0) + '</span>' +
+                    '</span></button>' +
+                    '<button class="rl-account-profile" type="button" onclick="selectAccount(this.parentElement.dataset.username)">' + Astral.accountAction(isLoggedIn) + '</button>' +
                 '</div>';
             }).join('');
         }
@@ -15112,7 +15078,6 @@ ${Deck.panels()}<div class="match-confirm-btns">
             game.menuStack = [];
             game.state = 'MENU';
             resetAmbientVisuals();
-            updateLangButtons();
             updateAccountIndicator();
             // Respawn theme menu background elements
             spawnThemeMenuBg(currentTheme);
@@ -18086,10 +18051,10 @@ ${Deck.panels()}<div class="match-confirm-btns">
             if (el('wp-r5'))       el('wp-r5').innerText       = currentLang === 'ja' ? 'アカウントを作成してランク進捗を保存しよう！' : currentLang === 'id' ? 'Buat akun untuk menyimpan progress rank & skor kamu!' : 'Create an account to save your rank progress & scores!';
             if (el('wp-r7'))       el('wp-r7').innerText       = currentLang === 'ja' ? '左上のテーマボタンでビジュアルテーマを変更できます。' : currentLang === 'id' ? 'Ganti tema visual (Nebula / Cyberpunk / Fantasy) di tombol tema kiri atas.' : 'Switch visual themes (Nebula / Cyberpunk / Fantasy) via the theme button top-left.';
             if (el('wp-ldm'))      el('wp-ldm').innerText      = currentLang === 'ja' 
-                ? '⚡ デバイスが重い？左上の⚡ボタンでLDM（低負荷モード）を有効にして、最高のパフォーマンスを実現！' 
+                ? '⚡ 動作が重い場合は、設定で軽量モード（LDM）をオンにしてください。'
                 : currentLang === 'id' 
-                ? '⚡ Device lemah atau lag? Aktifkan LDM (Low Detail Mode) di tombol ⚡ kiri atas untuk performa maksimal!' 
-                : '⚡ Weak device or lagging? Enable LDM (Low Detail Mode) via ⚡ button top-left for maximum performance!';
+                ? '⚡ Game terasa berat? Aktifkan LDM di Pengaturan untuk mengurangi efek visual.'
+                : '⚡ If the game feels slow, turn on LDM in Settings to reduce visual effects.';
             if (el('wp-r8'))       el('wp-r8').innerText       = t.wpR8 || (currentLang === 'ja' ? 'ノートが出ない？右上のRESETボタンかESCキーを押してください。' : currentLang === 'id' ? 'Notes tidak muncul? Pencet RESET (pojok kanan atas) atau tekan ESC.' : 'Notes not appearing? Press RESET (top-right) or press ESC.');
             if (el('wp-esc'))      el('wp-esc').innerText      = t.escHint || (currentLang === 'ja' ? 'ESCキーを押すと前のページにすぐ戻れます。' : currentLang === 'id' ? 'Tekan ESC untuk kembali ke halaman sebelumnya dengan cepat.' : 'Press ESC to quickly go back to the previous page.');
             if (el('wp-readmore')) el('wp-readmore').innerText = t.wpReadMore;
@@ -18146,7 +18111,7 @@ ${Deck.panels()}<div class="match-confirm-btns">
                     <span style="color:var(--perfect-gold);">✦</span> <b>Animasi latar belakang</b> telah dikurangi<br>
                     <span style="color:var(--perfect-gold);">✦</span> <b>Efek visual berat</b> dinonaktifkan<br>
                     <span style="color:var(--perfect-gold);">✦</span> <b>Gameplay tetap sempurna</b> dan responsif<br><br>
-                    Jika perangkat Anda cukup kuat dan Anda ingin melihat <b style="color:var(--neon-pink);">visual penuh dengan semua efek</b>, Anda dapat menonaktifkan LDM melalui tombol <b style="color:#ffe600;">⚡ LDM</b> di pojok kiri atas layar.
+                    Jika perangkat Anda cukup kuat dan Anda ingin melihat <b style="color:var(--neon-pink);">visual penuh dengan semua efek</b>, Anda dapat menonaktifkan LDM di menu <b style="color:#ffe600;">Pengaturan</b>.
                    </p>`
                 : isJa
                 ? `<p style="line-height:1.8; margin:0 0 16px; color:rgba(255,255,255,0.85);">
@@ -18155,7 +18120,7 @@ ${Deck.panels()}<div class="match-confirm-btns">
                     <span style="color:var(--perfect-gold);">✦</span> <b>背景アニメーション</b>を削減<br>
                     <span style="color:var(--perfect-gold);">✦</span> <b>重いビジュアルエフェクト</b>を無効化<br>
                     <span style="color:var(--perfect-gold);">✦</span> <b>ゲームプレイは完璧</b>でレスポンシブ<br><br>
-                    デバイスが十分に強力で、<b style="color:var(--neon-pink);">すべてのエフェクトを含むフルビジュアル</b>を見たい場合は、画面左上の<b style="color:#ffe600;">⚡ LDM</b>ボタンからLDMを無効にできます。
+                    デバイスが十分に強力で、<b style="color:var(--neon-pink);">すべてのエフェクトを含むフルビジュアル</b>を見たい場合は、<b style="color:#ffe600;">設定</b>からLDMを無効にできます。
                    </p>`
                 : `<p style="line-height:1.8; margin:0 0 16px; color:rgba(255,255,255,0.85);">
                     Welcome to <b style="color:var(--neon-blue);">Rhythm Legends</b>! 🎮<br><br>
@@ -18163,7 +18128,7 @@ ${Deck.panels()}<div class="match-confirm-btns">
                     <span style="color:var(--perfect-gold);">✦</span> <b>Background animations</b> reduced<br>
                     <span style="color:var(--perfect-gold);">✦</span> <b>Heavy visual effects</b> disabled<br>
                     <span style="color:var(--perfect-gold);">✦</span> <b>Gameplay remains perfect</b> and responsive<br><br>
-                    If your device is powerful enough and you want to see <b style="color:var(--neon-pink);">full visuals with all effects</b>, you can disable LDM via the <b style="color:#ffe600;">⚡ LDM</b> button in the top left corner.
+                    If your device is powerful enough and you want to see <b style="color:var(--neon-pink);">full visuals with all effects</b>, you can disable LDM in <b style="color:#ffe600;">Settings</b>.
                    </p>`;
             
             const btnText = isId ? '✓ MENGERTI' : isJa ? '✓ 了解' : '✓ GOT IT';
