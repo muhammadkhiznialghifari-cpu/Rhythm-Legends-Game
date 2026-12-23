@@ -2,14 +2,17 @@ const test=require('node:test'),assert=require('node:assert/strict');
 const fs=require('node:fs'),path=require('node:path');
 const R=new Function(fs.readFileSync(path.join(__dirname,'..','resonance.js'),'utf8')+';return Resonance')();
 
-test('60 unique items and achievements, total 5700 Dust',()=>{
+test('60 items, 200 unique goals, legacy payouts preserved and new goals claimed once',()=>{
     assert.equal(Object.keys(R.byId).length,60);
     assert.deepEqual([3,4,5].map(s=>R.items.filter(x=>x.stars===s).length),[32,18,10]);
-    assert.equal(new Set(R.goals.map(g=>g.id)).size,60);
+    assert.equal(new Set(R.goals.map(g=>g.id)).size,200);
+    assert.equal(new Set(R.goals.map(g=>g.category)).size,16);
+    assert.equal(R.goals.slice(0,60).reduce((n,g)=>n+g.dust,0),5700);
     const p=R.fresh();
-    for(const g of R.goals)p.stats[g.metric]=g.target;
-    p.owned=Object.keys(R.byId);p.pulls=50;
-    assert.equal(R.claim(p,'all'),5700);
+    for(const g of R.goals)p.stats[g.metric]=Math.max(p.stats[g.metric]||0,g.target);
+    p.owned=Object.keys(R.byId);p.pulls=100;
+    assert.equal(R.claim(p,'all'),R.goals.reduce((n,g)=>n+g.dust,0));
+    assert.equal(p.claimed.length,200);
     assert.equal(R.claim(p,'all'),0);
     assert.ok(R.valid(p));
 });

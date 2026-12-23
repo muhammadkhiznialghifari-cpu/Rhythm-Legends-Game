@@ -1,0 +1,49 @@
+.rl-symbol{width:1em;vertical-align:middle;margin-right:.24em}
+.mode-entry .mode-entry-icon.rl-mode{position:relative;display:inline-block;width:clamp(32px,4.7vh,48px);height:clamp(32px,4.7vh,48px);line-height:1;filter:none;margin:0 auto 4px}
+.rl-mode img:first-child{width:100%;height:100%;object-fit:contain}
+.mode-entry .mode-entry-icon.rl-mode{display:block}
+.mode-entry.mode-entry-locked{opacity:1!important}
+.mode-entry.mode-entry-locked .mode-btn-sub{color:#bac0dd!important}
+.mode-entry.mode-entry-locked .rl-mode>img:first-child{opacity:.66}
+@media(min-width:1180px) and (max-width:1450px){body .lang-switch{gap:4px;right:10px}body .lang-switch .lang-btn{font-size:10px;padding:8px 9px}}
+.rl-mode .rl-lock{position:absolute;right:-5px;bottom:-1px;width:19px;padding:2px;background:#0a1020;border-radius:5px}
+.rl-emblem{width:88px;max-width:32vw}
+#loop-lab{width:min(94vw,480px);max-height:96dvh;box-sizing:border-box;overflow:auto;background:#080f23;color:#ecfbff;border:1px solid #4081ad;padding:16px;border-radius:18px;font:15px system-ui}
+#loop-lab::backdrop{background:#030615ed}
+#loop-lab canvas{display:block;touch-action:none;width:100%;height:min(42dvh,410px);margin:10px auto}
+#loop-lab output{display:block;margin-top:8px;color:#6cf1ff}
+.loop-fields{display:flex;gap:10px;margin:8px 0}
+.loop-fields>*{flex:1;min-width:0}
+.loop-fields input,.loop-fields select,.loop-fields button{display:block;box-sizing:border-box;width:100%;padding:8px;min-height:44px;font:inherit;color:#e8f4ff;background:#162849;border:1px solid #455f9b;border-radius:8px}
+.loop-fields button:last-child{background:#48e6fa;color:#07132b;font-weight:700}
+@media(min-width:1000px) and (max-height:820px){
+ body #menu-container .mode-entry{padding:9px 8px!important;min-height:0!important}
+ body #menu-container .mode-entry .btn{padding:9px 4px!important;margin:3px auto!important}
+ body #menu-container .mode-entry .mode-btn-sub{font:12px/1.35 system-ui;letter-spacing:.35px;min-height:0}
+ body #menu-container .mode-entry .mode-chip{margin-bottom:3px}
+ body #menu-container .mode-entry .rl-mode{margin-bottom:0}
+}
+.rl-tracks{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;margin:16px auto;max-width:560px}
+.rl-tracks button.btn{display:flex;flex-direction:column;gap:9px;justify-content:flex-start;align-items:center;padding:10px;margin:0;min-width:0;width:100%;height:auto;white-space:normal;overflow-wrap:anywhere;font-size:clamp(11px,1.6vw,15px);letter-spacing:1px}
+.rl-tracks img{width:100%;max-width:210px;aspect-ratio:1;object-fit:cover;border-radius:9px}
+.rl-tracks small{color:#d2deff;font:14px system-ui}
+.hr-wallet img{vertical-align:middle}
+.rl-result{display:block;width:min(300px,58vw);max-height:16vh;object-fit:contain;margin:auto}
+.hr-item .rl-frame{background:center/contain no-repeat;display:block;padding:8%}
+#astral{box-sizing:border-box;width:min(620px,94vw);max-height:90dvh;padding:18px;border:1px solid #557cba;border-radius:22px;background:#090e22;color:#ebf6ff;font:15px/1.5 system-ui;text-align:left;overflow:auto}
+#astral::backdrop{background:#030514df}
+#astral header{border-radius:14px;background:center/cover;display:flex;align-items:center;gap:14px;padding:12px;min-height:100px}
+#astral header b{overflow-wrap:anywhere;font-size:20px}
+#astral button{background:#141f40;color:#d9ebff;border:1px solid #384874;border-radius:12px;min-height:44px;min-width:44px;padding:6px;font:inherit;cursor:pointer}
+#astral button:is(:hover,:focus-visible,[aria-pressed=true]){border-color:#66f6ff;background:#113357;color:white}
+#astral .rl-face{width:min(104px,24vw);flex:none;position:relative;aspect-ratio:1}
+#astral .rl-face img{width:100%;position:absolute;inset:0}
+#astral .rl-face img:first-child{width:80%;inset:10%;border-radius:50%}
+#astral section{display:grid;gap:6px;grid-template-columns:repeat(4,minmax(0,1fr))}
+#astral section:first-of-type{grid-template-columns:repeat(6,1fr)}
+#astral section img{width:100%;display:block;border-radius:6px}
+#astral h3{font-size:14px;margin:12px 0 5px;color:#93e7ff}
+#astral footer{display:flex;gap:8px;margin-top:14px}
+#astral footer button{flex:1}
+#astral footer button:last-child{background:#63edf5;color:#071226;font-weight:700}
+@media(max-width:450px){#astral section:first-of-type{grid-template-columns:repeat(3,1fr)}#astral section:first-of-type img{max-height:56px;object-fit:contain}}

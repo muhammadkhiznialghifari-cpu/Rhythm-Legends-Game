@@ -173,11 +173,20 @@ for (const reason of ['finished','limitMiss']) test(`Classic completion: ${reaso
 test('Ranked rewards and saves happen only once', () => {
     const { c } = fixture(); c.game.mode = 'rank';
     c.endGame('finished'); c.endGame('finished');
-    assert.equal(c.game.stars, 2); assert.equal(c.lbSaves, 1); assert.equal(c.saves, 1);
+    assert.equal(c.game.stars, 1); assert.equal(c.lbSaves, 1); assert.equal(c.saves, 1);
+});
+test('A clean 98% win carries a spare star through promotion', () => {
+    const {c}=fixture();
+    Object.assign(c.game,{mode:'rank',stars:4,lanes:4});
+    c.RANK_STARS_NEEDED[0]=5;
+    c.game.stats1={perfect:96,good:4,noteMiss:0,ghost:0,maxCombo:100};
+    c.endGame('finished');
+    assert.equal(c.game.rank,'ELITE');
+    assert.equal(c.game.stars,1);
 });
 test('Immortal points happen only once', () => {
     const { c } = fixture(); Object.assign(c.game, { mode: 'rank', rank: 'IMMORTAL', lanes: 4 });
-    c.endGame('finished'); c.endGame('finished'); assert.equal(c.game.immortalPoin, 12);
+    c.endGame('finished'); c.endGame('finished'); assert.equal(c.game.immortalPoin, 10);
 });
 test('Mythic defeat penalty happens only once', () => {
     const { c } = fixture(); Object.assign(c.game, { mode: 'rank', rank: 'MYTHIC', stars: 5 });
@@ -219,7 +228,8 @@ test('Replay rechecks new rank difficulty after promotion', () => {
 test('Valid ranked replay recalculates miss cap', () => {
     const { c } = fixture(); Object.assign(c.game, { mode: 'rank', difficulty: 'EXPERT', completedDiffs: ['DEBUT','ELITE','EXPERT'] });
     c.endGame('finished'); c._lastGameConfig.maxMiss = 999999; c.playAgain();
-    assert.equal(c.game.maxMiss, 60); assert.equal(c.game.duration,90); assert.equal(c.game.state, 'LOADING');
+    assert.equal(c.game.maxMiss, 45); assert.equal(c.game.duration,90); assert.equal(c.game.state, 'LOADING');
+    assert.equal(c.game.lanes,4);
     c.loadingDone(); assert.equal(c.started, 1);
 });
 test('Locked modes are checked at start, including legacy difficulty names', () => {

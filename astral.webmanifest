@@ -1,0 +1,15 @@
+{
+  "name": "Rhythm Legends",
+  "short_name": "Rhythm Legends",
+  "start_url": "./RHYTHM%20LEGENDS.HTML",
+  "display": "standalone",
+  "background_color": "#080b1d",
+  "theme_color": "#080b1d",
+  "icons": [
+    {
+      "src": "assets/branding/logo-orbital-rhythm.svg",
+      "sizes": "any",
+      "type": "image/svg+xml"
+    }
+  ]
+}

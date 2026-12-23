@@ -130,6 +130,39 @@ const Resonance = (() => {
     add(6,'pulls',[1,10,50],[0,0,1]);
     add(6,'star5',[1],[2]);
     add(7,'owned',[1,5,10,30,60],[0,0,0,1,3]);
+    // Keep legacy IDs, payouts and claim order intact when moving cards.
+    for(const goal of goals){
+        if(goal.metric==='classic')goal.category=8;
+        if(goal.metric==='combo')goal.category=9;
+    }
+    const milestones=[
+        ['wins',0,[3,15,35,75,150,250,500,1000]],
+        ['ELITE',1,[3,10,25,50,100]],
+        ['INSANE',1,[3,10,25,50,100]],
+        ['clean',1,[3,5,10,25]],
+        ['rank',2,[3,15,35,75,100,150,250,500]],
+        ['survival',3,[3,10,15,20,30,50,75,100]],
+        ['short',4,[3,10,25,50]],
+        ['long',4,[3,10,25,50]],
+        ['perfect',5,[500,2500,5000,15000,20000,25000,35000,50000,75000,100000]],
+        ['converted',6,[5,25,50,100]],
+        ['pulls',6,[5,25,75,100]],
+        ['owned',7,[3,8,15,20,25,35,40,45,50,55]],
+        ['classic',8,[3,5,15,25,35,50,75,100,150,200]],
+        ['combo',9,[10,75,150,200,300,400,600,700]],
+        ['holds',10,[1,10,25,50,100,250,500,1000,2000,5000]],
+        ['equipped',11,[1,3,5,10,25,50,75,100]],
+        ['four',12,[1,3,5,10,15,25,50,75,100,150]],
+        ['solo',13,[1,5,10,25,50,75,100,150]],
+        ['precise',14,[1,3,5,10,25,50,75,100]],
+        ['flawless',15,[2,3,5,10]],
+    ];
+    for(const [metric,category,targets] of milestones){
+        targets.forEach((target,i)=>{
+            const tier=category===15?5:Math.floor(4*i/targets.length);
+            goals.push({id:metric+'-'+target,category,metric,target,tier,dust:[10,15,20,25,50,75][tier]});
+        });
+    }
     function progress(p,g) {
         return g.metric==='owned' ? p.owned.length : g.metric==='pulls' ? p.pulls : p.stats[g.metric]||0;
     }
@@ -149,6 +182,10 @@ const Resonance = (() => {
         p.rounds.length=Math.min(32,p.rounds.length);
         const s=p.stats, inc=(k,n=1)=>s[k]=(s[k]||0)+n;
         inc('wins'); inc(r.mode); inc('perfect',r.perfect);
+        if(r.holds)inc('holds',r.holds);
+        if(r.lanes===4)inc('four');
+        inc(r.assisted?'equipped':'solo');
+        if(r.accuracy>=98)inc('precise');
         if(!r.assisted)s.combo=Math.max(s.combo||0,r.combo);
         s.tier=Math.max(s.tier||0,r.tier);
         if(r.mode==='song'){

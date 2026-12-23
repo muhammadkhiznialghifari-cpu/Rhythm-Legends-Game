@@ -9135,9 +9135,13 @@ body.ldm-on .note.note-cosmic {
     </div>
 
     <link rel="stylesheet" href="resonance.css?v=3">
-    <script src="resonance.js?v=2"></script>
+    <link rel="icon" href="assets/branding/logo-orbital-rhythm.svg">
+    <link rel="manifest" href="astral.webmanifest">
+    <link rel="stylesheet" href="astral.css">
+    <script src="astral.js"></script>
+    <script src="resonance.js?v=3"></script>
     <script src="star-voyage.js?v=3"></script>
-    <script src="resonance-ui.js?v=6"></script>
+    <script src="resonance-ui.js?v=7"></script>
     <script src="deck.js?v=2"></script><link rel="stylesheet" href="deck.css?v=1">
     <script>
         // --- FIREBASE CONFIG & ONLINE LEADERBOARD ---
@@ -9317,13 +9321,13 @@ body.ldm-on .note.note-cosmic {
                 speedFlow: "ALUR TEMPO",
                 tempoStable: "Tempo stabil",
                 phase: "FASE",
-                classicSub: "Flow standar dengan durasi, difficulty, dan batas miss pilihan.",
-                rankedSub: "90 detik. Pilihan kesulitan mengikuti peringkat.",
+                classicSub: "Pilih durasi, kesulitan, dan batas miss.",
+                rankedSub: "4 tombol · 90 detik · Kesulitan otomatis",
                 survivalSub: "Tanpa batas waktu. Tempo naik otomatis makin lama makin liar.",
-                overclockSub: "4 tombol wajib. Match 5 atau 10 menit dengan efek makin panas.",
-                multiSub: "Duel dua pemain dalam arena cyber split-screen.",
+                overclockSub: "4 tombol · 5 atau 10 menit. Tempo meningkat.",
+                multiSub: "Duel dua pemain di satu layar.",
                 rankedDesc: "Klik ranked untuk lihat tier sekarang, emblem, progres bintang, dan target rank berikutnya.",
-                rankedRequirement: "Kumpulkan bintang untuk promosi ke tier selanjutnya. MASTER→GRANDMASTER: 4★, GRANDMASTER→EPIC: 5★, EPIC→LEGEND: 6★, LEGEND→MYTHIC: 8★, MYTHIC→IMMORTAL: 10★. IMMORTAL: kumpulkan POIN selamanya!",
+                rankedRequirement: "Menang +1★. Tanpa miss dengan akurasi ≥98% +2★. Sisa bintang dibawa saat promosi.",
                 survivalDesc: "0-1 menit NOOB, 1-3 PRO, 3-5 HACKER, 5-8 GOD, lalu terus naik sedikit demi sedikit.",
                 overclockDesc: "Pilih 5 atau 10 menit. Semakin lama match berjalan, note dan background ikut makin agresif.",
                 rulesText: `
@@ -9337,13 +9341,10 @@ body.ldm-on .note.note-cosmic {
                     * <b>GHOST HIT:</b> Mencet asal tanpa note = MISS +2.<br>
                     * <b>COMBO MULTIPLIER:</b> Setiap 10 combo = +0.5x poin (1x, 1.5x, 2x, ...).<br>
                     <!-- rules-section -->* <b>CLASSIC:</b> Pilih batas miss: 25 / 50 / 100 / 200 / ∞ Tanpa Batas.<br>
-                    * <b>RANKED:</b> Pilihan difficulty mengikuti rank pemain.<br>
-                    * Poin bintang: EXPERT 2key=+2★ 3key=+2★ 4key=+3★<br>
-                    * INSANE 2key=+3★ 3key=+3★ 4key=+4★<br>
-                    * IMPOSSIBLE 2key=+4★ 3key=+4★ 4key=+6★<br>
+                    * <b>Peringkat:</b> 4 tombol · 90 detik · Kesulitan otomatis. Menang +1★. Tanpa miss dengan akurasi ≥98% +2★. Sisa bintang dibawa saat promosi.<br>
                     * Urutan rank: {rankLadder}. Angka di tiap panah menunjukkan bintang untuk naik rank.<br>
                     * <b>{mythic}:</b> Kalah, mulai ulang, atau keluar mengurangi 2★.<br>
-                    * <b>{immortal}:</b> Menang memberi +5 poin (2 tombol), +8 (3 tombol), atau +12 (4 tombol).<br>
+                    * <b>{immortal}:</b> 10 poin per kemenangan, 15 untuk kemenangan tanpa miss dengan akurasi ≥98%<br>
                     * Di {mythic} dan {immortal}, note makin cepat seiring waktu.<br>
                     * SURVIVAL: Tanpa batas waktu, tempo otomatis naik sesuai menit bermain.<br>
                     * Miss limit survival: 2 key=50 | 3 key=75 | 4 key=125.<br>
@@ -9425,12 +9426,12 @@ body.ldm-on .note.note-cosmic {
                 menuNoRecord: "—",
                 // Mode chip labels per bahasa
                 chipArcade: "ARKADE",
-                chipLadder: "TANGGA",
+                chipLadder: "PERINGKAT",
                 chipEndless: "ABADI",
                 chipRush: "KILAT",
                 chipPvp: "DUEL",
                 chipInfo: "INFO",
-                chipBoard: "SKOR",
+                chipBoard: "KOLEKSI",
                 // Leaderboard
                 leaderboard: "PAPAN PERINGKAT",
                 lbSub: "Skor ranked tertinggi dari semua pemain",
@@ -9491,12 +9492,12 @@ body.ldm-on .note.note-cosmic {
                 tempoStable: "Tempo stable",
                 phase: "PHASE",
                 classicSub: "Standard flow with manual duration, difficulty, and miss limit.",
-                rankedSub: "90 seconds. Difficulty options depend on your rank.",
+                rankedSub: "4 keys · 90 seconds · Automatic difficulty",
                 survivalSub: "No time cap. Tempo auto-scales the longer you stay alive.",
                 overclockSub: "Fixed 4 keys. 5 or 10 minute runs with rising pressure.",
                 multiSub: "Two-player duel inside a split cyber arena.",
                 rankedDesc: "Opening Ranked now shows your current tier, emblem, star progress, and next promotion target.",
-                rankedRequirement: "Earn stars to promote to the next tier. MASTER→GRANDMASTER: 4★, GRANDMASTER→EPIC: 5★, EPIC→LEGEND: 6★, LEGEND→MYTHIC: 8★, MYTHIC→IMMORTAL: 10★. IMMORTAL: accumulate POIN forever!",
+                rankedRequirement: "Win +1★. No misses with ≥98% accuracy +2★. Extra stars carry over.",
                 survivalDesc: "0-1 min NOOB, 1-3 PRO, 3-5 HACKER, 5-8 GOD, then it keeps climbing little by little.",
                 overclockDesc: "Pick 5 or 10 minutes. The longer the run lasts, the faster notes and FX become.",
                 rulesText: `
@@ -9510,13 +9511,10 @@ body.ldm-on .note.note-cosmic {
                     * <b>GHOST HIT:</b> Random key spam = MISS +2.<br>
                     * <b>COMBO MULTIPLIER:</b> Every 10 combo = +0.5x points (1x, 1.5x, 2x, ...).<br>
                     <!-- rules-section -->* <b>CLASSIC:</b> Choose miss limit: 25 / 50 / 100 / 200 / ∞ No Limit.<br>
-                    * <b>RANKED:</b> Available difficulties depend on your rank.<br>
-                    * Star points: EXPERT 2key=+2★ 3key=+2★ 4key=+3★<br>
-                    * INSANE 2key=+3★ 3key=+3★ 4key=+4★<br>
-                    * IMPOSSIBLE 2key=+4★ 3key=+4★ 4key=+6★<br>
+                    * <b>Ranked:</b> 4 keys · 90 seconds · Automatic difficulty. Win +1★. No misses with ≥98% accuracy +2★. Extra stars carry over.<br>
                     * Rank order: {rankLadder}. Each arrow shows the stars needed to advance.<br>
                     * <b>{mythic}:</b> Losing, restarting or leaving costs 2★.<br>
-                    * <b>{immortal}:</b> A win awards 5 points (2 keys), 8 (3 keys) or 12 (4 keys).<br>
+                    * <b>{immortal}:</b> 10 points per win, 15 with no misses and ≥98% accuracy<br>
                     * Notes speed up over time in {mythic} and {immortal}.<br>
                     * SURVIVAL: No time limit, tempo rises automatically by survival time.<br>
                     * Survival miss limit: 2 keys=50 | 3 keys=75 | 4 keys=125.<br>
@@ -9668,12 +9666,12 @@ body.ldm-on .note.note-cosmic {
                 tempoStable: "テンポ安定",
                 phase: "フェーズ",
                 classicSub: "時間・難易度・ミス上限を自由に設定。",
-                rankedSub: "90秒。ランクに応じて難易度を選択。",
+                rankedSub: "4キー・90秒・ランク別の自動難易度",
                 survivalSub: "時間制限なし。生き残るほどテンポが上がる。",
                 overclockSub: "4キー固定。5分か10分、どんどん加速。",
                 multiSub: "サイバーアリーナでの2人対戦。",
                 rankedDesc: "現在のティア・エンブレム・スター進捗・次の昇格目標を確認。",
-                rankedRequirement: "スターを集めて昇格。MASTER→GM:4★ GM→EPIC:5★ EPIC→LEGEND:6★ LEGEND→MYTHIC:8★ MYTHIC→IMMORTAL:10★",
+                rankedRequirement: "勝利で★1、ミスなしで精度98%以上なら★2。余ったスターは昇格時に繰り越されます。",
                 survivalDesc: "0-1分NOOB、1-3分PRO、3-5分HACKER、5-8分GOD、その後も上昇。",
                 overclockDesc: "5分か10分を選択。時間が経つほどノートとエフェクトが激しくなる。",
                 rulesText: `
@@ -9687,13 +9685,10 @@ body.ldm-on .note.note-cosmic {
                     * <b>ゴーストヒット:</b> ノートなしでキーを押す = ミス+2。<br>
                     * <b>コンボ倍率:</b> 10コンボごとに+0.5倍(1x, 1.5x, 2x...)。<br>
                     <!-- rules-section -->* <b>クラシック:</b> ミス上限: 25/50/100/200/∞。<br>
-                    * <b>ランク:</b> ランクに応じて難易度が変わります。<br>
-                    * EXPERT 2key=+2★ 3key=+2★ 4key=+3★<br>
-                    * INSANE 2key=+3★ 3key=+3★ 4key=+4★<br>
-                    * IMPOSSIBLE 2key=+4★ 3key=+4★ 4key=+6★<br>
+                    * <b>ランク:</b> 4キー・90秒・ランク別の自動難易度. 勝利で★1、ミスなしで精度98%以上なら★2。余ったスターは昇格時に繰り越されます。<br>
                     * ランク順: {rankLadder}。矢印の数字は昇格に必要なスター数です。<br>
                     * <b>{mythic}:</b> 敗北・リスタート・退出で星-2のペナルティ。<br>
-                    * <b>{immortal}:</b> 勝利で2キー+5、3キー+8、4キー+12ポイント。<br>
+                    * <b>{immortal}:</b> 勝利で10ポイント、ミスなしで精度98%以上なら15ポイント<br>
                     * SURVIVAL: 時間制限なし、自動でテンポ上昇。<br>
                     * OVERCLOCK: 4キー固定、5分か10分、加速し続ける。<br>
                     * MULTIPLAYER: 2人でスコアを競います。開始前にミス上限を選択。レーンは各プレイヤーで別々にランダム選択され、同じレーンが続くこともあります。<br>
@@ -10879,10 +10874,7 @@ body.ldm-on .note.note-cosmic {
         const RANKS = ['WARRIOR', 'ELITE', 'MASTER', 'GRANDMASTER', 'EPIC', 'LEGEND', 'MYTHIC', 'IMMORTAL'];
         // Stars required to promote FROM each rank (index matches RANKS)
         // WARRIOR=3, ELITE=3, MASTER=4, GRANDMASTER=5, EPIC=6, LEGEND=8, MYTHIC=10, IMMORTAL=∞(poin)
-        const RANK_STARS_NEEDED = [3, 3, 4, 5, 6, 8, 10, Infinity];
-        // IMMORTAL poin per win by key count: 2key=+5, 3key=+8, 4key=+12
-        const IMMORTAL_POIN_TABLE = { 2: 5, 3: 8, 4: 12 };
-        const IMMORTAL_POIN_PER_WIN = 5; // fallback (used in display before match starts)
+        const RANK_STARS_NEEDED = [5,5,6,7,8,9,10,Infinity];
         // MYTHIC penalty: lose/restart/exit = -2 stars (floor 0)
         const MYTHIC_PENALTY_STARS = 2;
         const TEMPO_PRESETS = {
@@ -11313,57 +11305,17 @@ body.ldm-on .note.note-cosmic {
             };
             const chipLabel = chipLabels[chip] || chip;
 
-            // Custom SVG icon for RANKED (LADDER chip)
-            const rankedSvgIcon = chip === 'LADDER' ? `
-                <span class="mode-entry-icon" style="display:block;margin-bottom:10px;">
-                    <svg class="ranked-icon-svg" viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg">
-                        <!-- Crown base -->
-                        <path d="M8 34 L40 34 L37 42 L11 42 Z" fill="url(#rg1)" opacity="0.95"/>
-                        <!-- Crown body -->
-                        <path d="M6 20 L12 30 L18 18 L24 28 L30 18 L36 30 L42 20 L40 34 L8 34 Z" fill="url(#rg2)" opacity="0.95"/>
-                        <!-- Crown points -->
-                        <circle cx="6" cy="20" r="3" fill="#ffd86b" opacity="0.9"/>
-                        <circle cx="24" cy="14" r="3.5" fill="#fff8cf" opacity="1"/>
-                        <circle cx="42" cy="20" r="3" fill="#ffd86b" opacity="0.9"/>
-                        <!-- Center gem -->
-                        <ellipse cx="24" cy="27" rx="5" ry="4" fill="url(#rg3)" opacity="0.95"/>
-                        <ellipse cx="24" cy="26" rx="2.5" ry="2" fill="rgba(255,255,255,0.7)"/>
-                        <!-- Side gems -->
-                        <circle cx="14" cy="30" r="2.5" fill="url(#rg4)" opacity="0.85"/>
-                        <circle cx="34" cy="30" r="2.5" fill="url(#rg4)" opacity="0.85"/>
-                        <!-- Shine lines on crown -->
-                        <line x1="11" y1="34" x2="13" y2="42" stroke="rgba(255,248,207,0.3)" stroke-width="0.8"/>
-                        <line x1="37" y1="34" x2="35" y2="42" stroke="rgba(255,248,207,0.3)" stroke-width="0.8"/>
-                        <!-- Star sparkles -->
-                        <path d="M24 8 L24.8 11 L28 11 L25.5 13 L26.5 16 L24 14.2 L21.5 16 L22.5 13 L20 11 L23.2 11 Z" fill="#fff8cf" opacity="0.9"/>
-                        <defs>
-                            <linearGradient id="rg1" x1="0%" y1="0%" x2="0%" y2="100%">
-                                <stop offset="0%" stop-color="#ffd86b"/>
-                                <stop offset="100%" stop-color="#c87a00"/>
-                            </linearGradient>
-                            <linearGradient id="rg2" x1="0%" y1="0%" x2="100%" y2="100%">
-                                <stop offset="0%" stop-color="#fff8cf"/>
-                                <stop offset="40%" stop-color="#ffd86b"/>
-                                <stop offset="100%" stop-color="#9a5c00"/>
-                            </linearGradient>
-                            <radialGradient id="rg3" cx="50%" cy="40%" r="50%">
-                                <stop offset="0%" stop-color="#bc13fe"/>
-                                <stop offset="60%" stop-color="#7a00cc"/>
-                                <stop offset="100%" stop-color="#3a0066"/>
-                            </radialGradient>
-                            <radialGradient id="rg4" cx="40%" cy="35%" r="50%">
-                                <stop offset="0%" stop-color="#00f2ff"/>
-                                <stop offset="100%" stop-color="#0066aa"/>
-                            </radialGradient>
-                        </defs>
-                    </svg>
-                </span>` : `<div class="mode-entry-icon">${meta.icon}</div>`;
+            const art = onClick === 'showSpamMode()' ? 'spam' : ({
+                ARCADE:'classic', LADDER:'ranked', ENDLESS:'survival', RUSH:'overclock',
+                PVP:'multiplayer', INFO:'rules', BOARD:'gacha', MUSIC:'song'
+            })[chip];
+            const modeIcon = `<div class="mode-entry-icon rl-mode"><img alt="" src="assets/icons/modes/${art}.svg">${locked?'<img class="rl-lock" alt="" src="assets/icons/navigation/lock.svg">':''}</div>`;
 
             if (locked) {
                 return `
                     <div class="mode-entry ${meta.cls} mode-entry-locked" onclick="${onClick}" style="cursor:pointer;opacity:0.55;position:relative;">
                         <div class="mode-chip">${chipLabel}</div>
-                        <div class="mode-entry-icon" style="filter:grayscale(0.6);">🔒</div>
+                        ${modeIcon}
                         <button class="btn ${btnClass}" style="opacity:0.75;">${label}</button>
                         <div class="mode-btn-sub" style="color:rgba(255,255,255,0.35);">${lockMsg || subtext}</div>
                         <div class="mode-entry-accent-bar" style="background:rgba(255,255,255,0.08);"></div>
@@ -11373,7 +11325,7 @@ body.ldm-on .note.note-cosmic {
             return `
                 <div class="mode-entry ${meta.cls}" onclick="${onClick}" style="cursor:pointer;">
                     <div class="mode-chip">${chipLabel}</div>
-                    ${rankedSvgIcon}
+                    ${modeIcon}
                     <button class="btn ${btnClass}" onclick="${onClick}" style="pointer-events:none;">${label}</button>
                     <div class="mode-btn-sub">${subtext}</div>
                     <div class="mode-entry-accent-bar" style="background:${meta.accentGrad};"></div>
@@ -11678,26 +11630,9 @@ body.ldm-on .note.note-cosmic {
         // GRANDMASTER/EPIC/LEGEND  → HACKER, GOD, IMPOSSIBLE
         // MYTHIC/IMMORTAL          → GOD, IMPOSSIBLE
         function getRankedDiffOptions(rank) {
-            const rankIdx = RANKS.indexOf(rank);
-            const isMythicPlus = rankIdx >= RANKS.indexOf('MYTHIC');
-            const isGrandmasterPlus = rankIdx >= RANKS.indexOf('GRANDMASTER');
-            if (isMythicPlus)      return ['INSANE','IMPOSSIBLE'];
-            if (isGrandmasterPlus) return ['EXPERT','INSANE','IMPOSSIBLE'];
-            return ['DEBUT','ELITE','EXPERT','INSANE','IMPOSSIBLE'];
+            const level = ['DEBUT','ELITE','ELITE','EXPERT','EXPERT','INSANE','INSANE','IMPOSSIBLE'];
+            return [level[Math.max(0,RANKS.indexOf(rank))]];
         }
-
-        // Star points table — extended for DEBUT/ELITE
-        const RANKED_STAR_POINTS = {
-            NOOB:       { 2: 1, 3: 1, 4: 1 },
-            PRO:        { 2: 1, 3: 1, 4: 2 },
-            HACKER:     { 2: 2, 3: 2, 4: 3 },
-            GOD:        { 2: 3, 3: 3, 4: 4 },
-            IMPOSSIBLE: { 2: 4, 3: 4, 4: 6 },
-            DEBUT:      { 2: 1, 3: 1, 4: 1 },
-            ELITE:      { 2: 1, 3: 1, 4: 2 },
-            EXPERT:     { 2: 2, 3: 2, 4: 3 },
-            INSANE:     { 2: 3, 3: 3, 4: 4 },
-        };
 
         function showRankedOverview() {
             if (!hasEliteModeAccess()) return showEliteModeLock();
@@ -11708,76 +11643,20 @@ body.ldm-on .note.note-cosmic {
             const starsNeeded = RANK_STARS_NEEDED[rankIdx] || 3;
             const isMaxRank = rankIdx >= RANKS.length - 1;
             const isImmortal = game.rank === 'IMMORTAL';
-            const isMythicPlus = rankIdx >= RANKS.indexOf('MYTHIC');
-            const isGrandmasterPlus = rankIdx >= RANKS.indexOf('GRANDMASTER');
-
-            const diffOptions = getRankedDiffOptions(game.rank);
-            const diffColors = { DEBUT:'btn-blue', ELITE:'btn-blue', EXPERT:'btn-purple', INSANE:'btn-gold', IMPOSSIBLE:'btn-red' };
-
-            let diffNote = '';
-            if (isMythicPlus) {
-                diffNote = `<p style="font-size:0.62rem; color:rgba(255,216,107,0.7); letter-spacing:2px; margin-top:8px;">⚡ ${currentLang === 'id' ? 'MYTHIC+: hanya INSANE & IMPOSSIBLE. Notes makin cepat!' : 'MYTHIC+: INSANE & IMPOSSIBLE only. Notes accelerate!'}</p>`;
-            } else if (isGrandmasterPlus) {
-                diffNote = `<p style="font-size:0.62rem; color:rgba(188,19,254,0.7); letter-spacing:2px; margin-top:8px;">⚡ ${currentLang === 'id' ? 'GRANDMASTER+: EXPERT, INSANE & IMPOSSIBLE.' : 'GRANDMASTER+: EXPERT, INSANE & IMPOSSIBLE only.'}</p>`;
-            } else {
-                diffNote = `<p style="font-size:0.62rem; color:rgba(0,242,255,0.6); letter-spacing:2px; margin-top:8px;">💡 ${currentLang === 'id' ? 'Semua difficulty tersedia. Makin susah = makin banyak bintang!' : 'All difficulties available. Harder = more stars!'}</p>`;
-            }
-            if (isImmortal) {
-                diffNote += `<p style="font-size:0.62rem; color:rgba(0,255,204,0.8); letter-spacing:2px; margin-top:4px;">💎 ${currentLang === 'id' ? 'Menang: 2key=+5 | 3key=+8 | 4key=+12 POIN (tak terbatas)' : 'Win: 2key=+5 | 3key=+8 | 4key=+12 POIN (unlimited)'}</p>`;
-            }
-            if (isMythicPlus && !isImmortal) {
-                diffNote += `<p style="font-size:0.62rem; color:rgba(255,77,77,0.85); letter-spacing:2px; margin-top:4px;">⚠️ ${currentLang === 'id' ? 'MYTHIC: Kalah/Restart/Exit = -2★' : 'MYTHIC: Lose/Restart/Exit = -2★'}</p>`;
-            }
-
-            const diffLabel = currentLang === 'id' ? 'PILIH DIFFICULTY' : currentLang === 'ja' ? '難易度を選択' : 'CHOOSE DIFFICULTY';
-            const rankedDiffButtons = `
-                <div style="margin-top:16px;">
-                    <p style="font-size:0.72rem; letter-spacing:3px; color:rgba(255,255,255,0.5); margin-bottom:12px;">${diffLabel}</p>
-                    <div style="display:grid; grid-template-columns:repeat(${Math.min(diffOptions.length,3)},1fr); gap:8px;">
-                        ${diffOptions.map(d => `<button class="btn ${diffColors[d]||'btn-blue'}" onclick="pickRankedKeys('${d}')">${d}</button>`).join('')}
-                    </div>
-                    ${diffNote}
-                </div>
-            `;
+            const level = getRankedDiffOptions(game.rank)[0];
+            const rankedDiffButtons = `<button class="btn btn-purple" onclick="startRankedMatch()">${level} · ${keybinds[4].join(' ')} · 90s</button>`;
 
             const starsDisplay = isImmortal
                 ? `<div class="rank-meta-card"><div class="rank-meta-label">POIN 💎</div><div class="rank-meta-value" style="color:#00ffcc;">${game.immortalPoin}</div></div>`
                 : `<div class="rank-meta-card"><div class="rank-meta-label">${t.rankStars}</div><div class="rank-meta-value">${game.stars}/${starsNeeded}</div></div>`;
 
             const progressBar = isImmortal
-                ? `<div class="rank-progress-bar"><div class="rank-progress-fill" style="width:${Math.min(100, (game.immortalPoin % 50) * 2)}%; background:linear-gradient(90deg,#00ffcc,#bc13fe);"></div></div><div class="rank-next-line" style="color:#00ffcc;">💎 IMMORTAL — ${currentLang === 'id' ? 'Poin terus bertambah selamanya' : 'Points accumulate forever'}</div>`
+                ? `<div class="rank-next-line">${getRankDisplayName(game.rank)}</div>`
                 : `<div class="rank-progress-bar"><div class="rank-progress-fill" style="width:${Math.min(100,(game.stars / starsNeeded) * 100)}%"></div></div><div class="rank-next-line">${isMaxRank ? `🏆 ${getRankDisplayName('IMMORTAL')}` : `${t.nextRank}: ${getRankDisplayName(nextRank)}`}</div>`;
 
-            const rankedPointsInfo = currentLang === 'id' ? `
-                <div class="ranked-info-box" style="margin-top:12px; font-size:0.72rem;">
-                    <b>Poin Bintang per Match:</b><br>
-                    DEBUT: 2key=+1★ | 3key=+1★ | 4key=+1★<br>
-                    ELITE: 2key=+1★ | 3key=+1★ | 4key=+2★<br>
-                    EXPERT: 2key=+2★ | 3key=+2★ | 4key=+3★<br>
-                    INSANE: 2key=+3★ | 3key=+3★ | 4key=+4★<br>
-                    IMPOSSIBLE: 2key=+4★ | 3key=+4★ | 4key=+6★<br>
-                    <b>Threshold:</b> WARRIOR/ELITE: 3★ | MASTER→GM: 4★ | GM→EPIC: 5★ | EPIC→LEGEND: 6★ | LEGEND→MYTHIC: 8★ | MYTHIC→IMMORTAL: 10★<br>
-                    <b style="color:#ffd86b;">MYTHIC:</b> Kalah/Restart/Exit = <span style="color:#ff4d4d;">-2★</span><br>
-                    <b style="color:#00ffcc;">IMMORTAL:</b> Menang: 2key=+5 | 3key=+8 | 4key=+12 💎 POIN (tak terbatas)
-                </div>
-            ` : `
-                <div class="ranked-info-box" style="margin-top:12px; font-size:0.72rem;">
-                    <b>Star Points per Match:</b><br>
-                    DEBUT: 2key=+1★ | 3key=+1★ | 4key=+1★<br>
-                    ELITE: 2key=+1★ | 3key=+1★ | 4key=+2★<br>
-                    EXPERT: 2key=+2★ | 3key=+2★ | 4key=+3★<br>
-                    INSANE: 2key=+3★ | 3key=+3★ | 4key=+4★<br>
-                    IMPOSSIBLE: 2key=+4★ | 3key=+4★ | 4key=+6★<br>
-                    <b>Thresholds:</b> WARRIOR/ELITE: 3★ | MASTER→GM: 4★ | GM→EPIC: 5★ | EPIC→LEGEND: 6★ | LEGEND→MYTHIC: 8★ | MYTHIC→IMMORTAL: 10★<br>
-                    <b style="color:#ffd86b;">MYTHIC:</b> Lose/Restart/Exit = <span style="color:#ff4d4d;">-2★</span><br>
-                    <b style="color:#00ffcc;">IMMORTAL:</b> Win: 2key=+5 | 3key=+8 | 4key=+12 💎 POIN (unlimited)
-                </div>
-            `;
-
-            const progressInfo = isImmortal
-                ? (currentLang === 'id' ? 'Rank tertinggi! Kumpulkan POIN sebanyak-banyaknya!' : 'Max rank! Accumulate POIN endlessly!')
-                : (isMaxRank ? (currentLang === 'id' ? 'Rank tertinggi! Pertahankan!' : 'Max rank! Maintain it!') : (currentLang === 'id' ? `Butuh ${starsNeeded}★ untuk naik ke ${getRankDisplayName(nextRank)}` : `Need ${starsNeeded}★ to reach ${getRankDisplayName(nextRank)}`));
-
+            const rankedPointsInfo = isImmortal
+                ? '<div class="ranked-info-box">+10 / +15 ◆</div>' : '';
+            const progressInfo = t.rankedSub;
             showMenu(`
                 <div class="menu-eyebrow">${t.rankStatus}</div>
                 <div style="display:flex; justify-content:center; gap:10px; margin-bottom:14px; flex-wrap:wrap;">
@@ -11785,12 +11664,13 @@ body.ldm-on .note.note-cosmic {
                 </div>
                 <div class="rank-preview-layout">
                     <div class="rank-preview-panel ${currentCfg.className}">
-                        ${renderRankBadge(game.rank, game.stars)}
+                        <img class="rl-emblem" alt="" src="assets/ranks/${['street-performer','rising-star','virtuoso','maestro','superstar','rhythm-lord','demi-god','the-eternal-legend'][rankIdx]}.svg">
+                        ${renderRankBadge(game.rank, game.stars,true)}
                     </div>
                     <div class="rank-details-panel">
                         <h2 style="color:var(--perfect-gold); margin-top:0;">${t.currentRank}</h2>
                         <div class="ranked-info-box">
-                            ${t.rankedDesc}<br><br>
+                            ${isImmortal ? (currentLang==='ja'?'ミスなし・精度98%以上で15ポイント、それ以外の勝利で10ポイント':currentLang==='id'?'Menang +10 poin, tanpa miss dan akurasi ≥98% +15 poin':'Win +10 points, or +15 with no misses and ≥98% accuracy') : t.rankedRequirement}<br><br>
                             <b>${progressInfo}</b>
                         </div>
                         ${progressBar}
@@ -12270,21 +12150,12 @@ body.ldm-on .note.note-cosmic {
         function showRankedLeaderboard()   { showLeaderboard(); }
         function showSurvivalLeaderboard() { showLeaderboard(); setTimeout(function(){ window._lbSwitchTab && window._lbSwitchTab('survival'); }, 50); }
 
-        function pickRankedKeys(difficulty) {
-            game.difficulty = difficulty;
-            const t = _t();
-            const laneButtons = getLaneOptions().map(option => {
-                return `<button class="btn btn-purple" onclick="startRankedMatch(${option.count})">${option.label}</button>`;
-            }).join('<br>');
-            showMenu(`
-                <div class="menu-eyebrow">RANKED · ${difficulty}</div>
-                <h2 style="color:var(--neon-purple);">${t.chooseKeys}</h2>
-                ${laneButtons}
-            `);
-        }
+        function pickRankedKeys() { startRankedMatch(); }
 
-        function startRankedMatch(lanes) {
-            game.lanes = lanes;
+        function startRankedMatch() {
+            if (!hasEliteModeAccess()) return showEliteModeLock();
+            game.difficulty = getRankedDiffOptions(game.rank)[0];
+            game.lanes = 4;
             game.duration = Resonance.seconds;
             game.timeLeft = game.duration;
             game.isEndless = false;
@@ -12468,11 +12339,7 @@ body.ldm-on .note.note-cosmic {
                 const starsNeeded = RANK_STARS_NEEDED[rankIdx] || 3;
                 const isImmortal = game.rank === 'IMMORTAL';
                 const isMythicRank = game.rank === 'MYTHIC';
-                const diffTable = RANKED_STAR_POINTS[game.difficulty];
-                const earnedPoints = diffTable ? (diffTable[game.lanes] || 1) : 1;
-                // IMMORTAL: reward by key count
-                const immortalEarned = IMMORTAL_POIN_TABLE[game.lanes] || IMMORTAL_POIN_PER_WIN;
-                const rewardText = isImmortal ? `+${immortalEarned} 💎 POIN` : `+${earnedPoints}★`;
+                const rewardText = isImmortal ? '+10 / +15 ◆' : '+1 / +2 ★';
                 cards += `<div class="match-confirm-card" style="border-color:rgba(241,196,15,0.35);">
                     <span class="match-confirm-icon">🏅</span>
                     <div class="match-confirm-label">${currentLang === 'id' ? 'REWARD MENANG' : 'WIN REWARD'}</div>
@@ -15275,7 +15142,7 @@ ${Deck.panels()}<div class="match-confirm-btns">
             const content = `
                 <div class="menu-hero">
                     <div class="menu-header-badge">✦ CYBERPUNK RHYTHM PROTOCOL ✦</div>
-                    <h1>${t.title}</h1>
+                    <h1><img class="rl-symbol" alt="" src="assets/branding/logo-orbital-rhythm.svg">${t.title}</h1>
                     <div class="menu-title-deco">
                         <div class="menu-title-deco-line"></div>
                         <div class="menu-title-deco-diamond"></div>
@@ -15350,6 +15217,7 @@ ${Deck.panels()}<div class="match-confirm-btns">
                 </div>
 
                 <div style="display:flex;gap:8px;flex-wrap:wrap;justify-content:center">
+                    <button class="btn btn-blue" onclick="Astral.open()"><img width="20" alt="" src="assets/icons/navigation/account.svg"> ${currentLang==='ja'?'プロフィール':currentLang==='id'?'PROFIL':'PROFILE'}</button>
                     <button class="btn btn-blue" onclick="showKeybindSettings()">${currentLang === 'ja' ? 'キー設定' : currentLang === 'id' ? 'ATUR TOMBOL' : 'KEY SETTINGS'}</button>
                     <button class="btn btn-blue" onclick="showTutorial()">${currentLang === 'ja' ? 'チュートリアル' : 'Tutorial'}</button>
                     <button class="btn btn-purple" onclick="showLeaderboard()">${currentLang === 'ja' ? 'リーダーボード' : 'Leaderboard'}</button>
@@ -16238,6 +16106,10 @@ ${Deck.panels()}<div class="match-confirm-btns">
         }
 
         function pickMode(m) {
+            if (['rank','survival'].includes(m) && navigator.onLine===false) {
+                showToast(currentLang==='ja'?'インターネット接続が必要です':currentLang==='id'?'Perlu koneksi internet':'Internet connection required');
+                return;
+            }
             game.mode = m;
             if (m === 'rank') return showRankedOverview();
             if (m === 'survival') return showSurvivalSetup();
@@ -17404,15 +17276,12 @@ ${Deck.panels()}<div class="match-confirm-btns">
                     const isImmortal = game.rank === 'IMMORTAL';
 
                     if (isImmortal) {
-                        // IMMORTAL: poin per win based on key count (2key=+5, 3key=+8, 4key=+12)
-                        const earnedPoin = IMMORTAL_POIN_TABLE[game.lanes] || IMMORTAL_POIN_PER_WIN;
+                        const earnedPoin = game.miss1===0 && getPlayerAccuracy('p1')>=98 ? 15 : 10;
                         game.immortalPoin += earnedPoin;
                         saveResult(() => localStorage.setItem('immortalPoin', game.immortalPoin));
-                        reasonText = `+${earnedPoin} POIN! TOTAL: ${game.immortalPoin} 💎`;
+                        reasonText = `+${earnedPoin} ${currentLang==='ja'?'ポイント':currentLang==='id'?'poin':'points'} · ${game.immortalPoin} ◆`;
                     } else {
-                        // Calculate star points based on difficulty + key count
-                        const diffTable = RANKED_STAR_POINTS[game.difficulty];
-                        const earnedPoints = diffTable ? (diffTable[game.lanes] || 1) : 1;
+                        const earnedPoints = game.miss1===0 && getPlayerAccuracy('p1')>=98 ? 2 : 1;
                         game.stars += earnedPoints;
 
                         const starsNeeded = RANK_STARS_NEEDED[rankIdx] || 3;
@@ -17420,7 +17289,7 @@ ${Deck.panels()}<div class="match-confirm-btns">
                         if (game.stars >= starsNeeded) {
                             if (rankIdx < RANKS.length - 1) {
                                 game.rank = RANKS[rankIdx + 1];
-                                game.stars = 0;
+                                game.stars -= starsNeeded;
                                 reasonText = t.rankUp;
                             } else {
                                 game.stars = starsNeeded;
@@ -17457,6 +17326,7 @@ ${Deck.panels()}<div class="match-confirm-btns">
             }
             }
             saveResult(recordClassicEliteRound);
+            if (typeof Astral !== 'undefined' && (reasonKey === 'finished' || game.mode === 'survival')) saveResult(() => Astral.record());
             // Track classic difficulty completions for unlock system
             if (game.mode === 'classic' && reasonKey === 'finished' && game.score1 > 0) {
                 const lbUser = _getCurrentUser();
@@ -17520,6 +17390,7 @@ ${Deck.panels()}<div class="match-confirm-btns">
 
             showMenu(`
                 <div class="menu-eyebrow">${getModeLabel(game.mode)}</div>
+                ${game.mode!=='multi' && ['finished','limitMiss'].includes(reasonKey) ? '<img class="rl-result" alt="" src="assets/results/'+(reasonKey==='finished'?'victory':'defeat')+'.webp">' : ''}
                 <h1 style="font-size:2rem;">${reasonText}</h1>
                 ${isNewHighScore ? `<p style="color:var(--perfect-gold);">${t.newHighScore}</p>` : ''}
                 ${saveFailed ? '<p role="alert">' + (isId ? 'Sebagian progres gagal disimpan di browser ini.' : isJa ? '一部の進捗を保存できませんでした。' : 'Some progress could not be saved in this browser.') + '</p>' : ''}
@@ -17574,6 +17445,10 @@ ${Deck.panels()}<div class="match-confirm-btns">
 
         // Validate at the start boundary as well as in menu buttons/replays.
         function validateGameplayAccess() {
+            if (['rank','survival'].includes(game.mode) && typeof navigator!=='undefined' && navigator.onLine===false) {
+                showToast(currentLang==='ja'?'インターネット接続が必要です':currentLang==='id'?'Perlu koneksi internet':'Internet connection required');
+                return false;
+            }
             if (['song', 'rank', 'survival'].includes(game.mode) && !hasEliteModeAccess()) {
                 showToast(getUnlockProgressText(), '#ff6b00');
                 initMainMenu();
@@ -17586,10 +17461,7 @@ ${Deck.panels()}<div class="match-confirm-btns">
                     showRankedOverview();
                     return false;
                 }
-                if (![2, 3, 4].includes(game.lanes)) {
-                    pickRankedKeys(game.difficulty);
-                    return false;
-                }
+                game.lanes = 4;
                 game.duration = Resonance.seconds;
                 game.timeLeft = game.duration;
                 game.isEndless = false;
@@ -17625,11 +17497,7 @@ ${Deck.panels()}<div class="match-confirm-btns">
                 return base;
             }
             if (game.mode === 'rank') {
-                // Ranked: EXPERT/INSANE/IMPOSSIBLE only — +10 added to all difficulties
-                let base = { HACKER: 40, GOD: 35, IMPOSSIBLE: 28, EXPERT: 40, INSANE: 35 }[game.difficulty] || 40;
-                if (game.lanes === 4) base += 10;
-                if (game.lanes === 3) base += 5;
-                return Math.round(base * Resonance.seconds / 60);
+                return [45,40,35,30,27,24,21,18][RANKS.indexOf(game.rank)] ?? 45;
             }
             if (game.mode === 'multi') {
                 // Multi: maxMiss is always set explicitly by setMaxMiss(), fallback only
@@ -17894,6 +17762,8 @@ ${Deck.panels()}<div class="match-confirm-btns">
         // the summon dialog (registered earlier) in charge of their own shortcuts.
         window.addEventListener('keydown', e => {
             if(e.key!=='Escape')return;
+            const overlay=document.querySelector('#loop-lab[open],#astral[open]');
+            if(overlay){e.preventDefault();e.stopImmediatePropagation();overlay.close();return}
             e.preventDefault();
             e.stopImmediatePropagation();
             handleGameplayKeyDown(e);
@@ -18005,6 +17875,7 @@ ${Deck.panels()}<div class="match-confirm-btns">
             game[comboField] = (game[comboField] || 0) + 1;
             const stats = getPlayerStats(player);
             stats[judgment]++;
+            if(kind==='hold' && judgment==='perfect') stats.holds=(stats.holds||0)+1;
             stats.maxCombo = Math.max(stats.maxCombo, game[comboField]);
         }
 
@@ -18430,7 +18301,7 @@ ${Deck.panels()}<div class="match-confirm-btns">
     </script>
     <link rel="stylesheet" href="song-mode.css?v=6">
     <link rel="stylesheet" href="responsive-game.css?v=2">
-    <script src="song-mode.js?v=31"></script>
+    <script src="song-mode.js?v=32"></script>
     <script src="arcade-music.js?v=1"></script>
 </body>
 </html>

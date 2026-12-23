@@ -110,19 +110,170 @@ function renderSongRules() {
         'Use the song clock after the countdown when reporting musical timing.'
     ];
     rows.push(`Bossfight · ${bossTitle} · 2:07 · 4K · Elite 450 / Insane 637 · ${currentLang==='ja'?'最後の1.6秒は休み':currentLang==='id'?'Jeda penutup 1,6 detik':'Final 1.6 seconds are silent on the lanes'}`);
+    rows.push(currentLang==='ja'
+        ? '難易度選択後、区間練習で開始・終了秒と速度を設定できます。報酬やミス上限はありません。オンライン時に2曲を保存すると同じブラウザでオフライン練習が可能です。ランクとサバイバルには接続が必要です。'
+        : currentLang==='id'
+        ? 'Setelah memilih kesulitan, buka Latihan Segmen. Atur detik awal, akhir, dan tempo. Latihan tanpa hadiah atau batas miss. Simpan kedua lagu saat online untuk latihan offline di browser ini. Ranked dan Survival perlu koneksi.'
+        : 'After choosing difficulty, open Practice Segment. Set start and end seconds and speed. Practice has no rewards or miss cap. Save both songs while online to practice offline in this browser. Ranked and Survival require a connection.');
     return `<section id="song-rules" class="rules-card"><h3>${songModeTitle()} · Isolation / Bossfight</h3><ul>${rows.map(row=>`<li>${row}</li>`).join('')}</ul></section>`;
 }
 function showSongSetup() {
     if (!hasEliteModeAccess()) return showEliteModeLock();
     const id = currentLang === 'id', ja = currentLang === 'ja';
-    showMenu(`<h1>♫ ${songModeTitle()}</h1><h2>Isolation · Nighthawk22</h2><p>${keybinds[4].join(' ')} · 3:19</p>
+    showMenu(`<h1>♫ ${songModeTitle()}</h1><p>${keybinds[4].join(' ')} · 4K</p>
         <p>${ja?'ラインにノートの中心を合わせよう':id?'Tekan saat tengah note menyentuh garis.':'Hit when the note center meets the line.'}</p>
         <p>${ja?'色はレーンを示します。◆ は複数キーの同時押し。':id?'Warna menunjukkan jalur. ◆ berarti beberapa tombol bersamaan.':'Colors show lanes. ◆ means press multiple keys together.'}</p>
-        <button class="btn btn-blue" onclick="prepareSong()">${ja?'Isolation を選択':id?'PILIH ISOLATION':'SELECT ISOLATION'}</button>
-        <h2>${bossTitle}</h2><p>Bossfight · 4K · 2:07</p>
-        <button class="btn btn-purple" onclick="prepareSong('boss')">${ja?'選択':id?'PILIH':'SELECT'} · BOSSFIGHT</button><p id="song-status" role="status"></p>`);
+        <div class="rl-tracks">
+        <button class="btn btn-blue" onclick="prepareSong()"><img alt="" src="assets/songs/isolation.webp">Isolation<small>Nighthawk22 · 3:19</small></button>
+        <button class="btn btn-purple" onclick="prepareSong('boss')"><img alt="" src="assets/songs/dr-finkelfrackens-cure.webp">${bossTitle}<small>Bossfight · 2:07</small></button>
+        </div>
+        <button class="btn btn-blue" onclick="saveOfflineGame(this)">${ja?'ゲームと2曲を端末に保存':id?'Simpan game dan 2 lagu untuk offline':'Save game and both songs offline'}</button>
+        <p id="offline-status" role="status"></p><p id="song-status" role="status"></p>`);
+}
+async function saveOfflineGame(btn){
+    const status=document.getElementById('offline-status');
+    const tr=(id,en,ja)=>currentLang==='ja'?ja:currentLang==='id'?id:en;
+    btn.disabled=true;
+    status.textContent=tr('Mengunduh…','Downloading…','ダウンロード中…');
+    try{
+        if(!navigator.serviceWorker || !navigator.onLine)throw Error();
+        const reg=await navigator.serviceWorker.register('./astral-sw.js');
+        const worker=reg.installing||reg.waiting||reg.active;
+        if(!worker)throw Error();
+        await new Promise((resolve,reject)=>{
+            function check(){
+                if(worker.state==='activated')resolve();
+                if(worker.state==='redundant')reject();
+            }
+            worker.addEventListener('statechange',check);
+            check();
+        });
+        const cache=await caches.open('rhythm-astral:'+reg.scope+':1');
+        if(!await cache.match('./Isolation%20-%20Game.opus'))throw Error();
+        status.textContent=tr('Tersedia offline di browser ini.','Available offline in this browser.','このブラウザでオフライン利用できます。');
+    }catch{
+        status.textContent=tr('Gagal menyimpan. Cek koneksi dan ruang penyimpanan.','Download failed. Check your connection and storage.','保存できません。接続と空き容量を確認してください。');
+    }finally{btn.disabled=false}
 }
 const lastSongPatterns = new Map();
+// A practice loop uses its own clock and never enters the score/reward pipeline.
+function practiceSection(){
+    if(!songBuffer || !songChart.length || document.querySelector('#loop-lab') || !hasEliteModeAccess())return;
+    const tr=(id,en,ja)=>currentLang==='ja'?ja:currentLang==='id'?id:en;
+    const d=document.createElement('dialog'), duration=Math.floor(songBuffer.duration);
+    d.id='loop-lab';
+    d.innerHTML=`<form><strong>${songTitle()} · ${songDifficultyLabel(game.difficulty)}</strong>
+        <p>${tr('Latihan · Tanpa hadiah atau batas miss','Practice · No rewards or miss limit','練習 · 報酬なし、ミス無制限')}</p>
+        <div class="loop-fields">
+        <label>${tr('Mulai (dtk)','Start (s)','開始（秒）')}<input type="number" name="from" min="0" value="0" max="${duration-1}" required></label>
+        <label>${tr('Akhir (dtk)','End (s)','終了（秒）')}<input type="number" name="to" min="1" max="${duration}" value="30" required></label>
+        <label>${tr('Tempo','Speed','速度')}<select name="speed"><option value=".5">50%</option><option value=".75" selected>75%</option><option value=".9">90%</option><option value="1">100%</option></select></label></div>
+        <label><input name="repeat" type="checkbox" checked> ${tr('Ulangi segmen','Loop segment','区間リピート')}</label>
+        <output role="status"></output>
+        <canvas width="480" height="420"></canvas>
+        <div class="loop-fields"><button type="button">${tr('Kembali','Back','戻る')}</button><button type="submit"></button></div></form>`;
+    document.body.append(d);
+    const form=d.querySelector('form'), fields=form.elements, out=d.querySelector('output'),btn=d.querySelector('[type=submit]');
+    const lanes=Object.keys(songLaneColors), keys=keybinds[4].map(k=>k.toUpperCase());
+    const canvas=d.querySelector('canvas'),ctx=canvas.getContext('2d'),abort=new AbortController();
+    const opts={signal:abort.signal};
+    let source,raf,origin,start,end,rate,chart=[],hits=0,miss=0,active=false;
+    const down=new Set(), pointers=new Map();
+    const now=()=>start+(songAudio.currentTime-origin)*rate;
+    const report=()=>out.textContent=tr('Kena','Hit','成功')+' '+hits+'  ·  '+tr('Lewat','Miss','ミス')+' '+miss;
+    function paint(t){
+        ctx.fillStyle='#060b1e';ctx.fillRect(0,0,480,420);
+        for(const [i,k] of lanes.entries()){
+            ctx.fillStyle=down.has(i)?'#1c4766':'#111932';ctx.fillRect(i*120+2,0,116,420);
+            ctx.fillStyle=songLaneColors[k];ctx.font='bold 24px system-ui';ctx.textAlign='center';ctx.fillText(keys[i],60+i*120,400);
+        }
+        ctx.fillStyle='#e8fcff';ctx.fillRect(0,354,480,3);
+        for(const n of chart){
+            if(n.done)continue;
+            if(n.time-t>1.7)break;
+            const x=120*n.lane+9, y=n.held?355:355-(n.time-t)*235;
+            ctx.fillStyle=n.color;
+            if(n.endTime)ctx.fillRect(x+27,355-(n.endTime-t)*235,48,Math.max(0,y-355+(n.endTime-t)*235));
+            ctx.fillRect(x,y-7,102,14);
+        }
+    }
+    function stop(){
+        active=false;cancelAnimationFrame(raf);
+        if(source){source.stop();source.disconnect();source=null}
+        down.clear();pointers.clear();btn.textContent=tr('Mulai','Start','開始');
+        for(const f of [fields.from,fields.to,fields.speed])f.disabled=false;
+    }
+    function judge(n,ok){n.done=true;if(ok)hits++;else miss++;report()}
+    function press(i){
+        if(!active||down.has(i))return;
+        down.add(i);
+        const t=now(),n=chart.find(x=>!x.done&&!x.held&&x.lane===i&&Math.abs(x.time-t)<=.13*rate);
+        if(!n){miss++;report();return}
+        if(n.endTime)n.held=true;else judge(n,true);
+    }
+    function release(i){
+        down.delete(i);
+        const n=chart.find(x=>!x.done&&x.held&&x.lane===i);
+        if(n)judge(n,now()>=n.endTime-.04*rate);
+    }
+    function frame(){
+        if(!active)return;
+        const t=now();
+        for(const n of chart){
+            if(n.time>t)break;
+            if(n.done)continue;
+            if(n.held){if(t>=n.endTime)judge(n,true)}
+            else if(t>n.time+.13*rate)judge(n,false);
+        }
+        if(t>=end+.15*rate){
+            if(fields.repeat.checked)play();else{stop();paint(t)}
+            return;
+        }
+        paint(t);raf=requestAnimationFrame(frame);
+    }
+    function play(){
+        if(source)source.disconnect();
+        down.clear();pointers.clear();
+        for(const n of chart)n.done=n.held=false;
+        source=songAudio.createBufferSource();source.buffer=songBuffer;
+        source.playbackRate.value=rate;source.connect(songAudio.destination);
+        origin=songAudio.currentTime+1.5;
+        source.start(origin,start);source.stop(origin+(end-start)/rate);
+        frame();
+    }
+    form.onsubmit=async e=>{
+        e.preventDefault();
+        if(active){stop();return}
+        start=fields.from.valueAsNumber;end=fields.to.valueAsNumber;rate=Number(fields.speed.value);
+        chart=randomizeSongLanes(songChart).filter(n=>n.time>=start&&n.time<end&&(!n.endTime||n.endTime<=end)).map(n=>({...n,lane:lanes.indexOf(n.key)}));
+        if(end<=start||!chart.length){out.textContent=tr('Pilih rentang yang berisi note lengkap.','Select a range containing complete notes.','ノートを含む区間を選択してください。');return}
+        active=true;hits=miss=0;report();btn.textContent=tr('Berhenti','Stop','停止');
+        for(const f of [fields.from,fields.to,fields.speed])f.disabled=true;
+        try{await songAudio.resume();if(active&&d.open)play()}catch{stop();out.textContent=tr('Audio gagal.','Audio unavailable.','再生できません。')}
+    };
+    for(const event of ['keydown','keyup'])window.addEventListener(event,e=>{
+        if(!d.open)return;
+        if(e.key==='Escape'){e.stopImmediatePropagation();if(event==='keydown')d.close();return}
+        const i=keys.indexOf(e.key.toUpperCase());
+        if(!active||i<0)return;
+        e.preventDefault();e.stopImmediatePropagation();
+        if(event==='keyup')release(i);else if(!e.repeat)press(i);
+    },{...opts,capture:true});
+    canvas.onpointerdown=e=>{
+        if(!active)return;
+        canvas.setPointerCapture(e.pointerId);
+        const i=Math.floor(e.offsetX*4/canvas.clientWidth);
+        pointers.set(e.pointerId,i);press(i);
+    };
+    canvas.onlostpointercapture=e=>{
+        const i=pointers.get(e.pointerId);pointers.delete(e.pointerId);
+        if(i!==undefined&&![...pointers.values()].includes(i))release(i);
+    };
+    window.addEventListener('blur',stop,opts);
+    d.querySelector('[type=button]').onclick=()=>d.close();
+    d.onclose=()=>{stop();abort.abort();d.remove()};
+    stop();paint(0);d.showModal();
+}
 function randomizeSongLanes(chart) {
     const usedAt = new Map(), result = [];
     const lanes = Object.keys(songLaneColors);
@@ -287,6 +438,7 @@ function chooseSongDifficulty(level) {
     const ja = currentLang === 'ja', id = currentLang === 'id';
     showMenu(`<h1>♫ ${songTitle()} · ${songDifficultyLabel(level)}</h1><p>${ja?'ミス上限を選択':id?'PILIH BATAS MISS':'CHOOSE MISS LIMIT'}</p>
         <p>${ja?'ミスが上限に達するとラウンド終了。レーン配置は毎回変わります。':id?'Ronde selesai saat batas miss tercapai. Jalur note diacak setiap main.':'The round ends at the miss limit. Note lanes shuffle each round.'}</p>
+        <button class="btn btn-purple" onclick="practiceSection()"><img width="24" alt="" src="assets/statistics/practice-mode.svg"> ${ja?'区間練習':id?'Latihan segmen':'Practice segment'}</button>
         ${Deck.panels()}${SONG_MISS_LIMITS.map(n=>`<button class="btn btn-blue" onclick="chooseSongMissLimit(${n})">${ja?`${n}ミス`:`${n} MISS`}</button>`).join('')}`);
 }
 function stopSongPlayback() {

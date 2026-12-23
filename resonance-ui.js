@@ -84,7 +84,7 @@ const HR = (()=>{
         const s=game.stats1;
         const data={...r,mode:game.mode,score:game.score1,won:reason==='finished'&&game.miss1<(game.deckCap1??game.maxMiss),
             diff:game.difficulty,miss:game.miss1,limit:game.maxMiss,duration:game.duration,lanes:game.lanes,
-            accuracy:getPlayerAccuracy('p1'),combo:s.maxCombo,good:s.good,perfect:s.perfect,tier:RANKS.indexOf(game.rank)};
+            accuracy:getPlayerAccuracy('p1'),combo:s.maxCombo,good:s.good,perfect:s.perfect,holds:s.holds||0,tier:RANKS.indexOf(game.rank)};
         if(!data.won||!data.score){box.textContent='+0 Resonance Dust';return}
         try{
             const {result}=await write(r.u,p=>{
@@ -143,7 +143,7 @@ const HR = (()=>{
     }
     const color=x=>['#72d6ff','#ce9aff','#ffda7e'][x.stars-3];
     const art=x=>`<span class="hr-art" data-slot="${x.slot}" style="--tone:${color(x)};--speed:${2+x.variant%5*.3}s">${icon(x)}</span>`;
-    function wallet(p){return `<div class="hr-wallet"><span>Resonance Dust <b>${p.dust}</b></span><span>Harmonic Crystal <b>${p.crystals}</b></span></div>`}
+    function wallet(p){return `<div class="hr-wallet"><span><img alt="" width="26" src="assets/currency/resonance-dust.png"> Resonance Dust <b>${p.dust}</b></span><span><img alt="" width="26" src="assets/currency/harmonic-crystal.png"> Harmonic Crystal <b>${p.crystals}</b></span></div>`}
     const btn=(page,text,cl='')=>`<button class="${cl}" onclick="HR.page('${page}')">${text}</button>`;
     const tabs=()=>btn('summon','Harmonic Summon')+btn('shop',storeName())+btn('collection',collection())+btn('badges',label());
     function launch(){
@@ -219,7 +219,7 @@ const HR = (()=>{
             ${select('slot',[[-1,all],...slots().map((s,i)=>[i,s])],slot)}
             <div class="hr-grid">${R.items.filter(x=>(!filter||filter===x.stars)&&(slot<0||slot===x.slot)).map(x=>`
             <button data-item="${x.id}" data-level="${Deck.level(p,x.id)}" data-fav="${p.favs?.includes(x.id)?1:0}" class="hr-item ${p.owned.includes(x.id)?'':'locked'}" onclick="HR.inspect('${x.id}')">
-            ${art(x)}<b style="color:${color(x)}">${stars(x.stars)}</b>${x.name}<small>${Deck.mark(p,x.id)} ${p.equipped[x.slot]===x.id?tr('Dipakai','Equipped','装備中'):p.owned.includes(x.id)?'✓':tr('Terkunci','Locked','未入手')}</small></button>`).join('')||'—'}</div>
+            <span class="rl-frame" style="background-image:url('assets/frames/rarity-${x.stars}.svg')">${art(x)}</span><b style="color:${color(x)}">${stars(x.stars)}</b>${x.name}<small>${Deck.mark(p,x.id)} ${p.equipped[x.slot]===x.id?tr('Dipakai','Equipped','装備中'):p.owned.includes(x.id)?'✓':tr('Terkunci','Locked','未入手')}</small></button>`).join('')||'—'}</div>
             ${classicCollectionCards()}`;
     }
     function describe(x,p){
@@ -274,16 +274,16 @@ const HR = (()=>{
         page(lastPage);
     }
     function badges(p){
-        const categories=tr('Perjalanan|Lagu|Peringkat|Bertahan|Overclock|Keahlian|Gacha|Kolektor','Journey|Song|Ranked|Survival|Overclock|Skill|Gacha|Collector','旅路|楽曲|ランク|サバイバル|オーバークロック|スキル|ガチャ|コレクター').split('|');
-        const metrics=tr('Kemenangan|Menang Klasik|Song Elite|Song Insane|Insane · batas 25|Lagu tanpa miss|Lagu semua Perfect|Menang Ranked|Rank|Menang Survival|Menit diamankan|Overclock 5 menit|Overclock 10 menit|Kombo tertinggi|Jumlah Perfect|Crystal ditukar|Jumlah gacha|Item ★5|Koleksi',
-            'Wins|Classic wins|Song Elite|Song Insane|Insane · limit 25|No-miss songs|All-Perfect songs|Ranked wins|Rank|Survival wins|Minutes secured|Overclock 5 min|Overclock 10 min|Best combo|Perfect hits|Crystals exchanged|Pulls|★5 drops|Items owned',
-            '勝利数|クラシック勝利|楽曲エリート|楽曲インセイン|インセイン・上限25|ノーミス楽曲|全パーフェクト楽曲|ランク勝利|ランク|サバイバル勝利|確保した分数|オーバークロック5分|オーバークロック10分|最高コンボ|パーフェクト数|交換したCrystal|ガチャ回数|★5獲得数|所持数').split('|');
-        const keys='wins classic ELITE INSANE tight clean flawless rank tier survival minutes short long combo perfect converted pulls star5 owned'.split(' ');
+        const categories=tr('Perjalanan|Lagu|Peringkat|Bertahan|Overclock|Keahlian|Gacha|Kolektor|Klasik|Kombo|Note tahan|Perlengkapan|Empat tombol|Tanpa item|Akurasi tinggi|Rahasia','Journey|Song|Ranked|Survival|Overclock|Skill|Gacha|Collector|Classic|Combo|Holds|Deck|Four keys|No items|High accuracy|Secret','旅路|楽曲|ランク|サバイバル|オーバークロック|スキル|ガチャ|コレクター|クラシック|コンボ|ホールド|装備|4キー|装備なし|高精度|秘密').split('|');
+        const metrics=tr('Kemenangan|Menang Klasik|Song Elite|Song Insane|Insane · batas 25|Lagu tanpa miss|Lagu semua Perfect|Menang Ranked|Rank|Menang Survival|Menit diamankan|Overclock 5 menit|Overclock 10 menit|Kombo tertinggi|Jumlah Perfect|Crystal ditukar|Jumlah gacha|Item ★5|Koleksi|Tahan sempurna|Menang dengan item|Menang 4 tombol|Menang tanpa item|Menang dengan akurasi ≥98%',
+            'Wins|Classic wins|Song Elite|Song Insane|Insane · limit 25|No-miss songs|All-Perfect songs|Ranked wins|Rank|Survival wins|Minutes secured|Overclock 5 min|Overclock 10 min|Best combo|Perfect hits|Crystals exchanged|Pulls|★5 drops|Items owned|Perfect holds|Wins with items|Four-key wins|Unassisted wins|Wins with ≥98% accuracy',
+            '勝利数|クラシック勝利|楽曲エリート|楽曲インセイン|インセイン・上限25|ノーミス楽曲|全パーフェクト楽曲|ランク勝利|ランク|サバイバル勝利|確保した分数|オーバークロック5分|オーバークロック10分|最高コンボ|パーフェクト数|交換したCrystal|ガチャ回数|★5獲得数|所持数|ホールド成功|装備ありの勝利|4キーで勝利|装備なしの勝利|精度98%以上の勝利').split('|');
+        const keys='wins classic ELITE INSANE tight clean flawless rank tier survival minutes short long combo perfect converted pulls star5 owned holds equipped four solo precise'.split(' ');
         const tiers=tr('Perunggu|Perak|Emas|Platinum|Legendaris|Rahasia','Bronze|Silver|Gold|Platinum|Legendary|Secret','ブロンズ|シルバー|ゴールド|プラチナ|伝説|秘密').split('|');
         const states=tr('Semua|Bisa diklaim|Berlangsung|Diklaim','All|Ready|In progress|Claimed','すべて|受取可能|進行中|受取済み').split('|');
         const options=(list,sel,offset=0)=>list.map((v,i)=>`<option value="${i-offset}" ${sel===i-offset?'selected':''}>${v}</option>`).join('');
         const ready=R.goals.filter(g=>R.ready(p,g));
-        return `<h2>${label()} · ${p.claimed.length}/60</h2>
+        return `<h2>${label()} · ${p.claimed.length}/${R.goals.length}</h2>
         <select onchange="HR.choose('group',this.value)">${options([states[0],...categories],group,1)}</select>
         <select onchange="HR.choose('status',this.value)">${options(states,status)}</select>
         <button class="primary" ${ready.length?'':'disabled'} onclick="HR.action('claim','all')">${tr('Klaim semua','Claim all','一括受取')} (${ready.length})</button>
@@ -293,7 +293,7 @@ const HR = (()=>{
             if(group!==-1&&group!==g.category||status&&status!==state)return '';
             const hidden=g.tier===5&&state===2,n=Math.min(g.target,R.progress(p,g));
             const title=hidden?'???':metrics[keys.indexOf(g.metric)]+' · '+(g.metric==='tier'?getRankDisplayName(RANKS[g.target]):g.target);
-            return `<div class="hr-row"><small>${categories[g.category]} / ${tiers[g.tier]}</small>
+            return `<div class="hr-row"><small><img width="32" loading="lazy" style="vertical-align:middle" alt="" src="assets/achievements/${['legend-milestone','song-legacy','competitive-glory','endurance','overdrive-core','rhythm-mastery','harmonic-fortune','cosmic-collector','classic-mastery','combo-master','hold-mastery','deck-strategist','duel-champion','social-harmony','season-legacy','hidden-constellation'][g.category]}.svg"> ${categories[g.category]} / ${tiers[g.tier]}</small>
                 <div class="hr-line"><strong>${title}</strong><b>+${g.dust} Dust</b>
                 ${can?`<button onclick="HR.action('claim','${g.id}')">${tr('Klaim','Claim','受取')}</button>`:states[state]}</div>
                 ${hidden?'':`<progress value="${n}" max="${g.target}"></progress> ${n}/${g.target}`}</div>`;
@@ -459,8 +459,8 @@ const HR = (()=>{
         row(tr('Ranked · '+R.seconds+' detik','Ranked · '+R.seconds+' seconds','ランク戦・'+R.seconds+'秒'),lines(
             tr('Dust mulai Maestro berdasarkan rank saat mulai.','Dust starts at Maestro, using the starting rank.','開始時のランクがマエストロ以上でDustを獲得。'),
             Object.entries(R.ranked).map(([r,d])=>getRankDisplayName(r)+' +'+d).join(' · '),
-            tr('Tambahan untuk rank yang memenuhi syarat. Expert +4, Insane +7, Impossible +10. Tiga tombol +3, empat +6.','Eligible ranks add Expert +4, Insane +7, Impossible +10. Three keys +3, four +6.','対象ランクはエキスパート+4、インセイン+7、インポッシブル+10。3キー+3、4キー+6。'),
-            tr('Batas miss untuk 2 / 3 / 4 tombol','Miss caps for 2 / 3 / 4 keys','2・3・4キーのミス上限')+'<br>Debut · Elite · Expert 60 / 68 / 75<br>Insane 53 / 60 / 68<br>Impossible 42 / 50 / 57'))+
+            tr('Bonus peringkat yang memenuhi syarat · Expert +4, Insane +7, Impossible +10. Empat tombol +6.','Eligible ranks · Expert +4, Insane +7, Impossible +10. Four keys +6.','対象ランク · エキスパート+4、インセイン+7、インポッシブル+10。4キー+6。'),
+            tr('Batas miss sesuai urutan peringkat','Miss caps in rank order','ランク順のミス上限')+' · 45 / 40 / 35 / 30 / 27 / 24 / 21 / 18'))+
         row(tr('Survival · titik aman','Survival checkpoints','サバイバルのチェックポイント'),lines(
             tr('Amankan untuk menang atau lanjut setelah hitungan 3 detik. Kalah menghapus seluruh hadiah ronde. Nilai berikut adalah total, tidak dijumlahkan.','Secure to win or continue after a 3-second countdown. Losing forfeits all rewards for that round. Values are totals, not cumulative.','確保してクリア、または3秒後に続行します。敗北するとそのラウンドの報酬をすべて失います。下記の数値は各時点の合計です。'),
             R.checkpoints.map(([m,v])=>m+':00 → '+v).join(' · '),
@@ -469,7 +469,7 @@ const HR = (()=>{
             tr('Maksimal menukar kelipatan penuh dan menyimpan sisanya. Gacha 1× memakai 1 Crystal, 10× memakai 10 secara berurutan.','Max converts whole units and keeps the remainder. One pull costs 1 Crystal, ten cost 10 and resolve in order.','最大交換では端数を残します。1回は1 Crystal、10連は10 Crystalで順番に抽選します。')))+odds+
         row(collection()+' · '+label(),lines(
             tr('Pilih item untuk pratinjau, gunakan atau lepas. Satu kosmetik per kategori, tanpa bonus skor. Hadiah Klasik tetap terpisah.','Preview, equip or remove one cosmetic per category. Cosmetics never change scores. Classic rewards are separate.','種類ごとに1つ試着、装備、解除できます。スコアは変わりません。クラシック報酬は別枠です。'),
-            tr('60 pencapaian. Klaim satu kali per akun atau pilih Klaim semua. Statistik permainan dihitung dari kemenangan setelah pembaruan.','60 achievements. Claim once per account or use Claim all. Gameplay stats track wins since this update.','実績は60個。アカウントごとに1回受取可能。一括受取もできます。更新後の勝利から集計します。')))+`</div>`;
+            tr('200 pencapaian. Klaim satu kali per akun atau pilih Klaim semua. Statistik permainan dihitung dari kemenangan setelah pembaruan.','200 achievements. Claim once per account or use Claim all. Gameplay stats track wins since this update.','実績は200個。アカウントごとに1回受取可能。一括受取もできます。更新後の勝利から集計します。')))+`</div>`;
     }
     return {sound,art,read,write,label,gate,welcome,owner,begin,finish,check,checkpointUI,secure,continued(){if(round)round.pending=0},
         styleProfile,launch,page,choose,inspect,action,amount,confirmSwap,rules,stop};

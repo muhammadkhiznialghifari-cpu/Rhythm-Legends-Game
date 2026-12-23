@@ -39,6 +39,10 @@ jobs:
             node tests/browser-smoke.cjs
             if ($LASTEXITCODE -ne 0) { throw "Resonance check failed" }
             $env:RHYTHM_RESONANCE_ONLY = "0"
+            $env:RHYTHM_ASTRAL = "1"
+            node tests/browser-smoke.cjs
+            if ($LASTEXITCODE -ne 0) { throw "Profile and offline check failed" }
+            $env:RHYTHM_ASTRAL = "0"
             node tests/browser-smoke.cjs
             if ($LASTEXITCODE -ne 0) { throw 'Browser gameplay check failed' }
           } finally {

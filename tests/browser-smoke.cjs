@@ -25,7 +25,7 @@ async function run(){
  const field=(id,value)=>ev('document.getElementById('+JSON.stringify(id)+').value='+JSON.stringify(value));
  await send('Runtime.enable'); await send('Network.enable');await send('Network.setBlockedURLs',{urls:['*firebase*']});
  await send('Page.navigate',{url:'http://127.0.0.1:8000/'}); await wait("typeof game === 'object' && !!document.querySelector('.mode-entry')");
- await click('#wp-startbtn');await ev('document.querySelector("[onclick=\\"closeLDMWelcomePopup()\\"]")?.click()');
+ await click('#wp-startbtn');
  await wait("!!document.querySelector('[onclick*=closeLDMWelcomePopup]')");
  await act('closeLDMWelcomePopup()');
  for(const [width,height] of [[320,568],[390,844],[844,390],[1280,720],[1366,768],[1920,1080],[2560,1440]]) {
@@ -88,6 +88,48 @@ async function run(){
  await ev("document.querySelector('[onclick*=pickDuration]').addEventListener('keydown',e=>e.stopPropagation());document.querySelector('[onclick*=pickDuration]').focus()");
  await escapeOnce();
  assert.ok(await ev("!!document.querySelector('.mode-entry')"));
+ if(process.env.RHYTHM_ASTRAL==='1'){
+   await create('AstralQA');
+   await ev("initMainMenu()");
+   await act('Astral.open()');
+   await click('#astral section button:nth-child(2)');
+   await click('#astral footer button:last-child');
+   await wait("!document.querySelector('#astral')");
+   assert.equal(await ev("_getAccounts().AstralQA.look[0]"),'vex');
+   await ev("game.mode='classic';game.score1=789;Astral.record();game.score1=12;Astral.record();Astral.open()");
+   assert.ok(await ev("document.querySelector('#astral details').textContent.includes('789')"));
+   await click('#astral footer button:first-child');
+   await wait("!document.querySelector('#astral')");
+   for(const lang of ['id','en','ja']){
+     await ev("setLanguage('"+lang+"');HR.page('badges',true)");
+     assert.equal(await ev("document.querySelectorAll('#hr-view .hr-row').length"),200);
+     assert.ok(await ev("!document.querySelector('#hr-view').innerText.includes('undefined')"));
+   }
+   await ev("game.completedDiffs=['ELITE'];saveAccountData();initMainMenu();showSongSetup()");
+   await act('saveOfflineGame(this)');
+   await wait("document.querySelector('#offline-status').textContent.includes('オフライン')");
+   await send('Network.emulateNetworkConditions',{offline:true,latency:0,downloadThroughput:0,uploadThroughput:0});
+   assert.equal(await ev("fetch('./RHYTHM%20LEGENDS.HTML').then(r=>r.ok)"),true);
+   assert.equal(await ev("fetch('./music/classic.ogg',{headers:{Range:'bytes=2-4'}}).then(r=>r.status)"),206);
+   for(const file of ['Bossfight%20-%20Dr.%20Finkelfracken%27s%20Cure.mp3','Isolation%20-%20Game.opus']){
+     assert.equal(await ev("fetch('./"+file+"',{headers:{Range:'bytes=0-31'}}).then(async r=>r.status===206 && (await r.arrayBuffer()).byteLength===32)"),true);
+   }
+   await ev('prepareSong()');
+   await act("chooseSongDifficulty('ELITE')");
+   await act("practiceSection()");
+   await click('#loop-lab button[type=submit]');
+   await wait("document.querySelector('#loop-lab input').disabled");
+   await delay(500);
+   await click('#loop-lab button[type=button]');
+   await wait("!document.querySelector('#loop-lab')");
+   await send('Network.emulateNetworkConditions',{offline:false,latency:0,downloadThroughput:-1,uploadThroughput:-1});
+   await ev("initMainMenu();pickMode('rank')");
+   await act("startRankedMatch()");
+   assert.deepEqual(await ev("[game.lanes,game.duration,game.maxMiss,game.difficulty]"),[4,90,45,'DEBUT']);
+   assert.deepEqual(errors,[]);
+   console.log('Profile, 200 achievements x 3 languages, practice and ranked passed');
+   return;
+ }
  if(process.env.RHYTHM_DECK_ONLY==='1'){
    await create('DeckQA');
    await ev("HR.write(HR.owner(),p=>{p.owned=Resonance.items.map(x=>x.id).slice(1)})");
@@ -292,6 +334,9 @@ async function run(){
  assert.equal(await ev('songChart.map(n=>n.time).join(\"\")'),firstTimes);
  await send('Emulation.setTouchEmulationEnabled',{enabled:true,maxTouchPoints:5});
  await send('Emulation.setDeviceMetricsOverride',{width:390,height:844,deviceScaleFactor:1,mobile:true});
+ // Wait for mobile viewport compositing before dispatching touch coordinates.
+ await wait("innerWidth===390 && innerHeight===844");
+ await ev("new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(()=>resolve(true))))");
  const beforeTouch=await ev('game.stats1.perfect');
  try {
    await ev(`(()=>{
@@ -308,11 +353,14 @@ async function run(){
      const r=n.node.parentElement.getBoundingClientRect();
      return {id:i+1,x:r.x+r.width/2,y:r.y+r.height/2};
    })`);
+   assert.equal(chordPoints.length,2);
+   console.log('Touch lanes',await ev('('+JSON.stringify(chordPoints)+').map(p=>document.elementFromPoint(p.x,p.y)?.closest(".lane")?.id)'));
    await send('Input.dispatchTouchEvent',{type:'touchStart',touchPoints:chordPoints});
    await send('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]});
  } finally {
    await ev("if(window.qaRestoreSongTime){songTime=window.qaRestoreSongTime;delete window.qaRestoreSongTime}");
  }
+ await wait('game.stats1.perfect==='+ (beforeTouch+2));
  assert.equal(await ev('game.stats1.perfect')-beforeTouch,2);
  await send('Emulation.setTouchEmulationEnabled',{enabled:false});
  await send('Emulation.clearDeviceMetricsOverride');
@@ -420,7 +468,7 @@ async function run(){
  assert.equal(await ev("document.querySelector('[data-revealed]').textContent"),'Selesai');
  await ev('goBack()'); assert.ok(await ev("!!document.querySelector('[onclick=\"showGachaGame()\"]')"));
  await ev('goBack()');
- for(const [mode,actions] of Object.entries({classic:['pickDuration(2)','setDuration(30)',"startNow('DEBUT')",'setClassicMissLimit(25)'],multi:['setPlayerNames()', "pickDuration(2, 'DEBUT')",'setDuration(30)','setMaxMiss(20)'],rank:["pickRankedKeys('DEBUT')",'startRankedMatch(2)'],survival:['startSurvival(2)'],overclock:['startOverclock(300)']})){
+ for(const [mode,actions] of Object.entries({classic:['pickDuration(2)','setDuration(30)',"startNow('DEBUT')",'setClassicMissLimit(25)'],multi:['setPlayerNames()', "pickDuration(2, 'DEBUT')",'setDuration(30)','setMaxMiss(20)'],rank:['startRankedMatch()'],survival:['startSurvival(2)'],overclock:['startOverclock(300)']})){
  if(mode==='classic'){await click('#ldm-toggle-btn');await wait("!_ldmActive && !document.querySelector('#ldm-disable-loading-overlay')");}
  if(mode==='multi'){await click('#ldm-toggle-btn');await wait('_ldmActive');}
  await act("pickMode('"+mode+"')");for(const a of actions)await act(a);await act('_runPendingConfirm()');await wait("game.state==='INGAME' && document.querySelector('.note')");await escapeOnce();assert.equal(await ev('game.isPaused'),true);await act('togglePause()');

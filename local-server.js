@@ -6,11 +6,17 @@ const root = process.cwd();
 const port = 8000;
 
 http.createServer((req, res) => {
-  let requestPath = decodeURIComponent((req.url || '/').split('?')[0]);
+  let requestPath;
+  try {
+    requestPath = decodeURIComponent((req.url || '/').split('?')[0]);
+  } catch {
+    return res.writeHead(400).end();
+  }
+  if (requestPath.includes('\0')) return res.writeHead(400).end();
   if (requestPath === '/') requestPath = '/RHYTHM LEGENDS.HTML';
 
   const filePath = path.resolve(root, `.${requestPath}`);
-  if (!filePath.startsWith(root)) {
+  if (!filePath.startsWith(root + path.sep) || path.relative(root,filePath).split(path.sep).some(part => part.startsWith('.'))) {
     res.writeHead(403);
     res.end('Forbidden');
     return;
@@ -27,6 +33,10 @@ http.createServer((req, res) => {
       '.css': 'text/css; charset=utf-8',
       '.js': 'text/javascript; charset=utf-8',
       '.json': 'application/json; charset=utf-8',
+      '.svg': 'image/svg+xml',
+      '.png': 'image/png',
+      '.webp': 'image/webp',
+      '.webmanifest': 'application/manifest+json',
       '.opus': 'audio/ogg',
       '.ogg': 'audio/ogg',
       '.mp3': 'audio/mpeg',
