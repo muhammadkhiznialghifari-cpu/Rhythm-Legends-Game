@@ -144,6 +144,27 @@ async function run(){
    assert.equal(await ev("HR.read(HR.owner()).dust"),dustBeforeRankClaim+300);
    await ev("showHallOfFame();game.rank='WARRIOR';saveAccountData()");
    assert.equal(await ev(`!!document.querySelector('[data-rank-reward="ELITE"] button')`),false);
+   await ev("Astral.open(HR.owner(),true)");
+   assert.equal(await ev("document.querySelectorAll('#astral section img[src*=demi-god]').length"),0);
+   await click('#astral footer button:first-child');
+   await wait("!document.querySelector('#astral')");
+   await ev("game.rank='IMMORTAL';saveAccountData();showHallOfFame()");
+   assert.equal(await ev("document.querySelectorAll('.hof-regalia img').length"),4);
+   const dustBeforeRegalia=await ev("HR.read(HR.owner()).dust");
+   await click('[data-rank-reward="MYTHIC"] button');
+   await click('[data-rank-reward="IMMORTAL"] button');
+   await wait("HR.read(HR.owner()).claimed.includes('rank-promotion:IMMORTAL')");
+   assert.equal(await ev("HR.read(HR.owner()).dust"),dustBeforeRegalia+4500);
+   await ev("Astral.open(HR.owner(),true)");
+   assert.equal(await ev("document.querySelectorAll('#astral section img[src*=demi-god]').length"),2);
+   await click('#astral section button:has(img[src*=avatar-the-eternal-legend])');
+   await click('#astral section button:has(img[src*=avatar-frame-the-eternal-legend])');
+   await click('#astral footer button:last-child');
+   await wait("document.querySelector('#astral header .rl-face img[src*=avatar-frame-the-eternal-legend]')?.naturalWidth===512");
+   assert.equal(await ev("_getAccounts()[HR.owner()].look.slice(0,2).join('/')"),'the-eternal-legend/the-eternal-legend');
+   await click('#astral footer button:first-child');
+   await wait("!document.querySelector('#astral')");
+   await ev("game.rank='WARRIOR';saveAccountData()");
    await ev("initMainMenu()");
    await ev("game.mode='classic';game.score1=789;Astral.record();game.score1=12;Astral.record();Astral.open()");
    assert.ok(await ev("document.querySelector('#astral details').textContent.includes('789')"));
@@ -178,6 +199,7 @@ async function run(){
    await send('Network.emulateNetworkConditions',{offline:true,latency:0,downloadThroughput:0,uploadThroughput:0});
    assert.equal(await ev("fetch('./RHYTHM%20LEGENDS.HTML').then(r=>r.ok)"),true);
    assert.equal(await ev("fetch('./assets/ranks/the-eternal-legend-card.png').then(r=>r.ok)"),true);
+   assert.equal(await ev("fetch('./assets/avatars/avatar-demi-god.png').then(r=>r.ok)"),true);
    assert.equal(await ev("fetch('./music/classic.ogg',{headers:{Range:'bytes=2-4'}}).then(r=>r.status)"),206);
    for(const file of ['Bossfight%20-%20Dr.%20Finkelfracken%27s%20Cure.mp3','Isolation%20-%20Game.opus']){
      assert.equal(await ev("fetch('./"+file+"',{headers:{Range:'bytes=0-31'}}).then(async r=>r.status===206 && (await r.arrayBuffer()).byteLength===32)"),true);

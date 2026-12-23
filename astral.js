@@ -1,15 +1,19 @@
 const Astral = (() => {
-    const choices = [
+    const baseChoices = [
         ['nova','vex','luna','solaris','echo','orbit'],
         ['nebula','cyberpunk','celestial','void'],
         ['nebula-horizon','neon-district','solar-ascension','void-symphony']
     ];
-    const image = (group,index) => 'assets/'+['avatars/avatar-','avatar-frames/avatar-frame-','banners/banner-'][group]+choices[group][index]+(group===1?'.svg':'.webp');
+    const image = (group,name) => 'assets/'+['avatars/avatar-','avatar-frames/avatar-frame-','banners/banner-'][group]+name+
+        (baseChoices[group].includes(name)?(group===1?'.svg':'.webp'):'.png');
+    function profileChoices(unlocked){
+        return [[...baseChoices[0],...unlocked],[...baseChoices[1],...unlocked],baseChoices[2]];
+    }
     const tr=(id,en,ja)=>currentLang==='ja'?ja:currentLang==='id'?id:en;
-    const selection=account=>choices.map((list,i)=>Math.max(0,list.indexOf(account.look?.[i])));
+    const selection=(account,choices)=>choices.map((list,i)=>list.includes(account.look?.[i])?account.look[i]:list[0]);
     const accountAction=own=>own?tr('Kelola akun','Manage account','アカウント管理'):tr('Masuk','Log in','ログイン');
     function avatar(account){
-        const [face,frame]=selection(account);
+        const [face,frame]=selection(account,profileChoices(Object.values(Resonance.rankRegalia)));
         return '<span class="rl-face rl-account-face"><img alt="" src="'+image(0,face)+'"><img alt="" src="'+image(1,frame)+'"></span>';
     }
     function settings(){
@@ -67,7 +71,16 @@ const Astral = (() => {
         const dialog=document.createElement('dialog');
         dialog.id='astral';
         const account=accounts[user];
-        const selected=selection(account);
+        let unlocked=Object.values(Resonance.rankRegalia);
+        if(editable){
+            unlocked=[];
+            try{
+                const profile=HR.read(user);
+                unlocked=Object.entries(Resonance.rankRegalia).filter(([rank])=>Resonance.hasRankReward(profile,rank)).map(([,name])=>name);
+            }catch{}
+        }
+        const choices=profileChoices(unlocked);
+        const selected=selection(account,choices);
         const titles=[tr('Avatar','Avatar','アバター'),tr('Bingkai','Frame','フレーム'),tr('Sampul','Banner','バナー')];
         dialog.setAttribute('aria-label',tr('Profil','Profile','プロフィール'));
         dialog.innerHTML='<header><div class="rl-face"><img alt=""><img alt=""></div><div><b></b><br></div></header>';
@@ -102,16 +115,19 @@ const Astral = (() => {
         function paint(){
             header.style.backgroundImage='linear-gradient(90deg,#050819db,#05081938),url('+image(2,selected[2])+')';
             header.querySelectorAll('.rl-face img').forEach((img,i)=>img.src=image(i,selected[i]));
-            dialog.querySelectorAll('section').forEach((s,i)=>[...s.children].forEach((b,j)=>b.setAttribute('aria-pressed',selected[i]===j)));
+            dialog.querySelectorAll('section').forEach((s,i)=>[...s.children].forEach((b,j)=>b.setAttribute('aria-pressed',selected[i]===choices[i][j])));
         }
         if(editable)choices.forEach((list,i)=>{
             const title=document.createElement('h3'),row=document.createElement('section');
             title.textContent=titles[i];
             dialog.append(title,row);
-            list.forEach((name,j)=>{
+            list.forEach(name=>{
                 const b=document.createElement('button');
-                b.innerHTML='<img alt="'+name+'" src="'+image(i,j)+'">';
-                b.onclick=()=>{selected[i]=j;paint()};
+                const rank=Object.keys(Resonance.rankRegalia).find(key=>Resonance.rankRegalia[key]===name);
+                const label=rank?getRankDisplayName(rank):name;
+                b.innerHTML='<img alt="'+label+'" src="'+image(i,name)+'">';
+                b.title=label;
+                b.onclick=()=>{selected[i]=name;paint()};
                 row.append(b);
             });
         });
@@ -127,7 +143,7 @@ const Astral = (() => {
             try{
                 const accounts=_getAccounts();
                 if(HR.owner()!==user||!Object.hasOwn(accounts,user))throw Error();
-                accounts[user].look=choices.map((list,i)=>list[selected[i]]);
+                accounts[user].look=selected.slice();
                 _saveAccounts(accounts);
                 filterAccountList(document.getElementById('acc-search-input').value);
                 dialog.close();

@@ -38,8 +38,13 @@ const HR = (()=>{
             const state=profile?R.rankRewardState(profile,target,rank):'locked';
             const status=state==='claimed'?tr('Sudah diklaim','Claimed','受取済み')
                 :u?tr('Belum tercapai','Rank not reached','ランク未到達'):tr('Masuk untuk klaim','Sign in to claim','受取にはログインが必要');
+            const regalia=R.rankRegalia[target];
             return `<div class="hof-reward" data-rank-reward="${target}">
-                <b>+${format.format(R.rankRewards[target])} Resonance Dust</b>
+                <div class="hof-reward-contents"><b>+${format.format(R.rankRewards[target])} Resonance Dust</b>
+                ${regalia?`<div class="hof-regalia"><div>
+                    <img width="36" height="36" alt="" src="assets/avatars/avatar-${regalia}.png">
+                    <img width="36" height="36" alt="" src="assets/avatar-frames/avatar-frame-${regalia}.png">
+                </div><small>${tr('Avatar + bingkai','Avatar + frame','アバター＋枠')}</small></div>`:''}</div>
                 ${state==='ready'?'<button type="button" onclick="HR.claimHallReward(this)">'
                     +tr('Klaim hadiah','Claim reward','報酬を受け取る')+'</button>':'<span>'+status+'</span>'}
             </div>`;
@@ -55,7 +60,8 @@ const HR = (()=>{
             const {result}=await write(user,p=>R.claimRankReward(p,rank,_getAccounts()[user]?.rank));
             if(owner()!==user)return;
             if(row.isConnected)row.outerHTML=hallRewards()(rank);
-            if(result)showToast('+'+result+' Resonance Dust');
+            if(result)showToast('+'+result+' Resonance Dust'+(R.rankRegalia[rank]?
+                tr(' · Avatar dan bingkai dibuka',' · Avatar and frame unlocked','・アバターと枠を解放'):''));
         }catch{
             if(owner()===user)showToast(errorMsg());
             if(button.isConnected)button.disabled=false;

@@ -1,6 +1,6 @@
 // Only bundled public game files are eligible. Keep accounts and API traffic outside the cache.
 const root = self.registration.scope;
-const key = 'rhythm-astral:'+root+':4';
+const key = 'rhythm-astral:'+root+':5';
 const bundled = [
   "RHYTHM LEGENDS.HTML",
   "index.html",
@@ -8,6 +8,10 @@ const bundled = [
   "astral.css",
   "astral.webmanifest",
   "assets/ranks/the-eternal-legend-card.png",
+  "assets/avatars/avatar-demi-god.png",
+  "assets/avatar-frames/avatar-frame-demi-god.png",
+  "assets/avatars/avatar-the-eternal-legend.png",
+  "assets/avatar-frames/avatar-frame-the-eternal-legend.png",
   "Bossfight - Dr. Finkelfracken's Cure.mp3",
   "Isolation - Game.opus",
   "arcade-music.js",
@@ -172,7 +176,7 @@ self.addEventListener('install',event=>{
     })());
 });
 self.addEventListener('activate',event=>event.waitUntil((async()=>{
-    await Promise.all([1,2,3].map(version=>caches.delete('rhythm-astral:'+root+':'+version)));
+    await Promise.all([1,2,3,4].map(version=>caches.delete('rhythm-astral:'+root+':'+version)));
     await self.clients.claim();
 })()));
 self.addEventListener('fetch',event=>{

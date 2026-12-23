@@ -177,9 +177,13 @@ const Resonance = (() => {
     }
     const rankRewardOrder=['WARRIOR','ELITE','MASTER','GRANDMASTER','EPIC','LEGEND','MYTHIC','IMMORTAL'];
     const rankRewards=Object.freeze({ELITE:300,MASTER:450,GRANDMASTER:600,EPIC:750,LEGEND:900,MYTHIC:1500,IMMORTAL:3000});
+    const rankRegalia=Object.freeze({MYTHIC:'demi-god',IMMORTAL:'the-eternal-legend'});
+    function hasRankReward(p,rank){
+        return p.claimed.includes('rank-promotion:'+rank);
+    }
     function rankRewardState(p,rank,savedRank){
         if(!Object.hasOwn(rankRewards,rank))return 'none';
-        if(p.claimed.includes('rank-promotion:'+rank))return 'claimed';
+        if(hasRankReward(p,rank))return 'claimed';
         const reached=Math.max(rankRewardOrder.indexOf(savedRank),p.stats.tier||0);
         return reached>=rankRewardOrder.indexOf(rank)?'ready':'locked';
     }
@@ -215,5 +219,5 @@ const Resonance = (() => {
         return dust;
     }
     return {price,seconds,limits,song,ranked,levels,checkpoints,overclock,rates,refund,items,byId,
-        goals,fresh,valid,exchange,draw,checkpoint,reward,progress,ready,claim,settle,rankRewards,rankRewardState,claimRankReward};
+        goals,fresh,valid,exchange,draw,checkpoint,reward,progress,ready,claim,settle,rankRewards,rankRegalia,hasRankReward,rankRewardState,claimRankReward};
 })();
