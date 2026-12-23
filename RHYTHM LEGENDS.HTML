@@ -9113,8 +9113,8 @@ body.ldm-on .note.note-cosmic {
     <script src="astral.js?v=3"></script>
     <script src="resonance.js?v=6"></script>
     <script src="star-voyage.js?v=3"></script>
-    <script src="resonance-ui.js?v=11"></script>
-    <script src="deck.js?v=4"></script><link rel="stylesheet" href="deck.css?v=2">
+    <script src="resonance-ui.js?v=12"></script>
+    <script src="deck.js?v=5"></script><link rel="stylesheet" href="deck.css?v=2">
     <script>
         // --- FIREBASE CONFIG & ONLINE LEADERBOARD ---
         // Firebase Realtime Database for cross-device leaderboard
@@ -9294,7 +9294,7 @@ body.ldm-on .note.note-cosmic {
                 tempoStable: "Tempo stabil",
                 phase: "FASE",
                 classicSub: "Pilih durasi, kesulitan, dan batas miss.",
-                rankedSub: "4 tombol · 90 detik · Kesulitan otomatis",
+                rankedSub: "4 tombol · 90 detik · Batas 25 miss · Kesulitan otomatis",
                 survivalSub: "Tanpa batas waktu. Tempo naik otomatis makin lama makin liar.",
                 overclockSub: "4 tombol · 5 atau 10 menit. Tempo meningkat.",
                 multiSub: "Duel dua pemain di satu layar.",
@@ -9313,7 +9313,7 @@ body.ldm-on .note.note-cosmic {
                     * <b>GHOST HIT:</b> Mencet asal tanpa note = MISS +2.<br>
                     * <b>COMBO MULTIPLIER:</b> Setiap 10 combo = +0.5x poin (1x, 1.5x, 2x, ...).<br>
                     <!-- rules-section -->* <b>CLASSIC:</b> Pilih batas miss: 25 / 50 / 100 / 200 / ∞ Tanpa Batas.<br>
-                    * <b>Peringkat:</b> 4 tombol · 90 detik · Kesulitan otomatis. Menang +1★. Tanpa miss dengan akurasi ≥98% +2★. Sisa bintang dibawa saat promosi.<br>
+                    * <b>Peringkat:</b> 4 tombol · 90 detik · Batas 25 miss · Kesulitan otomatis. Menang +1★. Tanpa miss dengan akurasi ≥98% +2★. Sisa bintang dibawa saat promosi.<br>
                     * Klaim Resonance Dust di Aula Ketenaran sekali per rank yang dicapai, mulai dari Rising Star.<br>
                     * Hadiah Demi-God dan The Eternal Legend juga membuka avatar dan bingkai khusus di Edit profil.<br>
                     * Urutan rank: {rankLadder}. Angka di tiap panah menunjukkan bintang untuk naik rank.<br>
@@ -9332,7 +9332,7 @@ body.ldm-on .note.note-cosmic {
                     * <b>KOLEKSI RITME:</b> Selesaikan tingkat Klasik di profilmu untuk membuka item yang tertera. Tombol Putar menampilkan animasi item tersebut.<br>
                     * <b>MODE KLIK CEPAT:</b> Ketuk koin di layar atau tekan SPASI/ENTER untuk menaikkan skor. Menahan tombol tidak menghitung klik berulang.<br>
                     <!-- rules-section -->* <b>PAPAN PERINGKAT:</b> Ranked mencatat skor dan rank. Survival mencatat durasi.<br>
-                    * <b>⚡ LOW DETAIL MODE (LDM):</b> Jika game terasa lag atau berat, aktifkan LDM dengan menekan tombol ⚡ di pojok kanan bawah layar. LDM mengurangi animasi dan efek visual untuk performa lebih baik.
+                    * <b>⚡ LOW DETAIL MODE (LDM):</b> Jika game terasa lag atau berat, aktifkan LDM melalui Pengaturan. LDM mengurangi animasi dan efek visual untuk performa lebih baik.
                 `,
                 hallOfFame: "AULA KETENARAN",
                 hofSub: "Daftar Lengkap Semua Rank",
@@ -9466,7 +9466,7 @@ body.ldm-on .note.note-cosmic {
                 tempoStable: "Tempo stable",
                 phase: "PHASE",
                 classicSub: "Standard flow with manual duration, difficulty, and miss limit.",
-                rankedSub: "4 keys · 90 seconds · Automatic difficulty",
+                rankedSub: "4 keys · 90 seconds · 25-miss limit · Automatic difficulty",
                 survivalSub: "No time cap. Tempo auto-scales the longer you stay alive.",
                 overclockSub: "Fixed 4 keys. 5 or 10 minute runs with rising pressure.",
                 multiSub: "Two-player duel inside a split cyber arena.",
@@ -9485,7 +9485,7 @@ body.ldm-on .note.note-cosmic {
                     * <b>GHOST HIT:</b> Random key spam = MISS +2.<br>
                     * <b>COMBO MULTIPLIER:</b> Every 10 combo = +0.5x points (1x, 1.5x, 2x, ...).<br>
                     <!-- rules-section -->* <b>CLASSIC:</b> Choose miss limit: 25 / 50 / 100 / 200 / ∞ No Limit.<br>
-                    * <b>Ranked:</b> 4 keys · 90 seconds · Automatic difficulty. Win +1★. No misses with ≥98% accuracy +2★. Extra stars carry over.<br>
+                    * <b>Ranked:</b> 4 keys · 90 seconds · 25-miss limit · Automatic difficulty. Win +1★. No misses with ≥98% accuracy +2★. Extra stars carry over.<br>
                     * Claim Resonance Dust in the Hall of Fame once per rank reached, starting at Rising Star.<br>
                     * Demi-God and The Eternal Legend rewards also unlock exclusive avatars and frames in Edit profile.<br>
                     * Rank order: {rankLadder}. Each arrow shows the stars needed to advance.<br>
@@ -9504,7 +9504,7 @@ body.ldm-on .note.note-cosmic {
                     * <b>RHYTHM COLLECTION:</b> Clear Classic difficulties on your profile to unlock the listed items. Spin plays an animation for that item.<br>
                     * <b>SPAM MODE:</b> Tap the coin or press SPACE/ENTER to raise your score. Holding a key does not count as repeated clicks.<br>
                     <!-- rules-section -->* <b>LEADERBOARD:</b> Ranked tracks rank and score. Survival tracks time.<br>
-                    * <b>⚡ LOW DETAIL MODE (LDM):</b> If the game feels laggy or slow, enable LDM by pressing the ⚡ button at the bottom-right of the screen. LDM reduces animations and visual effects for better performance.
+                    * <b>⚡ LOW DETAIL MODE (LDM):</b> If the game feels laggy or slow, enable LDM in Settings. LDM reduces animations and visual effects for better performance.
                 `,
                 hallOfFame: "HALL OF FAME",
                 hofSub: "Complete Rank Roster",
@@ -9642,7 +9642,7 @@ body.ldm-on .note.note-cosmic {
                 tempoStable: "テンポ安定",
                 phase: "フェーズ",
                 classicSub: "時間・難易度・ミス上限を自由に設定。",
-                rankedSub: "4キー・90秒・ランク別の自動難易度",
+                rankedSub: "4キー・90秒・ミス上限25・ランク別の自動難易度",
                 survivalSub: "時間制限なし。生き残るほどテンポが上がる。",
                 overclockSub: "4キー固定。5分か10分、どんどん加速。",
                 multiSub: "サイバーアリーナでの2人対戦。",
@@ -9661,7 +9661,7 @@ body.ldm-on .note.note-cosmic {
                     * <b>ゴーストヒット:</b> ノートなしでキーを押す = ミス+2。<br>
                     * <b>コンボ倍率:</b> 10コンボごとに+0.5倍(1x, 1.5x, 2x...)。<br>
                     <!-- rules-section -->* <b>クラシック:</b> ミス上限: 25/50/100/200/∞。<br>
-                    * <b>ランク:</b> 4キー・90秒・ランク別の自動難易度. 勝利で★1、ミスなしで精度98%以上なら★2。余ったスターは昇格時に繰り越されます。<br>
+                    * <b>ランク:</b> 4キー・90秒・ミス上限25・ランク別の自動難易度. 勝利で★1、ミスなしで精度98%以上なら★2。余ったスターは昇格時に繰り越されます。<br>
                     * ライジングスター以降、到達した各ランクのResonance Dustを殿堂で1回ずつ受け取れます。<br>
                     * デミゴッドと永遠の伝説の報酬では、プロフィール編集で使える専用アバターと枠も解放されます。<br>
                     * ランク順: {rankLadder}。矢印の数字は昇格に必要なスター数です。<br>
@@ -9678,7 +9678,7 @@ body.ldm-on .note.note-cosmic {
                     * <b>リズムコレクション:</b> プロフィールでクラシックの各難易度をクリアすると、対応するアイテムが開放されます。「回す」でそのアイテムの演出を再生できます。<br>
                     * <b>スパムモード:</b> コインをタップするかSPACE/ENTERキーを押すとスコアが上がります。キーを押し続けても連続クリックにはなりません。<br>
                     <!-- rules-section -->* <b>リーダーボード:</b> ランクとサバイバルの記録を表示します。<br>
-                    * <b>⚡ LOW DETAIL MODE (LDM):</b> ゲームが重い場合は、画面右下の⚡ボタンでLDMを有効にしてください。LDMはアニメーションとエフェクトを削減してパフォーマンスを向上させます。
+                    * <b>⚡ LOW DETAIL MODE (LDM):</b> ゲームが重い場合は、設定でLDMを有効にしてください。LDMはアニメーションとエフェクトを削減してパフォーマンスを向上させます。
                 `,
                 hallOfFame: "殿堂",
                 hofSub: "全ランク一覧",
@@ -17470,7 +17470,7 @@ ${Deck.panels()}<div class="match-confirm-btns">
                 return base;
             }
             if (game.mode === 'rank') {
-                return [45,40,35,30,27,24,21,18][RANKS.indexOf(game.rank)] ?? 45;
+                return 25;
             }
             if (game.mode === 'multi') {
                 // Multi: maxMiss is always set explicitly by setMaxMiss(), fallback only

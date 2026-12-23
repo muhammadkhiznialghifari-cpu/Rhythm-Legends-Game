@@ -20,7 +20,7 @@ Masuk melalui **Akun**, lalu pilih **Simulasi Gacha → Gacha Item Ritme**. Simu
 | Overclock | Selesai 5 / 10 menit | 145 / 320 |
 | Survival | Amankan pada menit 3 / 5 / 10 / 15 / 20 / 30 | 55 / 105 / 240 / 390 / 560 / 900 |
 
-Isolation memberi satu bonus tertinggi dari akurasi 95% (+5), 98% (+10), tanpa miss (+20), atau semua Perfect (+30). Ranked berdurasi 90 detik. Hadiah kemenangan Ranked bersifat tetap. Bonus misi dan hadiah promosi di Aula Ketenaran dihitung terpisah.
+Isolation memberi satu bonus tertinggi dari akurasi 95% (+5), 98% (+10), tanpa miss (+20), atau semua Perfect (+30). Ranked berdurasi 90 detik, menggunakan 4 tombol, dan memiliki batas tetap 25 miss untuk seluruh rank dan tingkat kesulitan. Ronde kalah saat mencapai 25 miss. Item tidak dapat menambah batas miss Ranked. Hadiah kemenangan Ranked bersifat tetap. Bonus misi dan hadiah promosi di Aula Ketenaran dihitung terpisah.
 
 Survival memberi total pada titik terakhir yang diamankan. Setelah 30 menit, hadiah bertambah 150 tiap 5 menit. Pengali untuk 2/3/4 tombol sebesar 1/1,1/1,2. Lanjut berarti mengambil risiko kehilangan seluruh hadiah. Permainan menunggu hold aktif selesai sebelum berhenti otomatis.
 

@@ -16,7 +16,7 @@ const Deck=(()=>{
     power:['Serangan','Power','攻撃'],precision:['Presisi','Precision','精度'],guard:['Pertahanan','Defense','防御'],
     chain:['Kombo','Chain','コンボ'],dust:['Hadiah','Fortune','報酬'],time:['Waktu','Timing','時間']
  })[group(powers.get(id).key)]);
- const limit=(key,rank)=>({d:rank?0:25,m:rank?3:10,k:rank?1:3,x:rank?1:2}[key]??(rank?8:30));
+ const limit=(key,rank)=>({d:rank?0:25,m:rank?0:10,k:rank?1:3,x:rank?1:2}[key]??(rank?8:30));
  const winsPerLevel=5,maxLevel=5;
  const masteryWins=(p,id)=>p.mastery?.[id]||0;
  const level=(p,id)=>Math.min(maxLevel,1+Math.floor(masteryWins(p,id)/winsPerLevel));
@@ -58,7 +58,7 @@ const Deck=(()=>{
  }
  function profile(){try{return HR.owner()?HR.read(HR.owner()):R.fresh()}catch{return R.fresh()}}
  const count=()=>game.mode==='rank'?1:3;
- const allowed=id=>powers.has(id)&&!(powers.get(id).key==='d'&&(['classic','multi','rank'].includes(game.mode)));
+ const allowed=id=>powers.has(id)&&!(game.mode==='rank'&&powers.get(id).key==='m')&&!(powers.get(id).key==='d'&&(['classic','multi','rank'].includes(game.mode)));
  const valid=(arr,p)=>[...new Set(arr||[])].filter(id=>p.owned.includes(id)&&allowed(id)).slice(0,count());
  const key=i=>game.mode+i;
  let teams=[],user=null,dialog,side=0,compare='',timer;
@@ -67,7 +67,7 @@ const Deck=(()=>{
  const name=()=>T('Susunan Resonansi','Resonance Deck','共鳴デッキ');
  const archive=()=>T('Arsip Resonansi','Resonance Archive','共鳴図鑑');
  const matchMastery=p=>game.mode==='multi'?{}:p.mastery;
- const cap=(i=0)=>game.maxMiss>=999999?game.maxMiss:game.maxMiss+(teams[i]?.m||0);
+ const cap=(i=0)=>game.mode==='rank'?25:game.maxMiss>=999999?game.maxMiss:game.maxMiss+(teams[i]?.m||0);
  function start(){
    user=HR.owner();const p=profile();
    teams=[0,1].map(i=>build(valid(p.decks?.[key(i)],p),count()===1,matchMastery(p)));
@@ -331,7 +331,7 @@ const Deck=(()=>{
  function rules(){
    return '<details class="hr-rule"><summary>'+name()+'</summary><div>'+[
    T('Pilih 0–3 item sebelum main. Ranked 1. Duel berbagi koleksi dengan slot terpisah. Ketuk slot, pilih item, lalu Selesai. Kosmetik terpisah.','Select 0–3 items before play. Ranked allows one. Duel shares a collection with independent slots. Tap a slot, choose items and select Done. Cosmetics are separate.','開始前に0～3個、ランク戦は1個。対戦は同じ所持品から個別に選択。枠→アイテム→完了。外見とは別です。'),
-   T('Batas biasa / Ranked per hit +30/8%, Dust +25/0%, miss +10/3, pelindung kombo 3/1, perisai miss biasa 2/1. Miss tetap masuk akurasi. Hadiah lagu mengikuti batas asli.','Normal / Ranked caps per hit +30/8%, Dust +25/0%, miss limit +10/3, combo guards 3/1, normal miss shields 2/1. Accuracy still counts misses. Song rewards use the original limit.','通常／ランク上限は得点+30/8%、Dust+25/0%、ミス上限+10/3、コンボ保護3/1、通常ミス保護2/1。精度と楽曲報酬は補正前。'),
+   T('Batas biasa / Ranked per hit +30/8%, Dust +25/0%, miss +10/0, pelindung kombo 3/1, perisai miss biasa 2/1. Miss tetap masuk akurasi. Hadiah lagu mengikuti batas asli.','Normal / Ranked caps per hit +30/8%, Dust +25/0%, miss limit +10/0, combo guards 3/1, normal miss shields 2/1. Accuracy still counts misses. Song rewards use the original limit.','通常／ランク上限は得点+30/8%、Dust+25/0%、ミス上限+10/0、コンボ保護3/1、通常ミス保護2/1。精度と楽曲報酬は補正前。'),
    T('Sinergi 3 item. Serangan +3%, pertahanan +2 miss, Dust +5%, serangan + kombo + presisi memberi Perfect +5%, tiga kategori berbeda lainnya +2% skor dan +1 miss.','Three-item synergy. Power +3%, defense +2 misses, Dust +5%, power + chain + precision grants +5% Perfect, other mixed trios of distinct families +2% score and +1 miss.','3個の相乗効果。攻撃+3%、防御ミス+2、Dust+5%、攻撃・コンボ・精度でPerfect+5%、他の3種類は得点+2%とミス+1。'),
    T('Item naik level setiap 5 kemenangan solo saat dipasang, hingga Lv. 5. Cek progres dan efek berikutnya di detail item. Bonus level hanya berlaku di mode solo di luar Ranked. Latihan tidak menambah progres.','Equipped items level up every 5 solo wins, up to Lv. 5. Check progress and the next effect in item details. Level bonuses apply only in solo modes outside Ranked. Practice adds no progress.','装備したアイテムはソロで5勝ごとにレベルアップし、最大Lv. 5です。詳細で進捗と次の効果を確認できます。レベル補正はランク戦以外のソロで有効です。練習は集計されません。'),
    T('Bonus skor naik 1 poin persentase per level. Bonus Dust naik 1 poin persentase di Lv. 3 dan Lv. 5. Item batas miss mendapat +1 di Lv. 5. Perisai dan pelindung kombo tetap. Semua bonus tunduk pada batas mode.','Score bonuses gain 1 percentage point per level. Dust bonuses gain 1 percentage point at Lv. 3 and Lv. 5. Miss-limit items get +1 at Lv. 5. Shields and combo guards keep their base effect. Mode caps still apply.','得点ボーナスはレベルごとに1ポイント、DustボーナスはLv. 3とLv. 5で各1ポイント増えます。ミス上限アイテムはLv. 5で+1。シールドとコンボ保護の効果は固定です。各モードの上限が適用されます。'),

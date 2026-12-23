@@ -7,7 +7,7 @@ test('161700 combinations and 100 ranked builds obey caps',()=>{
  function check(a,rank){
    let z=D.build(a,rank,maxMastery);
    if(rank)assert.deepEqual(z,D.build(a,true));
-   assert.ok(z.d<=(rank?10:25)&&z.m<=(rank?3:10)&&z.x<=(rank?1:2)&&z.k<=(rank?1:3));
+   assert.ok(z.d<=(rank?10:25)&&z.m<=(rank?0:10)&&z.x<=(rank?1:2)&&z.k<=(rank?1:3));
    for(const kind of ['hold','golden','diamond','normal']){
     const points=D.hit(z,10000,true,kind,130,99,100,false);
     assert.ok(points>=10000&&points<=(rank?10800:13000));

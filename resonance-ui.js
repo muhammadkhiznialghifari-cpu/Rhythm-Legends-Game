@@ -540,7 +540,7 @@ const HR = (()=>{
         const odds=row(tr('Gacha item & jaminan','Item pulls & guarantees','アイテムガチャと保証'),lines(
             tr('Peluang dasar per putaran. Semua item dalam satu tingkat punya peluang sama sebelum perlindungan duplikat.','Base odds per pull. Items within each tier are equally likely before duplicate protection.','通常の提供割合。同じレア度では重複保護の適用前に均等な確率です。'),
             [5,4,3].map(s=>`${stars(s)} · ${R.rates[s]}% · ${tr('Duplikat','Duplicate','重複')} +${R.refund[s]} Dust`).join('<br>'),
-            tr('Jaminan terpisah. ★4 paling lambat pull ke-10 dan ★5 ke-80. Hanya tingkat yang didapat yang direset. Jika bertepatan, ★4 maju ke pull ke-79. Item ★5 dipilih acak dari 10 item.','Separate counters guarantee ★4 by pull 10 and ★5 by 80. Only the awarded tier resets. If deadlines coincide, ★4 comes on pull 79. The ★5 item is drawn randomly from 10 items.','★4は10回以内、★5は80回以内に確定。獲得したレア度のカウントのみリセット。同時に期限が来る場合は79回目に★4が確定します。★5は10種類からランダムに選ばれます。'),
+            tr('Jaminan terpisah. ★4 paling lambat pull ke-10 dan ★5 ke-80. Hanya tingkat yang didapat yang direset. Jika bertepatan, ★4 maju ke pull ke-79. Item ★5 dipilih acak dari 15 item.','Separate counters guarantee ★4 by pull 10 and ★5 by 80. Only the awarded tier resets. If deadlines coincide, ★4 comes on pull 79. The ★5 item is drawn randomly from 15 items.','★4は10回以内、★5は80回以内に確定。獲得したレア度のカウントのみリセット。同時に期限が来る場合は79回目に★4が確定します。★5は15種類からランダムに選ばれます。'),
             tr('Setelah dua duplikat ★5 beruntun di antara hasil ★5, hasil ★5 berikutnya pasti baru jika masih ada. Pembukaan 14 detik. Ketuk kartu untuk maju atau pilih Lewati untuk melihat semua hasil.','After two consecutive duplicate ★5 drops, the next ★5 is new if possible. The intro lasts 14 seconds. Tap a card to advance or Skip to see all results.','★5が2回連続で重複した場合、次の★5は未所持のものを優先。演出は14秒間です。カードをタップすると次へ進み、スキップですべての結果を表示します。')));
         if(onlyOdds)return odds;
         return `<div class="hr-manual">`+Deck.rules()+
@@ -557,7 +557,7 @@ const HR = (()=>{
             tr('Dust per kemenangan mengikuti rank saat ronde dimulai. Misi dan hadiah promosi dihitung terpisah.','Dust per win uses the starting rank. Missions and promotions pay separately.','勝利報酬のDustは開始時のランクで決まります。ミッションと昇格報酬は別です。'),
             Object.entries(R.ranked).map(([r,d])=>getRankDisplayName(r)+' +'+d).join(' · '),
             tr('Hadiah Ranked tetap. Item penambah Dust hanya tersedia di Mode Lagu, Survival, dan Overclock.','Ranked rewards are fixed. Dust items are available in Song Mode, Survival and Overclock only.','ランク戦の報酬は固定です。Dust増加アイテムは楽曲、サバイバル、オーバークロック専用です。'),
-            tr('Batas miss sesuai urutan peringkat','Miss caps in rank order','ランク順のミス上限')+' · 45 / 40 / 35 / 30 / 27 / 24 / 21 / 18'))+
+            tr('Batas tetap 25 miss untuk semua rank dan tingkat kesulitan. Kalah saat mencapai 25 miss. Item tidak menambah batas ini.','Fixed 25-miss limit for every rank and difficulty. Reaching 25 misses ends the round in defeat. Items cannot increase this limit.','全ランク・全難易度でミス上限は25固定。ミス数が25に達すると敗北します。アイテムで上限は増えません。')))+
         row(tr('Survival · titik aman','Survival checkpoints','サバイバルのチェックポイント'),lines(
             tr('Amankan untuk menang atau lanjut setelah hitungan 3 detik. Kalah menghapus seluruh hadiah ronde. Nilai berikut adalah total, tidak dijumlahkan.','Secure to win or continue after a 3-second countdown. Losing forfeits all rewards for that round. Values are totals, not cumulative.','確保してクリア、または3秒後に続行します。敗北するとそのラウンドの報酬をすべて失います。下記の数値は各時点の合計です。'),
             R.checkpoints.map(([m,v])=>m+':00 → '+v).join(' · '),

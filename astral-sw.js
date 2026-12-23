@@ -1,6 +1,6 @@
 // Only bundled public game files are eligible. Keep accounts and API traffic outside the cache.
 const root = self.registration.scope;
-const key = 'rhythm-astral:'+root+':7';
+const key = 'rhythm-astral:'+root+':8';
 const bundled = [
   "RHYTHM LEGENDS.HTML",
   "index.html",

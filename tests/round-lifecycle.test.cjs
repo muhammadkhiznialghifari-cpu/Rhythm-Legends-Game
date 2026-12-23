@@ -225,10 +225,19 @@ test('Replay rechecks new rank difficulty after promotion', () => {
     c.endGame('finished'); assert.equal(c.game.rank, 'GRANDMASTER'); c.playAgain();
     assert.equal(c.overviewShown, true); assert.equal(c.loadingDone, undefined);
 });
+test('Every Ranked rank and difficulty uses 25 misses regardless of a previous limit', () => {
+    const { c } = fixture();
+    for (const rank of ['WARRIOR','ELITE','MASTER','GRANDMASTER','EPIC','LEGEND','MYTHIC','IMMORTAL']) {
+        for (const difficulty of ['DEBUT','ELITE','EXPERT','INSANE','IMPOSSIBLE']) {
+            Object.assign(c.game, { mode:'rank', rank, difficulty, lanes:4, maxMiss:999999 });
+            assert.equal(c.calculateMaxMiss(), 25, `${rank} ${difficulty}`);
+        }
+    }
+});
 test('Valid ranked replay recalculates miss cap', () => {
     const { c } = fixture(); Object.assign(c.game, { mode: 'rank', difficulty: 'EXPERT', completedDiffs: ['DEBUT','ELITE','EXPERT'] });
     c.endGame('finished'); c._lastGameConfig.maxMiss = 999999; c.playAgain();
-    assert.equal(c.game.maxMiss, 45); assert.equal(c.game.duration,90); assert.equal(c.game.state, 'LOADING');
+    assert.equal(c.game.maxMiss, 25); assert.equal(c.game.duration,90); assert.equal(c.game.state, 'LOADING');
     assert.equal(c.game.lanes,4);
     c.loadingDone(); assert.equal(c.started, 1);
 });
