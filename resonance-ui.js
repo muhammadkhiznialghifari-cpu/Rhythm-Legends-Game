@@ -273,6 +273,35 @@ const HR = (()=>{
         if(type==='status')status=+value;
         page(lastPage);
     }
+    function achievementRequirement(metric,target){
+        const requirements={
+            wins:tr(`Menangkan ${target} ronde solo.`,`Win ${target} solo rounds.`,`ソロで${target}回勝利する。`),
+            classic:tr(`Menangkan ${target} ronde Mode Klasik.`,`Win ${target} Classic rounds.`,`クラシックで${target}回勝利する。`),
+            ELITE:tr(`Menangkan ${target} ronde Mode Lagu di tingkat Elite.`,`Win ${target} Song Mode rounds on Elite.`,`楽曲モードのEliteで${target}回勝利する。`),
+            INSANE:tr(`Menangkan ${target} ronde Mode Lagu di tingkat Insane.`,`Win ${target} Song Mode rounds on Insane.`,`楽曲モードのInsaneで${target}回勝利する。`),
+            tight:tr(`Menangkan ${target} ronde Mode Lagu di tingkat Insane dengan batas 25 miss dan tanpa item.`,`Win ${target} Insane Song Mode rounds with a 25-miss limit and no items equipped.`,`楽曲モードのInsaneで、ミス上限25かつ装備なしで${target}回勝利する。`),
+            clean:tr(`Menangkan ${target} ronde Mode Lagu tanpa miss.`,`Win ${target} Song Mode rounds with zero misses.`,`楽曲モードでノーミス勝利を${target}回達成する。`),
+            flawless:tr(`Menangkan ${target} ronde Mode Lagu tanpa miss atau penilaian GOOD.`,`Win ${target} Song Mode rounds with zero misses and zero GOOD judgments.`,`楽曲モードでMISSもGOODも出さずに${target}回勝利する。`),
+            rank:tr(`Menangkan ${target} ronde Ranked.`,`Win ${target} Ranked rounds.`,`ランクモードで${target}回勝利する。`),
+            tier:tr(`Capai rank ${target} dan catat satu kemenangan.`,`Reach ${target} rank and record a win.`,`${target}に到達し、勝利を記録する。`),
+            survival:tr(`Amankan hadiah di checkpoint dalam ${target} ronde Survival.`,`Secure checkpoint rewards in ${target} Survival rounds.`,`サバイバルのチェックポイントで報酬を${target}回確保する。`),
+            minutes:tr(`Capai checkpoint menit ke-${target} atau lebih di Survival, lalu pilih Amankan hadiah.`,`Reach minute ${target} or later in Survival, then select Secure rewards.`,`サバイバルで${target}分以降のチェックポイントに到達し、報酬を確保する。`),
+            short:tr(`Menangkan ${target} ronde Overclock berdurasi 5 menit.`,`Win ${target} five-minute Overclock rounds.`,`5分のオーバークロックで${target}回勝利する。`),
+            long:tr(`Menangkan ${target} ronde Overclock berdurasi 10 menit.`,`Win ${target} ten-minute Overclock rounds.`,`10分のオーバークロックで${target}回勝利する。`),
+            combo:tr(`Capai kombo ${target} dan menangkan ronde tanpa item.`,`Reach a ${target}-note combo and win the round with no items equipped.`,`装備なしで${target}コンボに到達し、そのラウンドに勝利する。`),
+            perfect:tr(`Kumpulkan ${target} penilaian PERFECT dari ronde yang dimenangkan.`,`Earn ${target} PERFECT judgments across rounds you win.`,`勝利したラウンドでPERFECTを合計${target}回出す。`),
+            converted:tr(`Tukarkan Resonance Dust di Toko hingga mendapat total ${target} Harmonic Crystal.`,`Exchange Resonance Dust in the shop for a total of ${target} Harmonic Crystals.`,`ショップでResonance Dustを交換し、Harmonic Crystalを合計${target}個入手する。`),
+            pulls:tr(`Lakukan total ${target} tarikan di Harmonic Summon. Gacha 10× dihitung 10 tarikan.`,`Make ${target} pulls in Harmonic Summon. A 10× pull counts as ten.`,`Harmonic Summonを合計${target}回引く。10連は10回として数える。`),
+            star5:tr('Dapatkan item ★5 dari Harmonic Summon.','Pull a ★5 item from Harmonic Summon.','Harmonic Summonで★5アイテムを獲得する。'),
+            owned:tr(`Miliki ${target} item berbeda di Koleksi Ritme.`,`Own ${target} distinct items in Rhythm Collection.`,`リズムコレクションで異なるアイテムを${target}種類所有する。`),
+            holds:tr(`Tahan ${target} hold note sampai akhir dalam ronde yang dimenangkan.`,`Complete ${target} hold notes across rounds you win.`,`勝利したラウンドでホールドを最後まで合計${target}回押す。`),
+            equipped:tr(`Menangkan ${target} ronde dengan minimal satu item terpasang.`,`Win ${target} rounds with at least one item equipped.`,`アイテムを1つ以上装備して${target}回勝利する。`),
+            four:tr(`Menangkan ${target} ronde dengan empat tombol.`,`Win ${target} rounds using four keys.`,`4キーで${target}回勝利する。`),
+            solo:tr(`Menangkan ${target} ronde tanpa memasang item.`,`Win ${target} rounds with no items equipped.`,`アイテムを装備せずに${target}回勝利する。`),
+            precise:tr(`Menangkan ${target} ronde dengan akurasi minimal 98%.`,`Win ${target} rounds with at least 98% accuracy.`,`精度98%以上で${target}回勝利する。`)
+        };
+        return requirements[metric];
+    }
     function badges(p){
         const categories=tr('Perjalanan|Lagu|Peringkat|Bertahan|Overclock|Keahlian|Gacha|Kolektor|Klasik|Kombo|Note tahan|Perlengkapan|Empat tombol|Tanpa item|Akurasi tinggi|Rahasia','Journey|Song|Ranked|Survival|Overclock|Skill|Gacha|Collector|Classic|Combo|Holds|Deck|Four keys|No items|High accuracy|Secret','旅路|楽曲|ランク|サバイバル|オーバークロック|スキル|ガチャ|コレクター|クラシック|コンボ|ホールド|装備|4キー|装備なし|高精度|秘密').split('|');
         const metrics=tr('Kemenangan|Menang Klasik|Song Elite|Song Insane|Insane · batas 25|Lagu tanpa miss|Lagu semua Perfect|Menang Ranked|Rank|Menang Survival|Menit diamankan|Overclock 5 menit|Overclock 10 menit|Kombo tertinggi|Jumlah Perfect|Crystal ditukar|Jumlah gacha|Item ★5|Koleksi|Tahan sempurna|Menang dengan item|Menang 4 tombol|Menang tanpa item|Menang dengan akurasi ≥98%',
@@ -283,21 +312,38 @@ const HR = (()=>{
         const states=tr('Semua|Bisa diklaim|Berlangsung|Diklaim','All|Ready|In progress|Claimed','すべて|受取可能|進行中|受取済み').split('|');
         const options=(list,sel,offset=0)=>list.map((v,i)=>`<option value="${i-offset}" ${sel===i-offset?'selected':''}>${v}</option>`).join('');
         const ready=R.goals.filter(g=>R.ready(p,g));
-        return `<h2>${label()} · ${p.claimed.length}/${R.goals.length}</h2>
-        <select onchange="HR.choose('group',this.value)">${options([states[0],...categories],group,1)}</select>
-        <select onchange="HR.choose('status',this.value)">${options(states,status)}</select>
-        <button class="primary" ${ready.length?'':'disabled'} onclick="HR.action('claim','all')">${tr('Klaim semua','Claim all','一括受取')} (${ready.length})</button>
-        <p>${tr('Statistik dihitung dari kemenangan sejak pembaruan.','Gameplay stats count wins since this update.','更新後の勝利から集計します。')}</p>
-        ${R.goals.map(g=>{
+        const claimed=R.goals.filter(g=>p.claimed.includes(g.id)).length;
+        const number=new Intl.NumberFormat(tr('id-ID','en-US','ja-JP'));
+        const iconNames=['legend-milestone','song-legacy','competitive-glory','endurance','overdrive-core','rhythm-mastery','harmonic-fortune','cosmic-collector','classic-mastery','combo-master','hold-mastery','deck-strategist','duel-champion','social-harmony','season-legacy','hidden-constellation'];
+        const ordered=[...ready,...R.goals.filter(g=>!R.ready(p,g)&&!p.claimed.includes(g.id)),...R.goals.filter(g=>p.claimed.includes(g.id))];
+        const cards=ordered.map(g=>{
             const done=p.claimed.includes(g.id),can=R.ready(p,g),state=done?3:can?1:2;
             if(group!==-1&&group!==g.category||status&&status!==state)return '';
             const hidden=g.tier===5&&state===2,n=Math.min(g.target,R.progress(p,g));
-            const title=hidden?'???':metrics[keys.indexOf(g.metric)]+' · '+(g.metric==='tier'?getRankDisplayName(RANKS[g.target]):g.target);
-            return `<div class="hr-row"><small><img width="32" loading="lazy" style="vertical-align:middle" alt="" src="assets/achievements/${['legend-milestone','song-legacy','competitive-glory','endurance','overdrive-core','rhythm-mastery','harmonic-fortune','cosmic-collector','classic-mastery','combo-master','hold-mastery','deck-strategist','duel-champion','social-harmony','season-legacy','hidden-constellation'][g.category]}.svg"> ${categories[g.category]} / ${tiers[g.tier]}</small>
-                <div class="hr-line"><strong>${title}</strong><b>+${g.dust} Dust</b>
-                ${can?`<button onclick="HR.action('claim','${g.id}')">${tr('Klaim','Claim','受取')}</button>`:states[state]}</div>
-                ${hidden?'':`<progress value="${n}" max="${g.target}"></progress> ${n}/${g.target}`}</div>`;
-        }).join('')}`;
+            const target=g.metric==='tier'?getRankDisplayName(RANKS[g.target]):number.format(g.target);
+            const title=hidden?tr('Pencapaian rahasia','Secret achievement','秘密の実績'):metrics[keys.indexOf(g.metric)]+' · '+target;
+            const hint=g.metric==='combo'
+                ?tr('Coba pertahankan kombo panjang dalam ronde tanpa item.','Try keeping a long combo in a round without items.','装備なしのラウンドで長いコンボをつないでみよう。')
+                :tr('Coba selesaikan lagu hanya dengan penilaian PERFECT.','Try finishing a song with only PERFECT judgments.','すべてPERFECTで楽曲をクリアしてみよう。');
+            const progress=g.metric==='tier'
+                ? `<span>${tr('Rank tercatat','Recorded rank','記録されたランク')} · ${getRankDisplayName(RANKS[Math.min(RANKS.length-1,R.progress(p,g))])} → ${target}</span>`
+                : `<progress aria-label="${title}" value="${n}" max="${g.target}"></progress><span>${number.format(n)} / ${target}</span>`;
+            return `<article class="hr-row hr-achievement" data-state="${state}">
+                <header><img width="36" height="36" loading="lazy" alt="" src="assets/achievements/${iconNames[g.category]}.svg"><div><small>${categories[g.category]} · ${tiers[g.tier]}</small><h3>${title}</h3></div></header>
+                <p class="hr-achievement-task">${hidden?hint:achievementRequirement(g.metric,target)}</p>
+                ${hidden?'':`<div class="hr-achievement-progress">${progress}</div>`}
+                <footer><b>+${number.format(g.dust)} Resonance Dust</b>${can?`<button onclick="HR.action('claim','${g.id}')">${tr('Klaim','Claim','受取')}</button>`:`<span>${states[state]}</span>`}</footer>
+            </article>`;
+        }).join('');
+        return `<h2>${label()}</h2>
+        <div class="hr-achievement-overview"><span><b>${claimed+ready.length} / ${R.goals.length}</b> ${tr('Selesai','Completed','達成')}</span><span><b>${ready.length}</b> ${states[1]}</span><span><b>${claimed}</b> ${states[3]}</span></div>
+        <div class="hr-achievement-filters">
+            <label>${tr('Kategori','Category','カテゴリ')}<select onchange="HR.choose('group',this.value)">${options([states[0],...categories],group,1)}</select></label>
+            <label>${tr('Status','Status','進捗')}<select onchange="HR.choose('status',this.value)">${options(states,status)}</select></label>
+            <button class="primary" ${ready.length?'':'disabled'} onclick="HR.action('claim','all')">${tr('Klaim semua','Claim all','一括受取')} (${ready.length})</button>
+        </div>
+        <p>${tr('Progres permainan dihitung dari ronde solo yang dimenangkan sejak fitur pencapaian aktif. Untuk pencapaian lagu, mainkan ronde Mode Lagu penuh.','Gameplay progress counts solo rounds won since achievements were enabled. Play full Song Mode rounds for song achievements.','実績の集計開始後に勝利したソロラウンドが対象です。楽曲の実績は通常の楽曲モードで最後までプレイすると達成できます。')}</p>
+        <div class="hr-achievement-grid">${cards||`<p role="status">${tr('Tidak ada pencapaian dengan filter ini.','No achievements match these filters.','この条件に一致する実績はありません。')}</p>`}</div>`;
     }
     async function action(type,arg){
         if(busy||reveal||!gate()||owner()!==activeUser||!document.querySelector('[data-hr-page]'))return;
@@ -469,7 +515,7 @@ const HR = (()=>{
             tr('Maksimal menukar kelipatan penuh dan menyimpan sisanya. Gacha 1× memakai 1 Crystal, 10× memakai 10 secara berurutan.','Max converts whole units and keeps the remainder. One pull costs 1 Crystal, ten cost 10 and resolve in order.','最大交換では端数を残します。1回は1 Crystal、10連は10 Crystalで順番に抽選します。')))+odds+
         row(collection()+' · '+label(),lines(
             tr('Pilih item untuk pratinjau, gunakan atau lepas. Satu kosmetik per kategori, tanpa bonus skor. Hadiah Klasik tetap terpisah.','Preview, equip or remove one cosmetic per category. Cosmetics never change scores. Classic rewards are separate.','種類ごとに1つ試着、装備、解除できます。スコアは変わりません。クラシック報酬は別枠です。'),
-            tr('200 pencapaian. Klaim satu kali per akun atau pilih Klaim semua. Statistik permainan dihitung dari kemenangan setelah pembaruan.','200 achievements. Claim once per account or use Claim all. Gameplay stats track wins since this update.','実績は200個。アカウントごとに1回受取可能。一括受取もできます。更新後の勝利から集計します。')))+`</div>`;
+            tr('Ada 200 pencapaian. Baca syarat dan progres di tiap kartu. Progres permainan dihitung dari kemenangan solo. Hadiah bisa diklaim satu kali per akun atau sekaligus lewat Klaim semua.','There are 200 achievements. Each card shows its requirements and progress. Gameplay progress counts solo wins. Claim rewards once per account or use Claim all.','実績は200個。各カードで条件と進捗を確認できます。ソロでの勝利が集計対象です。報酬はアカウントごとに1回受け取れ、一括受取もできます。')))+`</div>`;
     }
     return {sound,art,read,write,label,gate,welcome,owner,begin,finish,check,checkpointUI,secure,continued(){if(round)round.pending=0},
         styleProfile,launch,page,choose,inspect,action,amount,confirmSwap,rules,stop};

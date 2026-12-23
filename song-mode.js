@@ -148,7 +148,7 @@ async function saveOfflineGame(btn){
             worker.addEventListener('statechange',check);
             check();
         });
-        const cache=await caches.open('rhythm-astral:'+reg.scope+':2');
+        const cache=await caches.open('rhythm-astral:'+reg.scope+':3');
         if(!await cache.match('./Isolation%20-%20Game.opus'))throw Error();
         status.textContent=tr('Tersedia offline di browser ini.','Available offline in this browser.','このブラウザでオフライン利用できます。');
     }catch{

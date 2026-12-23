@@ -143,7 +143,25 @@ async function run(){
      await ev("setLanguage('"+lang+"');HR.page('badges',true)");
      assert.equal(await ev("document.querySelectorAll('#hr-view .hr-row').length"),200);
      assert.ok(await ev("!document.querySelector('#hr-view').innerText.includes('undefined')"));
+     assert.equal(await ev("document.querySelectorAll('#hr-view .hr-achievement-task').length"),200);
+     assert.equal(await ev("document.querySelectorAll('#hr-view .hr-achievement-progress').length"),194);
+     await ev("HR.choose('group',2)");
+     assert.equal(await ev("document.querySelectorAll('#hr-view .hr-achievement').length"),18);
+     assert.ok(await ev("document.querySelector('#hr-view .hr-achievement-grid').textContent.includes(getRankDisplayName(RANKS[3]))"));
+     await ev("HR.choose('status',1)");
+     assert.ok(await ev("document.querySelector('#hr-view .hr-achievement-grid [role=status]')"));
+     await ev("HR.choose('group',-1);HR.choose('status',0)");
    }
+   await ev("HR.write(HR.owner(),p=>{p.stats.wins=1})");
+   await ev("HR.page('badges',true)");
+   assert.equal(await ev("document.querySelector('#hr-view .hr-achievement').dataset.state"),'1');
+   await click('#hr-view .hr-achievement[data-state="1"] footer button');
+   await wait(`document.querySelector('#hr-view .hr-achievement[data-state="3"]')`);
+   assert.ok(await ev("HR.read(HR.owner()).claimed.includes('wins-1')"));
+   await send('Emulation.setDeviceMetricsOverride',{width:390,height:844,deviceScaleFactor:1,mobile:true});
+   await wait("innerWidth===390");
+   assert.ok(await ev("Array.from(document.querySelectorAll('.hr-achievement')).every(card=>card.getBoundingClientRect().right<=innerWidth && card.scrollWidth<=card.clientWidth+1)"));
+   await send('Emulation.clearDeviceMetricsOverride');
    await ev("game.completedDiffs=['ELITE'];saveAccountData();initMainMenu();showSongSetup()");
    await act('saveOfflineGame(this)');
    await wait("document.querySelector('#offline-status').textContent.includes('オフライン')");
