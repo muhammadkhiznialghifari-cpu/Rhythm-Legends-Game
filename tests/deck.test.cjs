@@ -2,7 +2,7 @@ const test=require('node:test'),assert=require('node:assert/strict'),fs=require(
 const {Deck:D,Resonance:R}=new Function('window',fs.readFileSync('resonance.js','utf8')+'\n'+fs.readFileSync('deck.js','utf8')+'\nreturn {Deck,Resonance}')({addEventListener(){}});
 const ids=R.items.map(x=>x.id);
 const maxMastery=Object.fromEntries(ids.map(id=>[id,45]));
-test('34220 combinations and 60 ranked builds obey caps',()=>{
+test('161700 combinations and 100 ranked builds obey caps',()=>{
  let combinations=0;
  function check(a,rank){
    let z=D.build(a,rank,maxMastery);
@@ -14,11 +14,11 @@ test('34220 combinations and 60 ranked builds obey caps',()=>{
    }
    assert.equal(z.bonus,z.list.reduce((a,q)=>a+q.earned,0));
  }
- for(let i=0;i<60;i++){
+ for(let i=0;i<100;i++){
     check([ids[i]],true);
-    for(let j=i+1;j<60;j++)for(let k=j+1;k<60;k++){check([ids[i],ids[j],ids[k]],false);combinations++}
+    for(let j=i+1;j<100;j++)for(let k=j+1;k<100;k++){check([ids[i],ids[j],ids[k]],false);combinations++}
  }
- assert.equal(combinations,34220);
+ assert.equal(combinations,161700);
 });
 test('mastery keeps old wins, caps at five and upgrades the intended effects only',()=>{
  const pulse='5-0-0',miss='5-2-0',shield='5-2-1',dust='5-5-0';

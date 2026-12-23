@@ -2,41 +2,118 @@
 const Resonance = (() => {
     const price = 150, seconds = 90, limits = [25,40,70,130];
     const song = { ELITE:[85,75,65,50], INSANE:[120,105,90,70] };
-    const ranked = { GRANDMASTER:24, EPIC:28, LEGEND:32, MYTHIC:36, IMMORTAL:40 };
-    const levels = { DEBUT:0, ELITE:2, EXPERT:4, INSANE:7, IMPOSSIBLE:10 };
+    const ranked = Object.freeze({WARRIOR:0, ELITE:20, MASTER:35, GRANDMASTER:55, EPIC:75, LEGEND:95, MYTHIC:120, IMMORTAL:150});
     const checkpoints = [[3,55],[5,105],[10,240],[15,390],[20,560],[30,900]];
     const overclock = {300:145,600:320};
     const refund = {3:15,4:60,5:300};
     const rates = {3:89,4:10.2,5:0.8};
-    const items = [];
-    // Keep IDs stable when adding items: rarity / slot / variant.
-    const catalog = {
-        3:[
-            'Aqua Beat|Cherry Pulse|Lime Drop|Violet Wave|Snow Pixel|Sunset Key|Mint Signal|Ruby Tap',
-            'Blue Spark|Tiny Star|Bubble Pop|Pixel Burst|Neon Ring|Frost Dust|Pink Flash|Green Echo',
-            'Ocean Line|Pink Circuit|Ice Track|Emerald Rail|Purple Grid|Solar Path',
-            'Rookie Beat|Blue Orbit|Neon Cat|Cyber Heart|Pink Ribbon|Silver Loop',
-            'Pixel Count|Bounce Beat|Echo Number|Rising Light'
-        ],
-        4:[
-            'Phantom Shard|Sakura Crystal|Thunder Key|Lunar Fragment',
-            'Sakura Bloom|Electric Storm|Phantom Slash|Crystal Rain',
-            'Tokyo Midnight|Digital Ocean|Violet Cathedral',
-            'Cyber Dragon|Moon Guardian|Neon Butterfly',
-            'Lightning Chain|Phantom Echo','Midnight Tokyo|Crystal Cavern'
-        ],
-        5:[
-            'Celestial Pulse|Void Symphony','Supernova|Divine Sakura',
-            'Astral Highway|Chrono Rift','Crown of Rhythm','Infinite Resonance',
-            'Galaxy Beyond|Eternal Eclipse'
-        ]
-    };
-    const hues = {3:[190,346,88,270,208,22,160,354],4:[264,331,195,229],5:[43,276]};
-    for (const stars of [3,4,5]) catalog[stars].forEach((list,slot) =>
-        list.split('|').forEach((name,i) => items.push({
-            id:stars+'-'+slot+'-'+i, stars, slot, name, variant:i+(stars-3)*8,
-            hue:(hues[stars][i]+slot*13)%360
-        })));
+    // Stable IDs keep saved items, mastery and effects together across updates.
+    const catalog = [
+        ['3-0-0', 'Aqua Beat', 'p3', 0, 190],
+        ['3-0-1', 'Cherry Pulse', 'g4', 1, 346],
+        ['3-0-2', 'Lime Drop', 'm2', 2, 88],
+        ['3-0-3', 'Violet Wave', 'h5', 3, 270],
+        ['3-0-4', 'Snow Pixel', 'd3', 4, 208],
+        ['3-0-5', 'Sunset Key', 'f5', 5, 22],
+        ['3-0-6', 'Mint Signal', 'b4', 6, 160],
+        ['3-0-7', 'Ruby Tap', 't4', 7, 354],
+        ['3-1-0', 'Blue Spark', 's6', 0, 203],
+        ['3-1-1', 'Tiny Star', 'n6', 1, 359],
+        ['3-1-2', 'Bubble Pop', 'g5', 2, 101],
+        ['3-1-3', 'Pixel Burst', 'e6', 3, 283],
+        ['3-1-4', 'Neon Ring', 'c6', 4, 221],
+        ['3-1-5', 'Frost Dust', 'd4', 5, 35],
+        ['3-1-6', 'Pink Flash', 'f6', 6, 173],
+        ['3-1-7', 'Green Echo', 'v8', 7, 7],
+        ['3-2-0', 'Ocean Line', 'm1', 0, 216],
+        ['3-2-1', 'Pink Circuit', 'b5', 1, 12],
+        ['3-2-2', 'Ice Track', 'h6', 2, 114],
+        ['3-2-3', 'Emerald Rail', 't3', 3, 296],
+        ['3-2-4', 'Purple Grid', 'p4', 4, 234],
+        ['3-2-5', 'Solar Path', 'n5', 5, 48],
+        ['3-3-0', 'Rookie Beat', 'a2', 0, 229],
+        ['3-3-1', 'Blue Orbit', 'd2', 1, 25],
+        ['3-3-2', 'Neon Cat', 's5', 2, 127],
+        ['3-3-3', 'Cyber Heart', 'v7', 3, 309],
+        ['3-3-4', 'Pink Ribbon', 'e5', 4, 247],
+        ['3-3-5', 'Silver Loop', 'g6', 5, 61],
+        ['3-4-0', 'Pixel Count', 'c5', 0, 242],
+        ['3-4-1', 'Bounce Beat', 'b3', 1, 38],
+        ['3-4-2', 'Echo Number', 'f4', 2, 140],
+        ['3-4-3', 'Rising Light', 'h4', 3, 322],
+        ['4-0-0', 'Phantom Shard', 'p7', 8, 264],
+        ['4-0-1', 'Sakura Crystal', 'd8', 9, 331],
+        ['4-0-2', 'Thunder Key', 'n12', 10, 195],
+        ['4-0-3', 'Lunar Fragment', 'm4', 11, 229],
+        ['4-1-0', 'Sakura Bloom', 's12', 8, 277],
+        ['4-1-1', 'Electric Storm', 'h10', 9, 344],
+        ['4-1-2', 'Phantom Slash', 't8', 10, 208],
+        ['4-1-3', 'Crystal Rain', 'g12', 11, 242],
+        ['4-2-0', 'Tokyo Midnight', 'e11', 8, 290],
+        ['4-2-1', 'Digital Ocean', 'b8', 9, 357],
+        ['4-2-2', 'Violet Cathedral', 'c12', 10, 221],
+        ['4-3-0', 'Cyber Dragon', 'v16', 8, 303],
+        ['4-3-1', 'Moon Guardian', 'f10', 9, 10],
+        ['4-3-2', 'Neon Butterfly', 'x1', 10, 234],
+        ['4-4-0', 'Lightning Chain', 'd7', 8, 316],
+        ['4-4-1', 'Phantom Echo', 'c10', 9, 23],
+        ['4-5-0', 'Midnight Tokyo', 'k1', 8, 329],
+        ['4-5-1', 'Crystal Cavern', 'a6', 9, 36],
+        ['5-0-0', 'Celestial Pulse', 'p12', 16, 43],
+        ['5-0-1', 'Void Symphony', 's25', 17, 276],
+        ['5-1-0', 'Supernova', 'h20', 16, 56],
+        ['5-1-1', 'Divine Sakura', 'k3', 17, 289],
+        ['5-2-0', 'Astral Highway', 'm7', 16, 69],
+        ['5-2-1', 'Chrono Rift', 'x2', 17, 302],
+        ['5-3-0', 'Crown of Rhythm', 'a10', 16, 82],
+        ['5-4-0', 'Infinite Resonance', 'c15', 16, 95],
+        ['5-5-0', 'Galaxy Beyond', 'd15', 16, 108],
+        ['5-5-1', 'Eternal Eclipse', 'e18', 17, 341],
+        ['3-0-8', 'Opal Drop', 't5', 20, 319],
+        ['3-0-9', 'Velvet Key', 'g3', 21, 96],
+        ['3-0-10', 'Polar Ice', 'p2', 22, 233],
+        ['3-0-11', 'Citrus Pop', 'n7', 23, 10],
+        ['3-1-8', 'Ember Snap', 's4', 24, 147],
+        ['3-1-9', 'Glacier Bloom', 'h3', 25, 284],
+        ['3-1-10', 'Halo Flare', 'f3', 26, 61],
+        ['3-1-11', 'Coral Spark', 'v6', 27, 198],
+        ['3-2-6', 'Flux Rail', 'm2', 28, 335],
+        ['3-2-7', 'Cloud Route', 'b3', 29, 112],
+        ['3-2-8', 'Starlit Bridge', 'e4', 30, 249],
+        ['3-2-9', 'Lime Transit', 'd3', 31, 26],
+        ['3-3-6', 'Bronze Orbit', 'g4', 32, 163],
+        ['3-3-7', 'Echo Crest', 'n4', 33, 300],
+        ['3-3-8', 'Petal Ring', 'p3', 34, 77],
+        ['3-3-9', 'Ion Laurel', 'm1', 35, 214],
+        ['3-4-4', 'Beat Meter', 'b4', 36, 351],
+        ['3-4-5', 'Pulse Link', 'c4', 37, 128],
+        ['3-4-6', 'Nova Count', 'a2', 38, 265],
+        ['3-4-7', 'Ocean Tempo', 't4', 39, 42],
+        ['3-5-0', 'Moon Lagoon', 'e5', 40, 179],
+        ['3-5-1', 'Aster Field', 'd2', 41, 316],
+        ['3-5-2', 'Rose Horizon', 'f4', 42, 93],
+        ['3-5-3', 'Quiet Comet', 's5', 43, 230],
+        ['3-5-4', 'Cobalt Drift', 'h4', 44, 7],
+        ['4-0-4', 'Sapphire Key', 't9', 45, 144],
+        ['4-0-5', 'Blazing Orbit', 'n13', 46, 281],
+        ['4-1-4', 'Arc Bloom', 's11', 47, 58],
+        ['4-1-5', 'Frozen Cascade', 'v15', 48, 195],
+        ['4-2-3', 'Zenith Rail', 'm5', 49, 332],
+        ['4-2-4', 'Meridian Shift', 'h11', 50, 109],
+        ['4-3-3', 'Ember Guard', 'x1', 51, 246],
+        ['4-4-2', 'Tempo Surge', 'b9', 52, 23],
+        ['4-4-3', 'Crystal Circuit', 'c11', 53, 160],
+        ['4-5-2', 'Opaline Sky', 'd9', 54, 297],
+        ['5-0-2', 'Prism Relay', 'v22', 55, 74],
+        ['5-1-2', 'Quasar Overture', 'f15', 56, 211],
+        ['5-4-1', 'Eventide Engine', 'c17', 57, 348],
+        ['5-3-1', 'Aurora Bastion', 'm6', 58, 125],
+        ['5-5-2', 'Nebula Mint', 'd16', 59, 262],
+    ];
+    const items = catalog.map(([id,name,skill,variant,hue])=>{
+        const [stars,slot]=id.split('-').map(Number);
+        return {id,stars,slot,name,variant,hue,skill};
+    });
     const byId = Object.fromEntries(items.map(x=>[x.id,x]));
     const pools = [3,4,5].reduce((out,s)=>({...out,[s]:items.filter(x=>x.stars===s)}),{});
     function fresh() {
@@ -100,7 +177,7 @@ const Resonance = (() => {
             const bonus=!r.miss ? (!r.good ? 30 : 20) : r.accuracy>=98 ? 10 : r.accuracy>=95 ? 5 : 0;
             return base+bonus;
         }
-        if(r.mode==='rank' && ranked[r.rank]) return ranked[r.rank]+levels[r.diff]+3*(r.lanes-2);
+        if(r.mode==='rank' && Object.hasOwn(ranked,r.rank))return ranked[r.rank];
         if(r.mode==='survival') return checkpoint(r.secured,r.lanes);
         if(r.mode==='overclock') return overclock[r.duration]||0;
         return 0;
@@ -218,6 +295,6 @@ const Resonance = (() => {
         p.dust+=dust;
         return dust;
     }
-    return {price,seconds,limits,song,ranked,levels,checkpoints,overclock,rates,refund,items,byId,
+    return {price,seconds,limits,song,ranked,checkpoints,overclock,rates,refund,items,byId,
         goals,fresh,valid,exchange,draw,checkpoint,reward,progress,ready,claim,settle,rankRewards,rankRegalia,hasRankReward,rankRewardState,claimRankReward};
 })();

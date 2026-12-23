@@ -10,17 +10,13 @@ const Deck=(()=>{
  x:['Perisai miss biasa','Normal miss shield','通常ミス保護'],k:['Pelindung kombo','Combo guard','コンボ保護'],
  f:['30 detik awal','First 30 seconds','最初の30秒'],t:['Tap Perfect','Perfect taps','タップ成功'],
  n:['Golden Perfect','Golden Perfect','ゴールド成功'],v:['Diamond Perfect','Diamond Perfect','ダイヤ成功']};
- const specs=[
- 'p3 g4 m2 h5 d3 f5 b4 t4 s6 n6 g5 e6 c6 d4 f6 v8 m1 b5 h6 t3 p4 n5 a2 d2 s5 v7 e5 g6 c5 b3 f4 h4',
- 'p7 d8 n12 m4 s12 h10 t8 g12 e11 b8 c12 v16 f10 x1 d7 c10 k1 a6',
- 'p12 s25 h20 k3 m7 x2 a10 c15 d15 e18'].join(' ').split(' ');
- const powers=new Map(R.items.map((x,i)=>[x.id,{id:x.id,key:specs[i][0],value:+specs[i].slice(1)}]));
+ const powers=new Map(R.items.map(({id,skill})=>[id,{id,key:skill[0],value:Number(skill.slice(1))}]));
  const group=k=>'mdxk'.includes(k)?(k==='d'?'dust':'guard'):'cb'.includes(k)?'chain':'pth'.includes(k)?'precision':'ef'.includes(k)?'time':'power';
  const family=id=>T(...({
     power:['Serangan','Power','攻撃'],precision:['Presisi','Precision','精度'],guard:['Pertahanan','Defense','防御'],
     chain:['Kombo','Chain','コンボ'],dust:['Hadiah','Fortune','報酬'],time:['Waktu','Timing','時間']
  })[group(powers.get(id).key)]);
- const limit=(key,rank)=>({d:rank?10:25,m:rank?3:10,k:rank?1:3,x:rank?1:2}[key]??(rank?8:30));
+ const limit=(key,rank)=>({d:rank?0:25,m:rank?3:10,k:rank?1:3,x:rank?1:2}[key]??(rank?8:30));
  const winsPerLevel=5,maxLevel=5;
  const masteryWins=(p,id)=>p.mastery?.[id]||0;
  const level=(p,id)=>Math.min(maxLevel,1+Math.floor(masteryWins(p,id)/winsPerLevel));
@@ -62,7 +58,7 @@ const Deck=(()=>{
  }
  function profile(){try{return HR.owner()?HR.read(HR.owner()):R.fresh()}catch{return R.fresh()}}
  const count=()=>game.mode==='rank'?1:3;
- const allowed=id=>powers.has(id)&&!(powers.get(id).key==='d'&&(['classic','multi'].includes(game.mode)||game.mode==='rank'&&!R.ranked[game.rank]));
+ const allowed=id=>powers.has(id)&&!(powers.get(id).key==='d'&&(['classic','multi','rank'].includes(game.mode)));
  const valid=(arr,p)=>[...new Set(arr||[])].filter(id=>p.owned.includes(id)&&allowed(id)).slice(0,count());
  const key=i=>game.mode+i;
  let teams=[],user=null,dialog,side=0,compare='',timer;
@@ -187,7 +183,7 @@ const Deck=(()=>{
     if(p.rounds.includes(r.id))return {dust:0,extra:0,task:0};
     const base=R.settle(p,{...r,miss:Math.max(z.rawMiss,r.miss),assisted});
     if(!p.rounds.includes(r.id))return {dust:0,extra:0,task:0};
-    const extra=Math.floor(base*z.d/100);p.dust+=extra;
+    const extra=r.mode==='rank'?0:Math.floor(base*z.d/100);p.dust+=extra;
     const task=missions(p,true,r.perfect,z.ids);
     p.mastery??={};for(const id of z.ids)p.mastery[id]=(p.mastery[id]||0)+1;
     return {dust:base+extra+task,extra,task};
@@ -286,12 +282,12 @@ const Deck=(()=>{
     const nextPower=owned&&lv<maxLevel?'<p>'+T('Di Lv. '+next,'At Lv. '+next,'Lv. '+next)+' · '+
       (itemPower(id,false,lv).value===itemPower(id,false,next).value?
         T('Efek tetap sama','Effect stays the same','効果は同じ'):desc(id,false,next))+'</p>':'';
-    const dustNote=powers.get(id).key==='d'?'<small>'+T('Hanya ronde yang memberi Dust. Mode Duel tidak memberi Dust.','Only rounds that award Dust. Duel does not award Dust.','Dust報酬のあるラウンドのみ。対戦にDust報酬はありません。')+'</small>':'';
+    const dustNote=powers.get(id).key==='d'?'<small>'+T('Berlaku di Mode Lagu, Survival, dan Overclock.','Available in Song Mode, Survival and Overclock.','楽曲、サバイバル、オーバークロック専用です。')+'</small>':'';
     const row=x=>'<p>'+R.byId[x].name+' · '+family(x)+' · '+desc(x,false,level(p,x))+' · '+getModeLabel('rank')+' '+desc(x,true)+' · Lv.'+level(p,x)+'</p>';
     return '<div class="rd"><div class="rd-mastery"><strong>'+family(id)+' · '+status+'</strong>'+progress+
       '<p>'+solo+' · '+desc(id,false,lv)+'</p>'+nextPower+
-      '<p>'+ranked+' · '+T('Efek dasar, dengan batas khusus di Ranked.','Base effects, with Ranked caps in Ranked.','基本効果。ランク戦では専用上限を適用。')+'</p>'+
-      '<p>'+getModeLabel('rank')+' · '+desc(id,true)+'</p>'+dustNote+'</div>'+(compareId?row(compareId):'')+
+      (dustNote?'': '<p>'+ranked+' · '+T('Efek dasar, dengan batas khusus di Ranked.','Base effects, with Ranked caps in Ranked.','基本効果。ランク戦では専用上限を適用。')+'</p>')+
+      (dustNote||'<p>'+getModeLabel('rank')+' · '+desc(id,true)+'</p>')+'</div>'+(compareId?row(compareId):'')+
       button((p.favs?.includes(id)?'♥ ':'♡ ')+T('Favorit','Favorite','お気に入り'),"fav('"+id+"')")+
       button(T('Bandingkan','Compare','比較'),"pin('"+id+"')")+'</div>';
  }
@@ -301,7 +297,7 @@ const Deck=(()=>{
  }
  function pin(id){compare=id;HR.page('collection');showToast(T('Pilih item kedua','Choose another item','別のアイテムを選択'))}
  function filters(p){
-    return '<div class="rd">'+tools()+'<progress value="'+p.owned.length+'" max="60"></progress><p>'+[3,4,5].map(s=>'★'+s+' '+p.owned.filter(id=>R.byId[id].stars===s).length+'/'+R.items.filter(x=>x.stars===s).length).join(' · ')+'</p>'+
+    return '<div class="rd">'+tools()+'<progress value="'+p.owned.length+'" max="'+R.items.length+'"></progress><p>'+[3,4,5].map(s=>'★'+s+' '+p.owned.filter(id=>R.byId[id].stars===s).length+'/'+R.items.filter(x=>x.stars===s).length).join(' · ')+'</p>'+
       [T('Semua','All','すべて'),T('Dimiliki','Owned','所持'),T('Belum didapat','Missing','未入手'),T('Favorit','Favorites','お気に入り')].map((s,i)=>button(s,'filter('+i+')')).join('')+'</div>';
  }
  function filter(i){document.querySelectorAll('.hr-grid [data-item]').forEach(el=>el.hidden=![true,!el.classList.contains('locked'),el.classList.contains('locked'),el.dataset.fav==='1'][i])}
@@ -335,7 +331,7 @@ const Deck=(()=>{
  function rules(){
    return '<details class="hr-rule"><summary>'+name()+'</summary><div>'+[
    T('Pilih 0–3 item sebelum main. Ranked 1. Duel berbagi koleksi dengan slot terpisah. Ketuk slot, pilih item, lalu Selesai. Kosmetik terpisah.','Select 0–3 items before play. Ranked allows one. Duel shares a collection with independent slots. Tap a slot, choose items and select Done. Cosmetics are separate.','開始前に0～3個、ランク戦は1個。対戦は同じ所持品から個別に選択。枠→アイテム→完了。外見とは別です。'),
-   T('Batas biasa / Ranked per hit +30/8%, Dust +25/10%, miss +10/3, pelindung kombo 3/1, perisai miss biasa 2/1. Miss tetap masuk akurasi. Hadiah lagu mengikuti batas asli.','Normal / Ranked caps per hit +30/8%, Dust +25/10%, miss limit +10/3, combo guards 3/1, normal miss shields 2/1. Accuracy still counts misses. Song rewards use the original limit.','通常／ランク上限は得点+30/8%、Dust+25/10%、ミス上限+10/3、コンボ保護3/1、通常ミス保護2/1。精度と楽曲報酬は補正前。'),
+   T('Batas biasa / Ranked per hit +30/8%, Dust +25/0%, miss +10/3, pelindung kombo 3/1, perisai miss biasa 2/1. Miss tetap masuk akurasi. Hadiah lagu mengikuti batas asli.','Normal / Ranked caps per hit +30/8%, Dust +25/0%, miss limit +10/3, combo guards 3/1, normal miss shields 2/1. Accuracy still counts misses. Song rewards use the original limit.','通常／ランク上限は得点+30/8%、Dust+25/0%、ミス上限+10/3、コンボ保護3/1、通常ミス保護2/1。精度と楽曲報酬は補正前。'),
    T('Sinergi 3 item. Serangan +3%, pertahanan +2 miss, Dust +5%, serangan + kombo + presisi memberi Perfect +5%, tiga kategori berbeda lainnya +2% skor dan +1 miss.','Three-item synergy. Power +3%, defense +2 misses, Dust +5%, power + chain + precision grants +5% Perfect, other mixed trios of distinct families +2% score and +1 miss.','3個の相乗効果。攻撃+3%、防御ミス+2、Dust+5%、攻撃・コンボ・精度でPerfect+5%、他の3種類は得点+2%とミス+1。'),
    T('Item naik level setiap 5 kemenangan solo saat dipasang, hingga Lv. 5. Cek progres dan efek berikutnya di detail item. Bonus level hanya berlaku di mode solo di luar Ranked. Latihan tidak menambah progres.','Equipped items level up every 5 solo wins, up to Lv. 5. Check progress and the next effect in item details. Level bonuses apply only in solo modes outside Ranked. Practice adds no progress.','装備したアイテムはソロで5勝ごとにレベルアップし、最大Lv. 5です。詳細で進捗と次の効果を確認できます。レベル補正はランク戦以外のソロで有効です。練習は集計されません。'),
    T('Bonus skor naik 1 poin persentase per level. Bonus Dust naik 1 poin persentase di Lv. 3 dan Lv. 5. Item batas miss mendapat +1 di Lv. 5. Perisai dan pelindung kombo tetap. Semua bonus tunduk pada batas mode.','Score bonuses gain 1 percentage point per level. Dust bonuses gain 1 percentage point at Lv. 3 and Lv. 5. Miss-limit items get +1 at Lv. 5. Shields and combo guards keep their base effect. Mode caps still apply.','得点ボーナスはレベルごとに1ポイント、DustボーナスはLv. 3とLv. 5で各1ポイント増えます。ミス上限アイテムはLv. 5で+1。シールドとコンボ保護の効果は固定です。各モードの上限が適用されます。'),

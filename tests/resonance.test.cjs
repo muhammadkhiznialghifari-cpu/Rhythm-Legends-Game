@@ -1,6 +1,17 @@
 const test=require('node:test'),assert=require('node:assert/strict');
 const fs=require('node:fs'),path=require('node:path');
 const R=new Function(fs.readFileSync(path.join(__dirname,'..','resonance.js'),'utf8')+';return Resonance')();
+test('Ranked pays the starting rank exactly once even on promotion',()=>{
+    const ranks=['WARRIOR','ELITE','MASTER','GRANDMASTER','EPIC','LEGEND','MYTHIC','IMMORTAL'];
+    ranks.forEach((rank,i)=>{
+        const p=R.fresh(), round={id:'round',rank,mode:'rank',score:100,won:true,tier:Math.min(i+1,7),diff:'IMPOSSIBLE',lanes:4,perfect:1,combo:1};
+        const expected=[0,20,35,55,75,95,120,150][i];
+        assert.equal(R.settle(p,{...round,won:false}),0);
+        assert.equal(R.settle(p,round),expected);
+        assert.equal(R.settle(p,round),0);
+        assert.equal(p.dust,expected);
+    });
+});
 
 test('Hall of Fame pays each reached rank once and keeps achievement claims separate',()=>{
     const p=R.fresh();
@@ -21,9 +32,9 @@ test('Hall of Fame pays each reached rank once and keeps achievement claims sepa
     assert.equal(R.claimRankReward(oldProfile,'MYTHIC','ELITE'),1500);
     assert.equal(R.claimRankReward(oldProfile,'IMMORTAL','ELITE'),0);
 });
-test('60 items, 200 unique goals, legacy payouts preserved and new goals claimed once',()=>{
-    assert.equal(Object.keys(R.byId).length,60);
-    assert.deepEqual([3,4,5].map(s=>R.items.filter(x=>x.stars===s).length),[32,18,10]);
+test('100 items, 200 unique goals, legacy payouts preserved and new goals claimed once',()=>{
+    assert.equal(Object.keys(R.byId).length,100);
+    assert.deepEqual([3,4,5].map(s=>R.items.filter(x=>x.stars===s).length),[57,28,15]);
     assert.equal(new Set(R.goals.map(g=>g.id)).size,200);
     assert.equal(new Set(R.goals.map(g=>g.category)).size,16);
     assert.equal(R.goals.slice(0,60).reduce((n,g)=>n+g.dust,0),5700);
@@ -71,8 +82,8 @@ test('pity collision and duplicate protection',()=>{
 });
 test('rank cutoff, song bonus, survival and overclock rewards, no rewards on failure',()=>{
     const win={won:true,score:10,lanes:4,mode:'rank',diff:'EXPERT',rank:'MASTER',tier:3,combo:1,perfect:1,id:1};
-    assert.equal(R.reward(win),0);
-    assert.equal(R.reward({...win,rank:'GRANDMASTER'}),34);
+    assert.equal(R.reward(win),35);
+    assert.equal(R.reward({...win,rank:'GRANDMASTER'}),55);
     assert.equal(R.reward({...win,mode:'song',diff:'INSANE',limit:25,good:0,miss:0}),150);
     assert.equal(R.reward({...win,mode:'song',diff:'ELITE',limit:130,miss:5,accuracy:98}),60);
     assert.equal(R.reward({...win,mode:'overclock',duration:600}),320);

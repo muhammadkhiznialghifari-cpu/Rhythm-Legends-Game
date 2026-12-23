@@ -92,6 +92,21 @@ async function run(){
  await escapeOnce();
  assert.ok(await ev("!!document.querySelector('.mode-entry')"));
  if(process.env.RHYTHM_ASTRAL==='1'){
+   await ev('applyLDM(false)');
+   for(const outcome of ['draw','victory','defeat']){
+     await ev("Astral.result('"+outcome+"','')");
+     assert.equal(await ev("document.querySelector('#round-reveal[open]').dataset.outcome"),outcome);
+     if(outcome==='draw'){
+       const start=Date.now();
+       await wait("!document.querySelector('#round-reveal[open]')");
+       assert.ok(Date.now()-start>=2200&&Date.now()-start<3200);
+     }else{
+       await wait("document.querySelector('#round-reveal img').naturalWidth>0");
+       await click('#round-reveal button');
+       await wait("!document.querySelector('#round-reveal')");
+     }
+   }
+   await ev('applyLDM(true)');
    await create('AstralQA');
    await ev("initMainMenu()");
    await ev('openAccountModal()');
@@ -269,7 +284,7 @@ async function run(){
    assert.equal(await ev("blob.text().then(s=>!s.includes('qa123')&&Deck.checkProfile(JSON.parse(s).p))"),true);
    await ev("window.confirm=()=>true;window.createEl=document.createElement.bind(document);document.createElement=t=>{const el=createEl(t);if(t==='input')el.click=()=>{const dt=new DataTransfer();dt.items.add(new File([blob],'backup.json'));el.files=dt.files;el.onchange()};return el};localStorage.setItem('harmonic_'+getMiniGameOwner(),JSON.stringify(Resonance.fresh()));Deck.restore()");
    await delay(2000);
-   await wait("typeof HR!=='undefined' && HR.read(HR.owner()).owned.length===59");
+   await wait("typeof HR!=='undefined' && HR.read(HR.owner()).owned.length===99");
    assert.deepEqual(errors,[]);console.log('Deck integration and backup restore passed');return;
  }
  if(process.env.RHYTHM_RESONANCE_ONLY==='1'){
@@ -317,7 +332,7 @@ async function run(){
    await ev("HR.inspect('5-0-0')");
    assert.ok(await ev("document.querySelector('.hr-info').textContent.includes('300 Resonance Dust')"));
    await escapeOnce();
-   assert.equal(await ev("document.querySelectorAll('.hr-grid .hr-item').length"),60);
+   assert.equal(await ev("document.querySelectorAll('.hr-grid .hr-item').length"),100);
    for(const lang of ['id','en','ja']){
      await ev('setLanguage('+JSON.stringify(lang)+')');
      for(const [width,height] of [[320,568],[390,844],[844,390],[1366,768]]){

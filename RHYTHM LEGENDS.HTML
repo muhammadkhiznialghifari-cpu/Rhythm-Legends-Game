@@ -9109,12 +9109,12 @@ body.ldm-on .note.note-cosmic {
 
     <link rel="stylesheet" href="resonance.css?v=4">
     <link rel="manifest" href="astral.webmanifest">
-    <link rel="stylesheet" href="astral.css?v=3">
-    <script src="astral.js?v=2"></script>
-    <script src="resonance.js?v=5"></script>
+    <link rel="stylesheet" href="astral.css?v=4">
+    <script src="astral.js?v=3"></script>
+    <script src="resonance.js?v=6"></script>
     <script src="star-voyage.js?v=3"></script>
-    <script src="resonance-ui.js?v=10"></script>
-    <script src="deck.js?v=3"></script><link rel="stylesheet" href="deck.css?v=2">
+    <script src="resonance-ui.js?v=11"></script>
+    <script src="deck.js?v=4"></script><link rel="stylesheet" href="deck.css?v=2">
     <script>
         // --- FIREBASE CONFIG & ONLINE LEADERBOARD ---
         // Firebase Realtime Database for cross-device leaderboard
@@ -11661,6 +11661,7 @@ body.ldm-on .note.note-cosmic {
                             </div>
                         </div>
                         ${rankedPointsInfo}
+                        <p>${currentLang==='id'?'Hadiah per kemenangan':currentLang==='ja'?'勝利報酬':'Reward per win'} · +${Resonance.ranked[game.rank]} Resonance Dust</p>
                     </div>
                 </div>
                 ${rankedDiffButtons}
@@ -17187,6 +17188,8 @@ ${Deck.panels()}<div class="match-confirm-btns">
             resetAmbientVisuals();
 
             let reasonText = t[reasonKey] || reasonKey;
+            let outcome=reasonKey==='finished'?'victory':'defeat';
+            let winningPlayer='';
             let loserReason = '';
             let scoreDisplay = '';
             let saveFailed = false;
@@ -17203,14 +17206,16 @@ ${Deck.panels()}<div class="match-confirm-btns">
                     const p2Out = game.miss2 >= (game.deckCap2??game.maxMiss);
                     winner = p1Out && !p2Out ? 2 : p2Out && !p1Out ? 1 : 0;
                 }
+                outcome=winner?'victory':'draw';
+                winningPlayer=winner===1?game.player1Name:winner===2?game.player2Name:'';
                 const winLabel = currentLang === 'ja' ? '勝利！' : currentLang === 'id' ? 'MENANG!' : 'WINS!';
                 reasonText = winner ? `${escapeGameText(winner === 1 ? game.player1Name : game.player2Name)} ${winLabel}` : currentLang === 'ja' ? '引き分け！' : currentLang === 'id' ? 'SERI!' : 'DRAW!';
 
                 if (reasonKey === 'limitMiss') {
                     if (game.miss1 >= (game.deckCap1??game.maxMiss) && game.miss2 < (game.deckCap2??game.maxMiss)) {
-                        loserReason = `${escapeGameText(game.player1Name)} ${currentLang === 'id' ? 'kelebihan miss' : 'exceeded misses'}`;
+                        loserReason = `${escapeGameText(game.player1Name)} ${currentLang === 'ja' ? 'ミス上限に到達' : currentLang === 'id' ? 'mencapai batas miss' : 'reached the miss limit'}`;
                     } else if (game.miss2 >= (game.deckCap2??game.maxMiss) && game.miss1 < (game.deckCap1??game.maxMiss)) {
-                        loserReason = `${escapeGameText(game.player2Name)} ${currentLang === 'id' ? 'kelebihan miss' : 'exceeded misses'}`;
+                        loserReason = `${escapeGameText(game.player2Name)} ${currentLang === 'ja' ? 'ミス上限に到達' : currentLang === 'id' ? 'mencapai batas miss' : 'reached the miss limit'}`;
                     }
                 }
             } else {
@@ -17372,6 +17377,7 @@ ${Deck.panels()}<div class="match-confirm-btns">
                 <div style="font-size:0.55rem; letter-spacing:4px; color:rgba(255,255,255,0.25); margin-top:12px;">${endSubLabel}</div>
             `, false);
             if(typeof HR!=='undefined') HR.finish(reasonKey);
+            if(typeof Astral!=='undefined') Astral.result(outcome,winningPlayer);
         }
 
         // ═══ PLAY AGAIN — restart with exact same settings ═══
@@ -17729,7 +17735,7 @@ ${Deck.panels()}<div class="match-confirm-btns">
         // the summon dialog (registered earlier) in charge of their own shortcuts.
         window.addEventListener('keydown', e => {
             if(e.key!=='Escape')return;
-            const overlay=document.querySelector('#loop-lab[open],#astral[open],#rl-settings[open]');
+            const overlay=document.querySelector('#loop-lab[open],#astral[open],#rl-settings[open],#round-reveal[open]');
             if(overlay){e.preventDefault();e.stopImmediatePropagation();overlay.close();return}
             e.preventDefault();
             e.stopImmediatePropagation();
@@ -18268,7 +18274,7 @@ ${Deck.panels()}<div class="match-confirm-btns">
     </script>
     <link rel="stylesheet" href="song-mode.css?v=6">
     <link rel="stylesheet" href="responsive-game.css?v=2">
-    <script src="song-mode.js?v=33"></script>
+    <script src="song-mode.js?v=34"></script>
     <script src="arcade-music.js?v=1"></script>
 </body>
 </html>

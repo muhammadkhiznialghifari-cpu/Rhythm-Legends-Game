@@ -7,8 +7,8 @@ Masuk melalui **Akun**, lalu pilih **Simulasi Gacha → Gacha Item Ritme**. Simu
 1. Masuk sebelum mulai. Tuntaskan pertandingan dengan skor positif. Keluar, mengulang, atau kalah tidak memberikan Dust. Classic, multipemain dan mini game tidak memberi Dust pertandingan.
 2. Buka Toko Penukaran. Setiap 150 Resonance Dust dapat ditukar dengan satu Harmonic Crystal. Tombol Maksimal mempertahankan sisa Dust.
 3. Pilih gacha 1× atau 10×. Hasil tersimpan sebelum animasi. Pembukaan berlangsung 6 detik, termasuk saat LDM aktif. Ketuk kartu atau tekan Enter untuk maju, gunakan Lewati atau Escape untuk melihat semua hasil.
-4. Buka Koleksi Ritme untuk menyaring, melihat, memasang atau melepas kosmetik. Setiap kategori memakai satu item aktif. Ada 32 item ★3, 18 item ★4, dan 10 item ★5.
-5. Buka Pencapaian untuk mengklaim hadiah satu kali per akun. Ada 60 pencapaian senilai total 5.700 Dust. Statistik kemenangan dihitung sejak pembaruan.
+4. Buka Koleksi Ritme untuk menyaring, melihat, memasang atau melepas kosmetik. Setiap kategori memakai satu item aktif. Ada 57 item ★3, 28 item ★4, dan 15 item ★5.
+5. Buka Pencapaian untuk mengklaim hadiah satu kali per akun. Ada 200 pencapaian. Statistik kemenangan dihitung sejak pembaruan.
 
 ## Hadiah
 
@@ -16,11 +16,11 @@ Masuk melalui **Akun**, lalu pilih **Simulasi Gacha → Gacha Item Ritme**. Simu
 | --- | --- | --- |
 | Isolation Elite | Batas 25 / 40 / 70 / 130 | 85 / 75 / 65 / 50 |
 | Isolation Insane | Batas 25 / 40 / 70 / 130 | 120 / 105 / 90 / 70 |
-| Ranked | Mulai Maestro, menurut rank awal | 24 / 28 / 32 / 36 / 40 |
+| Ranked | Menurut rank awal, Street Performer hingga The Eternal Legend | 0 / 20 / 35 / 55 / 75 / 95 / 120 / 150 |
 | Overclock | Selesai 5 / 10 menit | 145 / 320 |
 | Survival | Amankan pada menit 3 / 5 / 10 / 15 / 20 / 30 | 55 / 105 / 240 / 390 / 560 / 900 |
 
-Isolation memberi satu bonus tertinggi dari akurasi 95% (+5), 98% (+10), tanpa miss (+20), atau semua Perfect (+30). Ranked berdurasi 90 detik. Mulai Maestro, Expert memberi +4, Insane +7, Impossible +10. Tiga tombol memberi +3 dan empat tombol +6. Batas miss Ranked naik proporsional terhadap durasi, dibulatkan ke bilangan bulat terdekat.
+Isolation memberi satu bonus tertinggi dari akurasi 95% (+5), 98% (+10), tanpa miss (+20), atau semua Perfect (+30). Ranked berdurasi 90 detik. Hadiah kemenangan Ranked bersifat tetap. Bonus misi dan hadiah promosi di Aula Ketenaran dihitung terpisah.
 
 Survival memberi total pada titik terakhir yang diamankan. Setelah 30 menit, hadiah bertambah 150 tiap 5 menit. Pengali untuk 2/3/4 tombol sebesar 1/1,1/1,2. Lanjut berarti mengambil risiko kehilangan seluruh hadiah. Permainan menunggu hold aktif selesai sebelum berhenti otomatis.
 

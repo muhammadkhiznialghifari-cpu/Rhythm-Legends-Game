@@ -156,5 +156,57 @@ const Astral = (() => {
         paint();
         dialog.showModal();
     }
-    return {open,record,avatar,accountAction,settings,sfxMuted};
+    function result(outcome,player){
+        document.getElementById('round-reveal')?.close();
+        const draw=outcome==='draw',won=outcome==='victory';
+        const title=draw?tr('Seri','Draw','引き分け'):won?tr('Menang','Victory','勝利'):tr('Kalah','Defeat','敗北');
+        const dialog=document.createElement('dialog');
+        dialog.id='round-reveal';
+        dialog.dataset.outcome=outcome;
+        dialog.setAttribute('aria-label',title);
+        const label=player?player+' · '+title:title;
+        const skip=tr('Lewati','Skip','スキップ');
+        dialog.innerHTML='<div class="rr-wave" aria-hidden="true"></div><div class="rr-mark"></div><button>'+skip+'</button>';
+        const mark=dialog.querySelector('.rr-mark');
+        if(!draw){
+            const logo=new Image();
+            logo.alt='';
+            logo.src='assets/results/'+outcome+'.webp';
+            mark.append(logo);
+        }
+        const heading=document.createElement('strong');
+        heading.textContent=label;
+        mark.append(heading);
+        document.body.append(dialog);
+        dialog.showModal();
+        const reduced=_ldmActive||matchMedia('(prefers-reduced-motion: reduce)').matches;
+        const duration=2500;
+        const wave=dialog.querySelector('.rr-wave');
+        if(!reduced){
+            for(let i=-15;i<=15;i++){
+                const bar=document.createElement('i');
+                const distance=Math.abs(i);
+                const height=0.26+Math.abs(Math.cos(i*.82))*.72;
+                wave.append(bar);
+                const travel=i<0?-48:48;
+                const fall=won?-22:draw?0:24;
+                bar.animate([
+                    {transform:'translateX('+travel+'vw) scaleY(.04)',opacity:0},
+                    {transform:'translateX(0) scaleY('+height+')',opacity:1,offset:.38},
+                    {transform:'translateY('+fall*.25+'vh) scaleY('+(draw?.08:height*.65)+')',opacity:.8,offset:.65},
+                    {transform:'translate('+i*1.8+'vw,'+fall+'vh) scaleY(.04)',opacity:0}
+                ],{duration:1150,delay:distance*20,easing:'ease-out',fill:'both'});
+            }
+        }
+        mark.animate([
+            {opacity:0,transform:reduced?'none':'translateY(22px) scale(.86)'},
+            {opacity:1,transform:'none',offset:.24},
+            {opacity:1,transform:'none',offset:.9},
+            {opacity:0,transform:'none'}
+        ],{duration:reduced?duration:1600,delay:reduced?0:900,fill:'both'});
+        const timer=setTimeout(()=>dialog.close(),duration);
+        dialog.onclick=()=>dialog.close();
+        dialog.onclose=()=>{clearTimeout(timer);dialog.remove()};
+    }
+    return {open,record,avatar,accountAction,settings,sfxMuted,result};
 })();

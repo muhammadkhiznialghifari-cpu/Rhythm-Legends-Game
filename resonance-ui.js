@@ -120,20 +120,26 @@ const HR = (()=>{
         const r=round;round=null;
         if(!r?.u||game.mode==='multi'||r.u!==owner())return;
         const box=document.querySelector('#hr-earned');
-        if(!box)return;
         const s=game.stats1;
         const data={...r,mode:game.mode,score:game.score1,won:reason==='finished'&&game.miss1<(game.deckCap1??game.maxMiss),
             diff:game.difficulty,miss:game.miss1,limit:game.maxMiss,duration:game.duration,lanes:game.lanes,
             accuracy:getPlayerAccuracy('p1'),combo:s.maxCombo,good:s.good,perfect:s.perfect,holds:s.holds||0,tier:RANKS.indexOf(game.rank)};
-        if(!data.won||!data.score){box.textContent='+0 Resonance Dust';return}
+        if(!data.won||!data.score){if(box)box.textContent='+0 Resonance Dust';return}
         try{
             const {result}=await write(r.u,p=>{
                 const before=R.goals.filter(g=>R.ready(p,g)).length;
                 const {dust,extra,task}=Deck.settle(p,data);
                 return {dust,extra,task,earned:R.goals.filter(g=>R.ready(p,g)).length-before};
             });
-            box.textContent='+'+result.dust+' Resonance Dust'+(result.extra||result.task?' ('+tr('termasuk','includes','内訳')+' '+result.extra+' '+tr('item','items','装備')+' + '+result.task+' '+tr('misi','missions','ミッション')+')':'')+(result.earned?' · '+label()+' +'+result.earned:'');
-        }catch{box.textContent=errorMsg()}
+            if(!box)return;
+            const ranked=data.mode==='rank';
+            box.textContent=ranked?getRankDisplayName(data.rank)+' · +'+(result.dust-result.task-result.extra)+' Resonance Dust':
+                '+'+result.dust+' Resonance Dust';
+            if(!ranked&&(result.extra||result.task))box.append(' · '+tr('termasuk','includes','内訳'));
+            if(result.extra)box.append(' · '+tr('Item','Items','装備')+' +'+result.extra);
+            if(result.task)box.append(' · '+tr('Misi','Missions','ミッション')+' +'+result.task);
+            if(result.earned)box.append(' · '+label()+' +'+result.earned);
+        }catch{if(box)box.textContent=errorMsg()}
     }
     function styleProfile(){
         const body=document.body;
@@ -167,6 +173,11 @@ const HR = (()=>{
         ][x.slot];
         // Each five-star record has its own centre engraving.
         const seals={
+            '5-0-2':rays('<path d="M0 -36L9 -20 0 -9 -9 -20Z" fill="#5cdffd" fill-opacity=".6"/>',3)+jewel,
+            '5-1-2':rays('<path d="M0 -35Q27 -17 4 -4L11 -18Z" fill="#ff8846"/>',5)+'<circle r="7" fill="white"/>',
+            '5-4-1':rays('<path d="M-8 -36H8L3 -25H-3Z" fill="#ae7aff"/>',8)+'<path d="M-20 0H-9L-3 -16 4 14 10 0H20" stroke="white" stroke-width="4"/>',
+            '5-3-1':'<path d="M0 -32L28 -19V0Q26 20 0 34Q-26 20 -28 0V-19Z" fill="#57dacc" fill-opacity=".4"/>'+rays('<path d="M0 -20L5 0 -5 0Z" fill="white"/>',4),
+            '5-5-2':'<circle r="24" fill="#284d60"/>'+rays('<path d="M0 -35Q26 -16 4 -5Z" fill="#5cfad7" fill-opacity=".6"/>',3)+'<circle r="5" fill="white"/>',
             '5-0-0':jewel+rays('<path d="M0 -36v9M-4 -32h8" stroke="#fff4bd"/>',6),
             '5-0-1':`<circle r="12" fill="#09051d" stroke="#fff"/>`+rays('<path d="M-11 6C-28 -28 14 -38 32 -7Q16 -23 -1 -14" fill="#ac74ff" fill-opacity=".45"/>',3),
             '5-1-0':rays('<path d="M0 -37L4 -9 12 -16 6 -3 0 0 -6 -3 -4 -9Z" fill="#ffc887" fill-opacity=".8"/>',8)+'<circle r="8" fill="white"/>',
@@ -254,7 +265,7 @@ const HR = (()=>{
     function gallery(p){
         const all=tr('Semua','All','すべて');
         const select=(name,options,value)=>`<select aria-label="${name}" onchange="HR.choose('${name}',this.value)">${options.map(([k,v])=>`<option value="${k}" ${value===k?'selected':''}>${v}</option>`).join('')}</select>`;
-        return `${Deck.filters(p)}<h2>${collection()} · ${p.owned.length}/60</h2>
+        return `${Deck.filters(p)}<h2>${collection()} · ${p.owned.length}/${R.items.length}</h2>
             ${select('stars',[[0,all],...[3,4,5].map(n=>[n,stars(n)])],filter)}
             ${select('slot',[[-1,all],...slots().map((s,i)=>[i,s])],slot)}
             <div class="hr-grid">${R.items.filter(x=>(!filter||filter===x.stars)&&(slot<0||slot===x.slot)).map(x=>`
@@ -286,9 +297,9 @@ const HR = (()=>{
             'レーンの背景にグラデーションと紋章を表示します。'
         ]);
         const legends=tr(
-            'Kristal matahari|Pusaran galaksi|Bintang pecah|Bunga sakura|Lintasan rasi bintang|Retakan waktu|Mahkota emas|Gelombang tak berujung|Orbit planet|Gerhana bercincin',
-            'Solar crystal|Spiral galaxy|Starburst|Cherry blossom|Constellation trail|Fracture in time|Golden crown|Endless wave|Planetary orbits|Ringed eclipse',
-            '太陽の結晶|渦巻銀河|星の爆発|桜の花|星座の道|時の裂け目|黄金の王冠|無限の波|惑星の軌道|環状の日食').split('|');
+            'Kristal matahari|Pusaran galaksi|Bintang pecah|Bunga sakura|Lintasan rasi bintang|Retakan waktu|Mahkota emas|Gelombang tak berujung|Orbit planet|Gerhana bercincin|Prisma tiga sisi|Pusaran kuasar|Denyut senja|Perisai aurora|Nebula zamrud',
+            'Solar crystal|Spiral galaxy|Starburst|Cherry blossom|Constellation trail|Fracture in time|Golden crown|Endless wave|Planetary orbits|Ringed eclipse|Triple prism|Quasar spiral|Twilight pulse|Aurora shield|Emerald nebula',
+            '太陽の結晶|渦巻銀河|星の爆発|桜の花|星座の道|時の裂け目|黄金の王冠|無限の波|惑星の軌道|環状の日食|三角プリズム|クエーサーの渦|夕暮れの鼓動|オーロラの盾|翠の星雲').split('|');
         const motif=x.stars===5?legends[R.items.filter(i=>i.stars===5).indexOf(x)]:
             tr('Kristal|Percikan|Rel cahaya|Segel|Pengali|Planet','Crystal|Spark|Light rails|Seal|Multiplier|Planet','水晶|火花|光の軌道|印章|倍率|惑星').split('|')[x.slot];
         const active=R.byId[p.equipped[x.slot]];
@@ -543,9 +554,9 @@ const HR = (()=>{
             tr('Isolation / Bossfight · bonus tertinggi saja. Akurasi 95% +5, 98% +10, tanpa miss +20, semua Perfect +30.','Isolation / Bossfight · best bonus only. Accuracy 95% +5, 98% +10, no misses +20, all Perfect +30.','Isolation / Bossfight · 最高ボーナスのみ。精度95%で+5、98%で+10、ノーミスで+20、全パーフェクトで+30。'),
             `${tr('Overclock','Overclock','オーバークロック')} · 05:00 +${R.overclock[300]} / 10:00 +${R.overclock[600]}`))+
         row(tr('Ranked · '+R.seconds+' detik','Ranked · '+R.seconds+' seconds','ランク戦・'+R.seconds+'秒'),lines(
-            tr('Dust mulai Maestro berdasarkan rank saat mulai.','Dust starts at Maestro, using the starting rank.','開始時のランクがマエストロ以上でDustを獲得。'),
+            tr('Dust per kemenangan mengikuti rank saat ronde dimulai. Misi dan hadiah promosi dihitung terpisah.','Dust per win uses the starting rank. Missions and promotions pay separately.','勝利報酬のDustは開始時のランクで決まります。ミッションと昇格報酬は別です。'),
             Object.entries(R.ranked).map(([r,d])=>getRankDisplayName(r)+' +'+d).join(' · '),
-            tr('Bonus peringkat yang memenuhi syarat · Expert +4, Insane +7, Impossible +10. Empat tombol +6.','Eligible ranks · Expert +4, Insane +7, Impossible +10. Four keys +6.','対象ランク · エキスパート+4、インセイン+7、インポッシブル+10。4キー+6。'),
+            tr('Hadiah Ranked tetap. Item penambah Dust hanya tersedia di Mode Lagu, Survival, dan Overclock.','Ranked rewards are fixed. Dust items are available in Song Mode, Survival and Overclock only.','ランク戦の報酬は固定です。Dust増加アイテムは楽曲、サバイバル、オーバークロック専用です。'),
             tr('Batas miss sesuai urutan peringkat','Miss caps in rank order','ランク順のミス上限')+' · 45 / 40 / 35 / 30 / 27 / 24 / 21 / 18'))+
         row(tr('Survival · titik aman','Survival checkpoints','サバイバルのチェックポイント'),lines(
             tr('Amankan untuk menang atau lanjut setelah hitungan 3 detik. Kalah menghapus seluruh hadiah ronde. Nilai berikut adalah total, tidak dijumlahkan.','Secure to win or continue after a 3-second countdown. Losing forfeits all rewards for that round. Values are totals, not cumulative.','確保してクリア、または3秒後に続行します。敗北するとそのラウンドの報酬をすべて失います。下記の数値は各時点の合計です。'),
