@@ -175,6 +175,21 @@ const Resonance = (() => {
         p.dust+=dust;
         return dust;
     }
+    const rankRewardOrder=['WARRIOR','ELITE','MASTER','GRANDMASTER','EPIC','LEGEND','MYTHIC','IMMORTAL'];
+    const rankRewards=Object.freeze({ELITE:300,MASTER:450,GRANDMASTER:600,EPIC:750,LEGEND:900,MYTHIC:1500,IMMORTAL:3000});
+    function rankRewardState(p,rank,savedRank){
+        if(!Object.hasOwn(rankRewards,rank))return 'none';
+        if(p.claimed.includes('rank-promotion:'+rank))return 'claimed';
+        const reached=Math.max(rankRewardOrder.indexOf(savedRank),p.stats.tier||0);
+        return reached>=rankRewardOrder.indexOf(rank)?'ready':'locked';
+    }
+    function claimRankReward(p,rank,savedRank){
+        if(rankRewardState(p,rank,savedRank)!=='ready')return 0;
+        const dust=rankRewards[rank];
+        p.claimed.push('rank-promotion:'+rank);
+        p.dust+=dust;
+        return dust;
+    }
     function settle(p,r) {
         if(!r.won || !r.score || r.mode==='multi' || p.rounds.includes(r.id)) return 0;
         if(r.mode==='survival'&&!checkpoint(r.secured,r.lanes)) return 0;
@@ -200,5 +215,5 @@ const Resonance = (() => {
         return dust;
     }
     return {price,seconds,limits,song,ranked,levels,checkpoints,overclock,rates,refund,items,byId,
-        goals,fresh,valid,exchange,draw,checkpoint,reward,progress,ready,claim,settle};
+        goals,fresh,valid,exchange,draw,checkpoint,reward,progress,ready,claim,settle,rankRewards,rankRewardState,claimRankReward};
 })();

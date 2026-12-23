@@ -27,6 +27,40 @@ const HR = (()=>{
         };
         return navigator.locks ? navigator.locks.request(key(u),run) : Promise.resolve().then(run);
     }
+    function hallRewards(){
+        const u=owner();
+        const rank=u?_getAccounts()[u]?.rank:null;
+        let profile=null;
+        if(u)try{profile=read(u)}catch{}
+        const format=new Intl.NumberFormat(tr('id-ID','en-US','ja-JP'));
+        return target=>{
+            if(!Object.hasOwn(R.rankRewards,target))return '';
+            const state=profile?R.rankRewardState(profile,target,rank):'locked';
+            const status=state==='claimed'?tr('Sudah diklaim','Claimed','受取済み')
+                :u?tr('Belum tercapai','Rank not reached','ランク未到達'):tr('Masuk untuk klaim','Sign in to claim','受取にはログインが必要');
+            return `<div class="hof-reward" data-rank-reward="${target}">
+                <b>+${format.format(R.rankRewards[target])} Resonance Dust</b>
+                ${state==='ready'?'<button type="button" onclick="HR.claimHallReward(this)">'
+                    +tr('Klaim hadiah','Claim reward','報酬を受け取る')+'</button>':'<span>'+status+'</span>'}
+            </div>`;
+        };
+    }
+    async function claimHallReward(button){
+        const row=button.closest('[data-rank-reward]');
+        const user=owner();
+        if(!row||!row.isConnected||button.disabled||!user)return;
+        const rank=row.dataset.rankReward;
+        button.disabled=true;
+        try{
+            const {result}=await write(user,p=>R.claimRankReward(p,rank,_getAccounts()[user]?.rank));
+            if(owner()!==user)return;
+            if(row.isConnected)row.outerHTML=hallRewards()(rank);
+            if(result)showToast('+'+result+' Resonance Dust');
+        }catch{
+            if(owner()===user)showToast(errorMsg());
+            if(button.isConnected)button.disabled=false;
+        }
+    }
     async function welcome(){
         const u=owner();
         if(!u)return;
@@ -518,5 +552,5 @@ const HR = (()=>{
             tr('Ada 200 pencapaian. Baca syarat dan progres di tiap kartu. Progres permainan dihitung dari kemenangan solo. Hadiah bisa diklaim satu kali per akun atau sekaligus lewat Klaim semua.','There are 200 achievements. Each card shows its requirements and progress. Gameplay progress counts solo wins. Claim rewards once per account or use Claim all.','実績は200個。各カードで条件と進捗を確認できます。ソロでの勝利が集計対象です。報酬はアカウントごとに1回受け取れ、一括受取もできます。')))+`</div>`;
     }
     return {sound,art,read,write,label,gate,welcome,owner,begin,finish,check,checkpointUI,secure,continued(){if(round)round.pending=0},
-        styleProfile,launch,page,choose,inspect,action,amount,confirmSwap,rules,stop};
+        styleProfile,launch,page,choose,inspect,action,amount,confirmSwap,rules,stop,hallRewards,claimHallReward};
 })();

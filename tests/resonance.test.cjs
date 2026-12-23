@@ -2,6 +2,25 @@ const test=require('node:test'),assert=require('node:assert/strict');
 const fs=require('node:fs'),path=require('node:path');
 const R=new Function(fs.readFileSync(path.join(__dirname,'..','resonance.js'),'utf8')+';return Resonance')();
 
+test('Hall of Fame pays each reached rank once and keeps achievement claims separate',()=>{
+    const p=R.fresh();
+    const rewards={ELITE:300,MASTER:450,GRANDMASTER:600,EPIC:750,LEGEND:900,MYTHIC:1500,IMMORTAL:3000};
+    assert.deepEqual(R.rankRewards,rewards);
+    assert.equal(R.claimRankReward(p,'WARRIOR','IMMORTAL'),0);
+    assert.equal(R.claimRankReward(p,'IMMORTAL','MYTHIC'),0);
+    assert.equal(R.claimRankReward(p,'constructor','IMMORTAL'),0);
+    for(const [rank,dust] of Object.entries(rewards)){
+        assert.equal(R.claimRankReward(p,rank,'IMMORTAL'),dust);
+        assert.equal(R.claimRankReward(p,rank,'IMMORTAL'),0);
+    }
+    assert.equal(p.dust,7500);
+    assert.equal(R.claim(p,'all'),0);
+    assert.ok(R.valid(p));
+    const oldProfile=R.fresh();
+    oldProfile.stats.tier=6;
+    assert.equal(R.claimRankReward(oldProfile,'MYTHIC','ELITE'),1500);
+    assert.equal(R.claimRankReward(oldProfile,'IMMORTAL','ELITE'),0);
+});
 test('60 items, 200 unique goals, legacy payouts preserved and new goals claimed once',()=>{
     assert.equal(Object.keys(R.byId).length,60);
     assert.deepEqual([3,4,5].map(s=>R.items.filter(x=>x.stars===s).length),[32,18,10]);

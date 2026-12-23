@@ -134,6 +134,16 @@ async function run(){
    await ev("initMainMenu();showHallOfFame()");
    assert.equal(await ev("document.querySelectorAll('.hof-card .rl-rank-icon').length"),8);
    await wait("document.querySelector('.hof-card .rl-eternal-icon').naturalWidth > 0");
+   assert.equal(await ev("document.querySelectorAll('[data-rank-reward]').length"),7);
+   assert.equal(await ev("document.querySelectorAll('[data-rank-reward] button').length"),0);
+   await ev("game.rank='MASTER';saveAccountData();showHallOfFame()");
+   assert.equal(await ev("document.querySelectorAll('[data-rank-reward] button').length"),2);
+   const dustBeforeRankClaim=await ev("HR.read(HR.owner()).dust");
+   await click('[data-rank-reward="ELITE"] button');
+   await wait("HR.read(HR.owner()).claimed.includes('rank-promotion:ELITE')");
+   assert.equal(await ev("HR.read(HR.owner()).dust"),dustBeforeRankClaim+300);
+   await ev("showHallOfFame();game.rank='WARRIOR';saveAccountData()");
+   assert.equal(await ev(`!!document.querySelector('[data-rank-reward="ELITE"] button')`),false);
    await ev("initMainMenu()");
    await ev("game.mode='classic';game.score1=789;Astral.record();game.score1=12;Astral.record();Astral.open()");
    assert.ok(await ev("document.querySelector('#astral details').textContent.includes('789')"));
