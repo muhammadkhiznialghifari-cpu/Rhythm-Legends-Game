@@ -268,7 +268,7 @@ const HR = (()=>{
         return `${Deck.filters(p)}<h2>${collection()} · ${p.owned.length}/${R.items.length}</h2>
             ${select('stars',[[0,all],...[3,4,5].map(n=>[n,stars(n)])],filter)}
             ${select('slot',[[-1,all],...slots().map((s,i)=>[i,s])],slot)}
-            <div class="hr-grid">${R.items.filter(x=>(!filter||filter===x.stars)&&(slot<0||slot===x.slot)).map(x=>`
+            <div class="hr-grid">${R.items.filter(x=>(!filter||filter===x.stars)&&(slot<0||slot===x.slot)).sort((a,b)=>a.stars-b.stars).map(x=>`
             <button data-item="${x.id}" data-level="${Deck.level(p,x.id)}" data-fav="${p.favs?.includes(x.id)?1:0}" class="hr-item ${p.owned.includes(x.id)?'':'locked'}" onclick="HR.inspect('${x.id}')">
             <span class="rl-frame" style="background-image:url('assets/frames/rarity-${x.stars}.svg')">${art(x)}</span><b style="color:${color(x)}">${stars(x.stars)}</b>${x.name}<small>${Deck.mark(p,x.id)} ${p.equipped[x.slot]===x.id?tr('Dipakai','Equipped','装備中'):p.owned.includes(x.id)?'✓':tr('Terkunci','Locked','未入手')}</small></button>`).join('')||'—'}</div>
             ${classicCollectionCards()}`;
