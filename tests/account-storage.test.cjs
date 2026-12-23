@@ -25,7 +25,7 @@ function fixture() {
     const c = {
         console, game: {}, currentLang: 'id', _accSelectedUser: 'Alice',
         window: {}, RANK_STARS_NEEDED: [3, 3, 4, 5, 6, 8, 10, Infinity],
-        getRankDisplayName: x => x, showMenu: () => {},
+        getRankDisplayName: x => x, rankEmblem: () => '', showMenu: () => {},
         RANKS: ['WARRIOR', 'ELITE', 'MASTER', 'GRANDMASTER', 'EPIC', 'LEGEND', 'MYTHIC', 'IMMORTAL'],
         _lbCache: { ranked: [], survival: [], ts: Date.now() }, LB_CACHE_TTL: 30000,
         gachaOwner: 'old', spamOwner: 'old', gachaGeneration: 0,

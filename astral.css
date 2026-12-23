@@ -7,7 +7,21 @@
 .mode-entry.mode-entry-locked .rl-mode>img:first-child{opacity:.66}
 @media(min-width:1180px) and (max-width:1450px){body .lang-switch{gap:4px;right:10px}body .lang-switch .lang-btn{font-size:10px;padding:8px 9px}}
 .rl-mode .rl-lock{position:absolute;right:-5px;bottom:-1px;width:19px;padding:2px;background:#0a1020;border-radius:5px}
-.rl-emblem{width:88px;max-width:32vw}
+.rl-rank-icon{object-fit:contain;vertical-align:middle;max-width:100%}
+.rl-account-face{width:42px;flex:none;position:relative;aspect-ratio:1}
+.rl-account-face img{width:100%;position:absolute;inset:0}
+.rl-account-face img:first-child{width:80%;inset:10%;border-radius:50%}
+.account-list-info{min-width:0;overflow-wrap:anywhere;flex:1}
+.rl-account-profile,#rl-settings button,#rl-settings select{border:1px solid #4b6798;border-radius:10px;background:#17213c;color:#ecf5ff;padding:8px 12px;min-height:44px;font:inherit}
+.rl-account-profile{font:600 .76rem system-ui;cursor:pointer;max-width:36%}
+.rl-account-profile:focus-visible,#rl-settings :focus-visible{outline:2px solid #66f6ff;outline-offset:2px}
+#rl-settings{box-sizing:border-box;width:min(460px,94vw);max-height:90dvh;overflow:auto;border:1px solid #557cba;border-radius:20px;background:#090e22;color:#ebf6ff;padding:20px;font:15px/1.5 system-ui}
+#rl-settings::backdrop{background:#030514df}
+#rl-settings h2{margin:0 0 10px}
+#rl-settings label{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px 0;border-bottom:1px solid #283557}
+#rl-settings input{accent-color:#63edf5;width:20px;height:20px}
+#rl-settings footer{display:flex;flex-wrap:wrap;gap:8px;margin-top:16px}
+#rl-settings button{cursor:pointer;flex:1 0 auto}
 #loop-lab{width:min(94vw,480px);max-height:96dvh;box-sizing:border-box;overflow:auto;background:#080f23;color:#ecfbff;border:1px solid #4081ad;padding:16px;border-radius:18px;font:15px system-ui}
 #loop-lab::backdrop{background:#030615ed}
 #loop-lab canvas{display:block;touch-action:none;width:100%;height:min(42dvh,410px);margin:10px auto}

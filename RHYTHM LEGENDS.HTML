@@ -8818,7 +8818,7 @@ body.ldm-on .note.note-cosmic {
                 <li><span class="rule-icon">🎯</span><span id="wp-r1">Tekan tombol saat Note tepat di garis target.</span></li>
                 <li><span class="rule-icon">⭐</span><span id="wp-r2">PERFECT = 1.000 Poin | GOOD = 500 Poin. Combo = Multiplier!</span></li>
                 <li><span class="rule-icon">👻</span><span id="wp-r3">GHOST HIT: Pencet asal tanpa note = MISS +2. Hati-hati!</span></li>
-                <li><span class="rule-icon">🏆</span><span id="wp-r4">Ranked Mode: Kumpulkan bintang untuk naik rank dari WARRIOR ke IMMORTAL!</span></li>
+                <li><span class="rule-icon">🏆</span><span id="wp-r4">Mode Ranked · Kumpulkan bintang untuk naik dari Street Performer ke The Eternal Legend.</span></li>
                 <li><span class="rule-icon">👤</span><span id="wp-r5">Buat akun untuk menyimpan progress rank &amp; skor kamu!</span></li>
                 <li><span class="rule-icon">🌌</span><span id="wp-r7">Ganti tema visual (Nebula / Cyberpunk / Fantasy) di tombol tema kiri atas.</span></li>
                 <li><span class="rule-icon">⚡</span><span id="wp-ldm">Device lemah atau lag? Aktifkan LDM (Low Detail Mode) di tombol ⚡ kiri atas untuk performa maksimal!</span></li>
@@ -9369,7 +9369,7 @@ body.ldm-on .note.note-cosmic {
                 wpR1: "Tekan tombol saat Note tepat di garis target.",
                 wpR2: "PERFECT = 1.000 Poin | GOOD = 500 Poin. Combo = Multiplier!",
                 wpR3: "GHOST HIT: Pencet asal tanpa note = MISS +2. Hati-hati!",
-                wpR4: "Ranked Mode: Kumpulkan bintang untuk naik rank dari WARRIOR ke IMMORTAL!",
+                wpR4: "Mode Ranked · Kumpulkan bintang untuk naik dari Street Performer ke The Eternal Legend.",
                 wpR8: "💡 Notes tidak muncul? Pencet tombol RESET (pojok kanan atas) atau tekan ESC.",
                 wpLdm: "⚡ Terasa lag? Aktifkan LDM (Low Detail Mode) — tombol ⚡ di pojok kanan bawah untuk mengurangi animasi.",
                 ldmHint: "⚡ Jika game terasa berat atau lag, aktifkan Low Detail Mode (LDM) dengan menekan tombol ⚡ di pojok kanan bawah layar.",
@@ -9539,7 +9539,7 @@ body.ldm-on .note.note-cosmic {
                 wpR1: "Press keys when Notes hit the target line.",
                 wpR2: "PERFECT = 1,000 Pts | GOOD = 500 Pts. Combo = Multiplier!",
                 wpR3: "GHOST HIT: Random key spam = MISS +2. Be careful!",
-                wpR4: "Ranked Mode: Collect stars to climb from WARRIOR to IMMORTAL!",
+                wpR4: "Ranked Mode · Collect stars to climb from Street Performer to The Eternal Legend.",
                 wpR8: "💡 Notes not appearing? Press RESET (top-right corner) or press ESC.",
                 wpLdm: "⚡ Experiencing lag? Enable LDM (Low Detail Mode) — the ⚡ button at the bottom-right reduces animations.",
                 ldmHint: "⚡ If the game feels slow or laggy, enable Low Detail Mode (LDM) by pressing the ⚡ button at the bottom-right of the screen.",
@@ -9711,7 +9711,7 @@ body.ldm-on .note.note-cosmic {
                 wpR1: "ノートがターゲットラインに来たらキーを押す。",
                 wpR2: "PERFECT = 1,000点 | GOOD = 500点。コンボ = 倍率！",
                 wpR3: "ゴーストヒット: ノートなしでキーを押す = ミス+2。注意！",
-                wpR4: "ランクモード: スターを集めてWARRIORからIMMORTALへ！",
+                wpR4: "ランクモード · スターを集めてストリートパフォーマーから永遠の伝説を目指そう！",
                 wpR8: "💡 ノートが出ない？右上のRESETボタンかESCキーを押してください。",
                 wpLdm: "⚡ ラグを感じる？LDM（低詳細モード）を有効にしてください — 右下の⚡ボタンでアニメーションを削減。",
                 ldmHint: "⚡ ゲームが重い場合は、画面右下の⚡ボタンでLow Detail Mode（LDM）を有効にしてください。",
@@ -10737,6 +10737,7 @@ body.ldm-on .note.note-cosmic {
         };
         let soundContext;
         function playSFX(name) {
+            if (typeof Astral !== 'undefined' && Astral.sfxMuted()) return;
             const effect = soundEffects[name];
             const AudioEngine = window.AudioContext || window.webkitAudioContext;
             if (!effect || !AudioEngine) return;
@@ -11187,10 +11188,15 @@ body.ldm-on .note.note-cosmic {
             return names[currentLang] || names.en || rank;
         }
 
+        function rankEmblem(rank, size) {
+            const names = ['street-performer','rising-star','virtuoso','maestro','superstar','rhythm-lord','demi-god','the-eternal-legend'];
+            const asset = names[RANKS.indexOf(rank)] || names[0];
+            return `<img class="rl-rank-icon" alt="" width="${size}" height="${size}" src="assets/ranks/${asset}.svg">`;
+        }
+
         function renderRankBadge(rank = game.rank, stars = game.stars, compact = false) {
             const cfg = getRankVisual(rank);
             const size = compact ? 120 : 168;
-            const subtitle = cfg.subtitle[currentLang] || cfg.subtitle.en;
             const rankIdx = RANKS.indexOf(rank);
             const starsNeeded = RANK_STARS_NEEDED[rankIdx] || 3;
             const isImmortal = rank === 'IMMORTAL';
@@ -11268,14 +11274,9 @@ body.ldm-on .note.note-cosmic {
                 <div class="rank-badge-container" style="--badge-glow:${cfg.glow}; --badge-gradient:${cfg.gradient}; position:relative; overflow:visible;">
                     ${particleMarkup}
                     <div class="rank-badge-shell ${compact ? 'compact' : ''} ${shellExtra}">
-                        <svg class="rank-badge-svg" width="${size}" height="${size}" viewBox="0 0 200 200" aria-hidden="true">
-                            <circle cx="100" cy="100" r="82" fill="rgba(255,255,255,0.03)" stroke="rgba(255,255,255,0.06)" stroke-width="1.5"></circle>
-                            <circle cx="100" cy="100" r="70" fill="rgba(0,0,0,0.32)" stroke="${cfg.glow}" stroke-width="4"></circle>
-                            ${cfg.emblem}
-                        </svg>
+                        ${rankEmblem(rank, size)}
                     </div>
                     <div class="rank-badge-name">${getRankDisplayName(rank)}</div>
-                    <div class="rank-badge-sub">${subtitle}</div>
                     <div class="rank-stars-row">${starMarkup}</div>
                 </div>
             `;
@@ -11664,7 +11665,6 @@ body.ldm-on .note.note-cosmic {
                 </div>
                 <div class="rank-preview-layout">
                     <div class="rank-preview-panel ${currentCfg.className}">
-                        <img class="rl-emblem" alt="" src="assets/ranks/${['street-performer','rising-star','virtuoso','maestro','superstar','rhythm-lord','demi-god','the-eternal-legend'][rankIdx]}.svg">
                         ${renderRankBadge(game.rank, game.stars,true)}
                     </div>
                     <div class="rank-details-panel">
@@ -11703,7 +11703,6 @@ body.ldm-on .note.note-cosmic {
                     : Array.from({length: displayStars}, (_, si) =>
                         `<span style="color:${si < starsFilled ? 'var(--perfect-gold)' : 'rgba(255,255,255,0.15)'}; font-size:0.7rem;">★</span>`
                     ).join('');
-                const subtitle = cfg.subtitle[currentLang] || cfg.subtitle.en;
                 const reqText = idx === 0
                     ? (currentLang === 'id' ? 'Rank Awal' : 'Starting Rank')
                     : isImmortal
@@ -11775,12 +11774,8 @@ body.ldm-on .note.note-cosmic {
                                 return `<div class="hof-sparkle-cross" style="left:${left}%;bottom:${bottom}%;width:${sz}px;height:${sz*4}px;background:linear-gradient(${c},transparent);box-shadow:0 0 ${sz*5}px ${c};animation-duration:${dur}s;animation-delay:${delay}s;border-radius:2px;"></div><div class="hof-sparkle-cross" style="left:${left}%;bottom:${bottom}%;width:${sz*4}px;height:${sz}px;background:linear-gradient(90deg,transparent,${c},transparent);box-shadow:0 0 ${sz*5}px ${c};animation-duration:${dur}s;animation-delay:${delay}s;border-radius:2px;margin-left:-${sz*1.5}px;margin-bottom:${sz*1.5}px;"></div>`;
                             }).join('');
                         })() : ''}
-                        <svg width="72" height="72" viewBox="0 0 200 200" style="filter:drop-shadow(0 0 ${rank === 'IMMORTAL' ? '16px' : rank === 'MYTHIC' ? '12px' : '10px'} ${cfg.glow}); margin-top:4px; position:relative; z-index:5; ${rank === 'IMMORTAL' ? 'animation:immortalBadgeBreathe 3.5s ease-in-out infinite alternate;' : rank === 'MYTHIC' ? 'animation:mythicBadgeBreathe 4s ease-in-out infinite alternate;' : ''}">
-                            <circle cx="100" cy="100" r="70" fill="rgba(0,0,0,0.3)" stroke="${cfg.glow}" stroke-width="4"/>
-                            ${cfg.emblem}
-                        </svg>
+                        ${rankEmblem(rank, 72)}
                         <div class="hof-card-name" style="background:${cfg.gradient}; -webkit-background-clip:text; -webkit-text-fill-color:transparent; position:relative; z-index:1; ${rank === 'IMMORTAL' ? 'animation:immortalNameShift 6s linear infinite;' : rank === 'MYTHIC' ? 'animation:mythicNameShimmer 2s ease-in-out infinite alternate;' : ''}">${getRankDisplayName(rank)}</div>
-                        <div class="hof-card-sub" style="position:relative; z-index:1;">${subtitle}</div>
                         <div class="hof-card-stars" style="position:relative; z-index:1;">${starsMarkup}</div>
                         <div class="hof-card-req" style="position:relative; z-index:1;">${reqText}</div>
                     </div>
@@ -12023,7 +12018,6 @@ body.ldm-on .note.note-cosmic {
             const accs = _getAccounts();
 
             const RANK_COLORS = { WARRIOR:'#ff8d42', ELITE:'#4bd8ff', MASTER:'#d784ff', GRANDMASTER:'#66fff6', EPIC:'#ff6ef7', LEGEND:'#f97316', MYTHIC:'#ffd86b', IMMORTAL:'#00ffcc' };
-            const RANK_ICONS  = { WARRIOR:'⚔️', ELITE:'🔷', MASTER:'🔮', GRANDMASTER:'🌟', EPIC:'💫', LEGEND:'🔥', MYTHIC:'👑', IMMORTAL:'💎' };
             const RANK_ORDER  = ['WARRIOR','ELITE','MASTER','GRANDMASTER','EPIC','LEGEND','MYTHIC','IMMORTAL'];
 
             const lbTitle = isJa ? 'リーダーボード' : isId ? 'LEADERBOARD' : 'LEADERBOARD';
@@ -12037,7 +12031,7 @@ body.ldm-on .note.note-cosmic {
                 return (m > 0 ? m+mL+' ' : '') + s + 's';
             }
             function renderStars(rank, stars, cls) {
-                if (rank === 'IMMORTAL') return '<span style="font-size:0.55rem;color:#00ffcc;">💎 IMMORTAL</span>';
+                if (rank === 'IMMORTAL') return '';
                 const ri = RANKS.indexOf(rank), total = Math.min(RANK_STARS_NEEDED[ri]||3, 10), filled = Math.min(stars||0, total);
                 return Array.from({length:total},function(_,i){ return '<span class="'+cls+' '+(i<filled?'filled':'empty')+'">★</span>'; }).join('');
             }
@@ -12054,7 +12048,7 @@ body.ldm-on .note.note-cosmic {
                         const starsHtml=renderStars(e.rank||'WARRIOR',stars,'lb-podium-star');
                         const scoreVal=e.rank==='IMMORTAL'?((e.immortalPoin||0)+' POIN'):((e.score||0).toLocaleString());
                         const youTag=isMe?'<span class="lb-podium-you">'+t.lbYou+'</span>':'';
-                        return '<div class="lb-podium-slot '+SLOTS[i]+'"><div class="lb-podium-crown" style="color:'+col+';">'+CROWNS[i]+'</div><div class="lb-podium-card"><div class="lb-podium-pos">'+LABELS[i]+'</div><div class="lb-podium-name">'+escapeGameText(e.username)+youTag+'</div><div class="lb-podium-rank-row"><span class="lb-podium-rank-icon">'+RANK_ICONS[e.rank||'WARRIOR']+'</span><span class="lb-podium-rank-name" style="color:'+col+';">'+rankLabel+'</span></div><div class="lb-podium-stars">'+starsHtml+'</div><div class="lb-podium-score" style="color:'+col+';">'+scoreVal+'</div></div><div class="lb-podium-base"></div></div>';
+                        return '<div class="lb-podium-slot '+SLOTS[i]+'"><div class="lb-podium-crown" style="color:'+col+';">'+CROWNS[i]+'</div><div class="lb-podium-card"><div class="lb-podium-pos">'+LABELS[i]+'</div><div class="lb-podium-name">'+escapeGameText(e.username)+youTag+'</div><div class="lb-podium-rank-row"><span class="lb-podium-rank-icon">'+rankEmblem(e.rank, 25)+'</span><span class="lb-podium-rank-name" style="color:'+col+';">'+rankLabel+'</span></div><div class="lb-podium-stars">'+starsHtml+'</div><div class="lb-podium-score" style="color:'+col+';">'+scoreVal+'</div></div><div class="lb-podium-base"></div></div>';
                     });
                     podiumHtml = '<div class="lb-podium">'+slots.join('')+'</div>';
                 }
@@ -12069,7 +12063,7 @@ body.ldm-on .note.note-cosmic {
                         const starsHtml=renderStars(e.rank||'WARRIOR',stars,'lb-rank-star');
                         const scoreVal=e.rank==='IMMORTAL'?((e.immortalPoin||0)+' 💎'):((e.score||0).toLocaleString());
                         const youTag=isMe?'<span class="lb-you-tag">'+t.lbYou+'</span>':'';
-                        return '<div class="lb-row'+(isMe?' lb-you':'')+'"><div class="lb-num lb-num-normal">'+pos+'</div><div class="lb-info"><div class="lb-name">'+escapeGameText(e.username)+(youTag?' '+youTag:'')+'</div><div class="lb-meta" style="color:'+col+'cc;">'+RANK_ICONS[e.rank||'WARRIOR']+' <span style="color:'+col+';font-weight:900;">'+getRankDisplayName(e.rank||'WARRIOR')+'</span></div><div class="lb-rank-stars">'+starsHtml+'</div></div><div class="lb-score-val lb-score-normal">'+scoreVal+'</div></div>';
+                        return '<div class="lb-row'+(isMe?' lb-you':'')+'"><div class="lb-num lb-num-normal">'+pos+'</div><div class="lb-info"><div class="lb-name">'+escapeGameText(e.username)+(youTag?' '+youTag:'')+'</div><div class="lb-meta" style="color:'+col+'cc;">'+rankEmblem(e.rank, 25)+' <span style="color:'+col+';font-weight:900;">'+getRankDisplayName(e.rank||'WARRIOR')+'</span></div><div class="lb-rank-stars">'+starsHtml+'</div></div><div class="lb-score-val lb-score-normal">'+scoreVal+'</div></div>';
                     }).join('');
                 }
                 return myPosHtml + podiumHtml + (rows ? '<div style="margin-top:6px;">'+rows+'</div>' : '');
@@ -14411,8 +14405,8 @@ ${Deck.panels()}<div class="match-confirm-btns">
         let _accSelectedUser = null;
 
         function openAccountModal() {
-            _accTab = 'search';
-            _accSelectedUser = null;
+            switchAccTab('search');
+            document.getElementById('acc-search-input').value = '';
             renderAccountModal();
             document.getElementById('account-modal-overlay').classList.add('active');
         }
@@ -14493,13 +14487,12 @@ ${Deck.panels()}<div class="match-confirm-btns">
                     ? '<span style="font-size:0.55rem;color:#ffd86b;text-shadow:0 0 8px #ffd86b;margin-left:4px;">★</span>'
                     : '';
                 return '<div class="account-list-item ' + (isSelected ? 'selected' : '') + '" data-username="' + escapeGameText(u) + '" onclick="selectAccount(this.dataset.username)" style="' + animStyle + borderStyle + '">' +
-                    '<div class="account-list-avatar" style="border-color:' + rankColor + '44;background:' + rankColor + '18;' + (glowColor ? 'box-shadow:0 0 10px ' + glowColor + '33;' : '') + '">' +
-                        '<span style="color:' + rankColor + ';' + (glowColor ? 'text-shadow:0 0 8px ' + glowColor + ';' : '') + '">' + escapeGameText(u.charAt(0).toUpperCase()) + '</span>' +
-                    '</div>' +
+                    Astral.avatar(acc) +
                     '<div class="account-list-info">' +
                         '<div class="account-list-name">' + escapeGameText(u) + rankBadge + loggedBadge + '</div>' +
-                        '<div class="account-list-rank" style="color:' + rankColor + ';">' + escapeGameText(acc.rank || 'WARRIOR') + ' · ' + t.accBest + ': ' + escapeGameText(acc.highScore || 0) + '</div>' +
+                        '<div class="account-list-rank" style="color:' + rankColor + ';">' + rankEmblem(acc.rank, 20) + ' ' + escapeGameText(getRankDisplayName(acc.rank || 'WARRIOR')) + ' · ' + t.accBest + ': ' + escapeGameText(acc.highScore || 0) + '</div>' +
                     '</div>' +
+                    '<button class="rl-account-profile" type="button" onclick="event.stopPropagation(); Astral.open(this.parentElement.dataset.username)">' + Astral.profileLabel(isLoggedIn) + '</button>' +
                 '</div>';
             }).join('');
         }
@@ -15190,7 +15183,7 @@ ${Deck.panels()}<div class="match-confirm-btns">
                             <div style="height:100%; width:${progressPct}%; background:${progressGrad}; border-radius:4px; box-shadow:0 0 10px ${rankCfg.glow}, 0 0 20px ${rankCfg.glow}55; transition:width 0.8s cubic-bezier(0.4,0,0.2,1);"></div>
                         </div>
                         <div style="display:flex; justify-content:space-between; margin-top:4px; font-size:0.48rem; letter-spacing:3px; color:rgba(255,255,255,0.28);">
-                            <span>${isImmortal ? 'IMMORTAL ∞' : getRankDisplayName(game.rank)}</span>
+                            <span>${getRankDisplayName(game.rank)}${isImmortal ? ' ∞' : ''}</span>
                             <span>${isImmortal ? `${game.immortalPoin} POIN` : `${game.stars}/${starsNeeded}★`}</span>
                             <span>${isImmortal ? '∞' : (rankIdx < RANKS.length - 1 ? getRankDisplayName(RANKS[rankIdx + 1]) : '✦')}</span>
                         </div>
@@ -15217,8 +15210,7 @@ ${Deck.panels()}<div class="match-confirm-btns">
                 </div>
 
                 <div style="display:flex;gap:8px;flex-wrap:wrap;justify-content:center">
-                    <button class="btn btn-blue" onclick="Astral.open()"><img width="20" alt="" src="assets/icons/navigation/account.svg"> ${currentLang==='ja'?'プロフィール':currentLang==='id'?'PROFIL':'PROFILE'}</button>
-                    <button class="btn btn-blue" onclick="showKeybindSettings()">${currentLang === 'ja' ? 'キー設定' : currentLang === 'id' ? 'ATUR TOMBOL' : 'KEY SETTINGS'}</button>
+                    <button class="btn btn-blue" onclick="Astral.settings()"><img class="rl-rank-icon" width="20" height="20" alt="" src="assets/icons/navigation/settings.svg"> ${currentLang === 'ja' ? '設定' : currentLang === 'id' ? 'PENGATURAN' : 'SETTINGS'}</button>
                     <button class="btn btn-blue" onclick="showTutorial()">${currentLang === 'ja' ? 'チュートリアル' : 'Tutorial'}</button>
                     <button class="btn btn-purple" onclick="showLeaderboard()">${currentLang === 'ja' ? 'リーダーボード' : 'Leaderboard'}</button>
                     <button class="btn btn-gold" onclick="HR.page('badges',true)">${HR.label()}</button>
@@ -17762,7 +17754,7 @@ ${Deck.panels()}<div class="match-confirm-btns">
         // the summon dialog (registered earlier) in charge of their own shortcuts.
         window.addEventListener('keydown', e => {
             if(e.key!=='Escape')return;
-            const overlay=document.querySelector('#loop-lab[open],#astral[open]');
+            const overlay=document.querySelector('#loop-lab[open],#astral[open],#rl-settings[open]');
             if(overlay){e.preventDefault();e.stopImmediatePropagation();overlay.close();return}
             e.preventDefault();
             e.stopImmediatePropagation();
