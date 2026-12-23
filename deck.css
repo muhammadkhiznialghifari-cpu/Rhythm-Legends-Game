@@ -18,7 +18,7 @@
 .hr-item.locked .hr-art:after{content:"";position:absolute;width:29%;height:22%;bottom:2%;right:0;background:white;border-radius:3px}
 .hr-item[data-item]:not(.locked){background:linear-gradient(140deg,#243059,#101127);border-color:#7599e3}
 .hr-item[data-level]:not([data-level="1"]) .hr-art{filter:drop-shadow(0 0 6px #58dfff)}
-.hr-item[data-level="10"]{box-shadow:inset 0 0 20px #ffcf7066}
+.hr-item[data-level="5"]{box-shadow:inset 0 0 20px #ffcf7066}
 #deck-hud{display:none}
 body.is-ingame #deck-hud:not(:empty){display:block;position:fixed;bottom:3px;left:50%;transform:translateX(-50%);font:600 clamp(10px,1.2vw,14px) system-ui;max-width:96vw;width:max-content;color:#c7fffa;pointer-events:none;z-index:90;text-shadow:0 1px 4px #000}
 #rd-pad{margin:60px;width:95px;height:95px;border-radius:50%;outline:2px solid #58e2ee;animation:target-ring 1s linear infinite}
@@ -32,5 +32,8 @@ body.is-ingame #deck-hud:not(:empty){display:block;position:fixed;bottom:3px;lef
 .rd-dialog p,.rd-dialog h3,.rd-dialog h4{margin:14px auto}
 .rd-dialog header button{font-size:22px;line-height:18px;min-width:44px}
 .hr-item[data-level="3"] .hr-art,.hr-item[data-level="4"] .hr-art{filter:drop-shadow(0 0 8px #b596ff)}
-.hr-item:is([data-level="8"],[data-level="9"],[data-level="10"]){border:2px double #ffcf70!important}
-@media(prefers-reduced-motion:no-preference){body:not(.ldm-on) .hr-item:is([data-level="5"],[data-level="6"],[data-level="7"],[data-level="8"],[data-level="9"],[data-level="10"]) .hr-art{animation:hr-float 3s ease-in-out infinite alternate}}
+.hr-item[data-level="5"]{border:2px double #ffcf70!important}
+@media(prefers-reduced-motion:no-preference){body:not(.ldm-on) .hr-item:is([data-level="4"],[data-level="5"]) .hr-art{animation:hr-float 3s ease-in-out infinite alternate}}
+.rd-mastery{margin:12px 0;padding:12px;background:#111b32;border:1px solid #455d87;border-radius:12px;text-align:left}
+.rd-mastery p{margin:6px 0;color:#e1e8ff}
+.rd-mastery progress{display:block;width:100%;margin-top:8px;accent-color:#78e4d8}

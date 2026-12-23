@@ -21,9 +21,18 @@ const Deck=(()=>{
     chain:['Kombo','Chain','コンボ'],dust:['Hadiah','Fortune','報酬'],time:['Waktu','Timing','時間']
  })[group(powers.get(id).key)]);
  const limit=(key,rank)=>({d:rank?10:25,m:rank?3:10,k:rank?1:3,x:rank?1:2}[key]??(rank?8:30));
- const desc=(id,rank=false)=>{const {key:k,value:v}=powers.get(id);return T(...labels[k])+' +'+Math.min(v,limit(k,rank))+('mkx'.includes(k)?'':'%')};
- function build(ids,rank=false){
-    const list=ids.map(id=>({...powers.get(id),earned:0})),groups=list.map(q=>group(q.key));
+ const winsPerLevel=5,maxLevel=5;
+ const masteryWins=(p,id)=>p.mastery?.[id]||0;
+ const level=(p,id)=>Math.min(maxLevel,1+Math.floor(masteryWins(p,id)/winsPerLevel));
+ function itemPower(id,rank=false,lv=1){
+    const {key,value}=powers.get(id);
+    const boost=rank?0:key==='d'?Math.floor((lv-1)/2):key==='m'?Number(lv===maxLevel):'kx'.includes(key)?0:lv-1;
+    return {id,key,value:Math.min(value+boost,limit(key,rank))};
+ }
+ const effectText=({key,value})=>T(...labels[key])+' +'+value+('mkx'.includes(key)?'':'%');
+ const desc=(id,rank=false,lv=1)=>effectText(itemPower(id,rank,lv));
+ function build(ids,rank=false,mastery={}){
+    const list=ids.map(id=>({...itemPower(id,rank,level({mastery},id)),earned:0})),groups=list.map(q=>group(q.key));
     let synergy='';
     if(list.length===3&&!rank){
       const extra=(key,value)=>list.push({key,value,earned:0});
@@ -61,11 +70,11 @@ const Deck=(()=>{
  const cmd=(action,id='')=>"act('"+action+"','"+id+"')";
  const name=()=>T('Susunan Resonansi','Resonance Deck','共鳴デッキ');
  const archive=()=>T('Arsip Resonansi','Resonance Archive','共鳴図鑑');
- const level=(p,id)=>Math.min(10,1+Math.floor((p.mastery?.[id]||0)/5));
+ const matchMastery=p=>game.mode==='multi'?{}:p.mastery;
  const cap=(i=0)=>game.maxMiss>=999999?game.maxMiss:game.maxMiss+(teams[i]?.m||0);
  function start(){
    user=HR.owner();const p=profile();
-   teams=[0,1].map(i=>build(valid(p.decks?.[key(i)],p),count()===1));
+   teams=[0,1].map(i=>build(valid(p.decks?.[key(i)],p),count()===1,matchMastery(p)));
    game.assisted=teams[0].ids.length>0;
    game.deckCap1=cap();game.deckCap2=cap(1);
    hud();
@@ -74,7 +83,8 @@ const Deck=(()=>{
    let el=document.getElementById('deck-hud');
    if(!el){el=document.createElement('div');el.id='deck-hud';document.body.append(el)}
    el.textContent=teams.slice(0,game.mode==='multi'?2:1).map((z,i)=>z.ids.length?(game.mode==='multi'?'P'+(i+1)+' ':'')+z.ids.map(id=>{
-     const k=powers.get(id).key;return 'kx'.includes(k)?T(...labels[k])+' '+z[k]:desc(id,z.rank)
+     const power=z.list.find(q=>q.id===id);
+     return 'kx'.includes(power.key)?T(...labels[power.key])+' '+z[power.key]:effectText(power)
    }).join(' · '):'').filter(Boolean).join(' / ');
  }
  function score(i,j,points,kind){
@@ -93,9 +103,9 @@ const Deck=(()=>{
  function panels(){
    const p=profile();
    return '<section id="deck-panels" class="rd">'+[0,1].slice(0,game.mode==='multi'?2:1).map(i=>{
-     const ids=valid(p.decks?.[key(i)],p),z=build(ids,count()===1);
+     const ids=valid(p.decks?.[key(i)],p),z=build(ids,count()===1,matchMastery(p));
      return '<div><b>'+(game.mode==='multi'?'P'+(i+1)+' · ':'')+name()+' '+ids.length+'/'+count()+'</b><div class="rd-row">'+
-       Array.from({length:count()},(_,j)=>button(ids[j]?HR.art(R.byId[ids[j]])+R.byId[ids[j]].name+'<small>'+desc(ids[j],z.rank)+'</small>':'+', 'edit('+i+')','rd-slot')).join('')+'</div><small>'+summary(z)+'</small></div>'
+       Array.from({length:count()},(_,j)=>button(ids[j]?HR.art(R.byId[ids[j]])+R.byId[ids[j]].name+'<small>'+effectText(z.list[j])+'</small>':'+', 'edit('+i+')','rd-slot')).join('')+'</div><small>'+summary(z)+'</small></div>'
    }).join('')+'</section>';
  }
  function refresh(){const el=document.querySelector('#deck-panels');if(el)el.outerHTML=panels()}
@@ -114,13 +124,13 @@ const Deck=(()=>{
  }
  const goals=()=>[T('Skor','Score','スコア'),T('Bertahan','Defense','防御'),'Dust',T('Akurasi','Precision','精度'),T('Seimbang','Balanced','バランス')];
  function render(){
-   const p=profile(),ids=valid(p.decks?.[key(side)],p),z=build(ids,count()===1);
+   const p=profile(),mastery=matchMastery(p),ids=valid(p.decks?.[key(side)],p),z=build(ids,count()===1,mastery);
    const items=R.items.filter(x=>p.owned.includes(x.id)&&allowed(x.id)).sort((a,b)=>Number(p.favs?.includes(b.id)||0)-Number(p.favs?.includes(a.id)||0)||b.stars-a.stars);
    open(name()+' · '+getModeLabel(game.mode)+' · P'+(side+1),
      '<div class="rd-row">'+ids.map(id=>button('− '+R.byId[id].name,cmd('pick',id),'on')).join('')+button(T('Kosongkan','Clear','解除'),cmd('clear'))+'</div><p>'+summary(z)+'</p>'+
      '<details><summary>'+T('Susun otomatis','Smart Equip','自動編成')+'</summary>'+goals().map((g,i)=>button(g,cmd('auto',i))).join('')+'</details>'+
      '<details><summary>'+T('Susunan tersimpan','Saved Decks','保存デッキ')+'</summary>'+Array.from({length:5},(_,n)=>'<div>'+(n+1)+' · '+escapeGameText(p.presets?.[n]?.name||'—')+button(T('Simpan','Save','保存'),cmd('save',n))+(p.presets?.[n]?button(T('Pakai','Use','使用'),cmd('use',n))+button('×',cmd('delete',n)):'')+'</div>').join('')+'</details>'+
-     '<p>'+T('Pilih untuk pasang atau lepas. Hanya item yang cocok ditampilkan.','Tap to add or remove. Compatible items only.','タップで装備・解除。使用可能なもののみ表示。')+'</p><div class="rd-grid">'+items.map(x=>button(HR.art(x)+'★'+x.stars+' '+x.name+'<small>'+family(x.id)+' · '+desc(x.id,z.rank)+'</small>',cmd('pick',x.id),ids.includes(x.id)?'on':'')).join('')+'</div>'+button(T('Selesai','Done','完了'),'close()','on'));
+     '<p>'+T('Pilih untuk pasang atau lepas. Hanya item yang cocok ditampilkan.','Tap to add or remove. Compatible items only.','タップで装備・解除。使用可能なもののみ表示。')+'</p><div class="rd-grid">'+items.map(x=>button(HR.art(x)+'★'+x.stars+' '+x.name+'<small>'+family(x.id)+' · '+desc(x.id,z.rank,level({mastery},x.id))+'</small>',cmd('pick',x.id),ids.includes(x.id)?'on':'')).join('')+'</div>'+button(T('Selesai','Done','完了'),'close()','on'));
  }
  async function act(action,id){
    const u=HR.owner();if(!u||u!==user)return close();
@@ -196,7 +206,7 @@ const Deck=(()=>{
         }
       }).catch(()=>showToast(T('Riwayat gagal disimpan','History save failed','履歴保存失敗')));
     }
-    return '<div class="rd">'+rows.map((z,i)=>'<details><summary>P'+(i+1)+' · '+T('Skor dasar','Base score','基本点')+' '+z.base+' + '+z.bonus+'</summary>'+z.list.map(q=>'<p>'+(q.id?R.byId[q.id].name:z.synergy)+' · '+(q.earned?'+'+q.earned:q.id?desc(q.id,z.rank):T(...labels[q.key])+' +'+q.value)+'</p>').join('')+'</details>'+button(name()+' P'+(i+1),'edit('+i+')')).join('')+'</div>';
+    return '<div class="rd">'+rows.map((z,i)=>'<details><summary>P'+(i+1)+' · '+T('Skor dasar','Base score','基本点')+' '+z.base+' + '+z.bonus+'</summary>'+z.list.map(q=>'<p>'+(q.id?R.byId[q.id].name:z.synergy)+' · '+(q.earned?'+'+q.earned:q.id?effectText(q):T(...labels[q.key])+' +'+q.value)+'</p>').join('')+'</details>'+button(name()+' P'+(i+1),'edit('+i+')')).join('')+'</div>';
  }
  function matchLabel(r){
    if(r.mode!=='song')return getModeLabel(r.mode);
@@ -264,8 +274,24 @@ const Deck=(()=>{
  }
  function info(id,p){
     const compareId=powers.has(compare)&&compare!==id?compare:null;
-    const row=x=>'<p>'+R.byId[x].name+' · '+family(x)+' · '+desc(x)+' · '+getModeLabel('rank')+' '+desc(x,true)+' · Lv.'+level(p,x)+(powers.get(x).key==='d'?' · '+T('Mode berhadiah Dust saja','Dust modes only','Dust報酬モードのみ'):'')+'</p>';
-    return '<div class="rd">'+row(id)+(compareId?row(compareId):'')+
+    const owned=p.owned.includes(id),lv=owned?level(p,id):1,next=Math.min(maxLevel,lv+1);
+    const wins=masteryWins(p,id)%winsPerLevel;
+    const solo=T('Solo di luar Ranked','Solo outside Ranked','ランク戦以外のソロ');
+    const ranked=T('Ranked / Duel','Ranked / Duel','ランク戦／対戦');
+    const status=owned?'Lv. '+lv+(lv===maxLevel?' MAX':' / '+maxLevel):T('Belum dimiliki','Not owned','未所持');
+    const progress=owned&&lv<maxLevel?
+      '<progress value="'+wins+'" max="'+winsPerLevel+'" aria-label="'+T('Progres level','Level progress','レベル進捗')+'"></progress><p>'+
+      T(wins+'/5 kemenangan menuju Lv. '+next,wins+'/5 wins to Lv. '+next,'Lv. '+next+'まで '+wins+'/5勝')+'</p>':
+      '<p>'+(owned?T('Level maksimum tercapai','Max level reached','最大レベルに到達'):T('Mulai dari Lv. 1 saat didapat','Starts at Lv. 1 when obtained','入手時はLv. 1'))+'</p>';
+    const nextPower=owned&&lv<maxLevel?'<p>'+T('Di Lv. '+next,'At Lv. '+next,'Lv. '+next)+' · '+
+      (itemPower(id,false,lv).value===itemPower(id,false,next).value?
+        T('Efek tetap sama','Effect stays the same','効果は同じ'):desc(id,false,next))+'</p>':'';
+    const dustNote=powers.get(id).key==='d'?'<small>'+T('Hanya ronde yang memberi Dust. Mode Duel tidak memberi Dust.','Only rounds that award Dust. Duel does not award Dust.','Dust報酬のあるラウンドのみ。対戦にDust報酬はありません。')+'</small>':'';
+    const row=x=>'<p>'+R.byId[x].name+' · '+family(x)+' · '+desc(x,false,level(p,x))+' · '+getModeLabel('rank')+' '+desc(x,true)+' · Lv.'+level(p,x)+'</p>';
+    return '<div class="rd"><div class="rd-mastery"><strong>'+family(id)+' · '+status+'</strong>'+progress+
+      '<p>'+solo+' · '+desc(id,false,lv)+'</p>'+nextPower+
+      '<p>'+ranked+' · '+T('Efek dasar, dengan batas khusus di Ranked.','Base effects, with Ranked caps in Ranked.','基本効果。ランク戦では専用上限を適用。')+'</p>'+
+      '<p>'+getModeLabel('rank')+' · '+desc(id,true)+'</p>'+dustNote+'</div>'+(compareId?row(compareId):'')+
       button((p.favs?.includes(id)?'♥ ':'♡ ')+T('Favorit','Favorite','お気に入り'),"fav('"+id+"')")+
       button(T('Bandingkan','Compare','比較'),"pin('"+id+"')")+'</div>';
  }
@@ -285,13 +311,14 @@ const Deck=(()=>{
  }
 
  function practice(){
-    open(T('Latihan bebas','Practice','練習'),'<select id="rd-trial">'+R.items.map(x=>'<option value="'+x.id+'">'+x.name+' · '+desc(x.id)+'</option>').join('')+'</select><p>'+T('Ketuk saat cincin bertemu. Tanpa hadiah.','Tap when the rings meet. No rewards.','リングが重なったらタップ。報酬なし。')+'</p>'+button('30 s','trial(30)')+button('60 s','trial(60)'));
+    const p=profile();
+    open(T('Latihan bebas','Practice','練習'),'<select id="rd-trial">'+R.items.map(x=>'<option value="'+x.id+'">'+x.name+' · '+desc(x.id,false,level(p,x.id))+'</option>').join('')+'</select><p>'+T('Ketuk saat cincin bertemu. Tanpa hadiah.','Tap when the rings meet. No rewards.','リングが重なったらタップ。報酬なし。')+'</p>'+button('30 s','trial(30)')+button('60 s','trial(60)'));
  }
  let beat;
  function trial(seconds){
-    const z=build([document.getElementById('rd-trial').value]),begin=performance.now();
+    const z=build([document.getElementById('rd-trial').value],false,profile().mastery),begin=performance.now();
 
-    open(T('Latihan','Practice','練習'),'<p>'+desc(z.ids[0])+'</p><button id="rd-pad" onclick="Deck.tap()">TAP</button><p id="rd-points"></p>');
+    open(T('Latihan','Practice','練習'),'<p>'+effectText(z.list[0])+'</p><button id="rd-pad" onclick="Deck.tap()">TAP</button><p id="rd-points"></p>');
     let last=0,combo=0,misses=0;
     const kind=({h:'hold',v:'diamond',n:'golden',s:'golden'})[z.list[0].key]||'normal';
     beat=()=>{
@@ -310,7 +337,9 @@ const Deck=(()=>{
    T('Pilih 0–3 item sebelum main. Ranked 1. Duel berbagi koleksi dengan slot terpisah. Ketuk slot, pilih item, lalu Selesai. Kosmetik terpisah.','Select 0–3 items before play. Ranked allows one. Duel shares a collection with independent slots. Tap a slot, choose items and select Done. Cosmetics are separate.','開始前に0～3個、ランク戦は1個。対戦は同じ所持品から個別に選択。枠→アイテム→完了。外見とは別です。'),
    T('Batas biasa / Ranked per hit +30/8%, Dust +25/10%, miss +10/3, pelindung kombo 3/1, perisai miss biasa 2/1. Miss tetap masuk akurasi. Hadiah lagu mengikuti batas asli.','Normal / Ranked caps per hit +30/8%, Dust +25/10%, miss limit +10/3, combo guards 3/1, normal miss shields 2/1. Accuracy still counts misses. Song rewards use the original limit.','通常／ランク上限は得点+30/8%、Dust+25/10%、ミス上限+10/3、コンボ保護3/1、通常ミス保護2/1。精度と楽曲報酬は補正前。'),
    T('Sinergi 3 item. Serangan +3%, pertahanan +2 miss, Dust +5%, serangan + kombo + presisi memberi Perfect +5%, tiga kategori berbeda lainnya +2% skor dan +1 miss.','Three-item synergy. Power +3%, defense +2 misses, Dust +5%, power + chain + precision grants +5% Perfect, other mixed trios of distinct families +2% score and +1 miss.','3個の相乗効果。攻撃+3%、防御ミス+2、Dust+5%、攻撃・コンボ・精度でPerfect+5%、他の3種類は得点+2%とミス+1。'),
-   T('Arsip di Koleksi memuat misi otomatis, riwayat dan cadangan akun lokal. Setiap 5 kemenangan dengan item menaikkan level visual hingga 10. Rekor berbantuan dipisah. Latihan tanpa hadiah.','Collection Archive holds automatic missions, match history and local backups. Every 5 wins with an item increases its visual level up to 10. Assisted records are separate. Practice pays no rewards.','コレクションの図鑑に自動ミッション、履歴とローカル保存。装備して5勝ごとに外見レベル上昇、最大10。装備記録は別。練習報酬なし。')
+   T('Item naik level setiap 5 kemenangan solo saat dipasang, hingga Lv. 5. Cek progres dan efek berikutnya di detail item. Bonus level hanya berlaku di mode solo di luar Ranked. Latihan tidak menambah progres.','Equipped items level up every 5 solo wins, up to Lv. 5. Check progress and the next effect in item details. Level bonuses apply only in solo modes outside Ranked. Practice adds no progress.','装備したアイテムはソロで5勝ごとにレベルアップし、最大Lv. 5です。詳細で進捗と次の効果を確認できます。レベル補正はランク戦以外のソロで有効です。練習は集計されません。'),
+   T('Bonus skor naik 1 poin persentase per level. Bonus Dust naik 1 poin persentase di Lv. 3 dan Lv. 5. Item batas miss mendapat +1 di Lv. 5. Perisai dan pelindung kombo tetap. Semua bonus tunduk pada batas mode.','Score bonuses gain 1 percentage point per level. Dust bonuses gain 1 percentage point at Lv. 3 and Lv. 5. Miss-limit items get +1 at Lv. 5. Shields and combo guards keep their base effect. Mode caps still apply.','得点ボーナスはレベルごとに1ポイント、DustボーナスはLv. 3とLv. 5で各1ポイント増えます。ミス上限アイテムはLv. 5で+1。シールドとコンボ保護の効果は固定です。各モードの上限が適用されます。'),
+   T('Arsip Koleksi memuat misi, riwayat, dan cadangan akun lokal. Rekor berbantuan dipisah.','Collection Archive holds missions, match history and local backups. Assisted records are separate.','図鑑でミッション、対戦履歴、ローカルのバックアップを利用できます。装備ありの記録は別集計です。')
    ].map(s=>'<p>'+s+'</p>').join('')+'</div></details>';
  }
  return {powers,build,hit,score,miss,start,report,settle,missions,panels,edit,act,close,archive,filters,filter,mark,info,fav,pin,hub,board,backup,restore,practice,trial,tap(){beat?.()},level,rules,checkProfile};

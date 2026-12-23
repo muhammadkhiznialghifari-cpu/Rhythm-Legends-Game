@@ -1,10 +1,12 @@
 const test=require('node:test'),assert=require('node:assert/strict'),fs=require('node:fs');
 const {Deck:D,Resonance:R}=new Function('window',fs.readFileSync('resonance.js','utf8')+'\n'+fs.readFileSync('deck.js','utf8')+'\nreturn {Deck,Resonance}')({addEventListener(){}});
 const ids=R.items.map(x=>x.id);
+const maxMastery=Object.fromEntries(ids.map(id=>[id,45]));
 test('34220 combinations and 60 ranked builds obey caps',()=>{
  let combinations=0;
  function check(a,rank){
-   let z=D.build(a,rank);
+   let z=D.build(a,rank,maxMastery);
+   if(rank)assert.deepEqual(z,D.build(a,true));
    assert.ok(z.d<=(rank?10:25)&&z.m<=(rank?3:10)&&z.x<=(rank?1:2)&&z.k<=(rank?1:3));
    for(const kind of ['hold','golden','diamond','normal']){
     const points=D.hit(z,10000,true,kind,130,99,100,false);
@@ -17,6 +19,20 @@ test('34220 combinations and 60 ranked builds obey caps',()=>{
     for(let j=i+1;j<60;j++)for(let k=j+1;k<60;k++){check([ids[i],ids[j],ids[k]],false);combinations++}
  }
  assert.equal(combinations,34220);
+});
+test('mastery keeps old wins, caps at five and upgrades the intended effects only',()=>{
+ const pulse='5-0-0',miss='5-2-0',shield='5-2-1',dust='5-5-0';
+ for(const [wins,lv] of [[0,1],[4,1],[5,2],[10,3],[15,4],[20,5],[45,5]]){
+   const mastery={[pulse]:wins,[miss]:wins,[shield]:wins,[dust]:wins};
+   assert.equal(D.level({mastery},pulse),lv);
+   const z=D.build([pulse],false,mastery);
+   assert.equal(D.hit(z,1000,true,'normal',1,2,90,false),1120+(lv-1)*10);
+   const guard=D.build([miss,shield,dust],false,mastery);
+   assert.equal(guard.m,7+Number(lv===5));
+   assert.equal(guard.x,2);
+   assert.equal(guard.d,15+Math.floor((lv-1)/2));
+   assert.deepEqual(D.build([pulse],true,mastery),D.build([pulse],true));
+ }
 });
 test('daily and weekly rewards are idempotent and capped',()=>{
  const p=R.fresh();assert.equal(D.missions(p),5);assert.equal(D.missions(p),0);

@@ -228,6 +228,15 @@ async function run(){
    await ev("Deck.fav('3-0-0')");
    await ev("Deck.pin('3-0-0');HR.inspect('5-0-0')");
    assert.ok(await ev("document.querySelector('#hr-view .rd').innerText.includes('Aqua Beat')"));
+   await ev("HR.write(HR.owner(),p=>{p.mastery={'5-0-0':17}})");
+   for(const lang of ['id','en','ja']){
+     await ev("currentLang='"+lang+"';HR.inspect('5-0-0')");
+     assert.ok(await ev("document.querySelector('.rd-mastery').innerText.includes('Lv. 4 / 5') && document.querySelector('.rd-mastery').innerText.includes('+16%')"));
+     assert.equal(await ev("document.querySelector('.rd-mastery progress').value"),2);
+   }
+   await ev("HR.write(HR.owner(),p=>{p.mastery['5-0-0']=45})");
+   await ev("currentLang='id';HR.inspect('5-0-0')");
+   assert.ok(await ev("document.querySelector('.rd-mastery').innerText.includes('Lv. 5 MAX')"));
    await ev("HR.page('collection');Deck.hub();Deck.close();Deck.practice();Deck.trial(30);Deck.close();initMainMenu()");
    await act("pickMode('classic')");
    for(const a of ['pickDuration(2)','setDuration(30)',"startNow('ELITE')",'setClassicMissLimit(25)'])await act(a);
@@ -245,9 +254,12 @@ async function run(){
    await ev("Deck.act('clear')");await ev("Deck.act('use','1')");
    await escapeOnce();await act('_runPendingConfirm()');
    await wait("game.state==='INGAME' && game.deckCap1===33");
-   assert.equal(await ev("recordPlayerHit('p1','perfect',1000);game.score1"),1240);
+   assert.equal(await ev("recordPlayerHit('p1','perfect',1000);game.score1"),1280);
    await ev("endGame('finished')");
    await wait("HR.read(HR.owner()).matches?.length===1");
+   await wait("HR.read(HR.owner()).mastery['5-0-0']===46");
+   assert.equal(await ev("HR.read(HR.owner()).mastery['5-2-0']"),1);
+   await ev("HR.write(HR.owner(),p=>{p.mastery['5-2-0']=20})");
    await ev("Deck.board();Deck.close();game.mode='multi';game.maxMiss=10;Deck.edit(0)");
    await ev("Deck.act('pick','5-2-0')");await ev("Deck.close();Deck.edit(1)");await ev("Deck.act('pick','5-2-1')");
    assert.deepEqual(await ev("Deck.close();Deck.start();[game.deckCap1,game.deckCap2,Deck.miss(1,1,false),Deck.miss(0,1,false)]"),[17,10,true,false]);
