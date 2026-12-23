@@ -487,7 +487,7 @@ async function run(){
  }
  console.log('Five sound effects rendered to non-silent audio buffers');
  await send('Page.reload',{ignoreCache:true});await wait("typeof game==='object' && !!document.querySelector('.mode-entry')");
- assert.equal(await ev("_ldmActive && document.getElementById('ldm-status-text').innerText==='NYALA'"),true);
+ assert.equal(await ev("_ldmActive && localStorage.getItem('rl_ldm')==='1'"),true);
  await click('#wp-startbtn');await ev('document.querySelector("[onclick=\\"closeLDMWelcomePopup()\\"]")?.click()');
  await create('AlphaQA');await create('BetaQA');assert.equal(await ev("JSON.parse(localStorage.getItem('harmonic_'+getMiniGameOwner())).crystals"),10);await click('#account-indicator');await click('[data-username="BetaQA"] .rl-account-profile');await click('#acc-edit-btn');await field('acc-edit-new-user','BetaRenamed');await field('acc-edit-user-pass','qa123');await click('#acc-edit-user-btn');await wait("_getCurrentUser()==='BetaRenamed'");await click('#acc-delete-btn');await field('acc-delete-pass','qa123');await click('#acc-delete-confirm-btn');assert.equal(await ev("_getCurrentUser()===null && !!_getAccounts().AlphaQA && !_getAccounts().BetaRenamed"),true);
  await click('#account-indicator');await click('[data-username="AlphaQA"] .rl-account-profile');await field('acc-login-pass','qa123');await click('#acc-login-btn');await click('#account-indicator');await click('[data-username="AlphaQA"] .rl-account-profile');await click('#acc-logout-btn');assert.equal(await ev('_getCurrentUser()'),null);
